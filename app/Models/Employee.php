@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\EmployeeCategory;
 use Database\Factories\EmployeeFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -18,6 +19,8 @@ class Employee extends Model
         'designation',
         'designation_si',
         'designation_ta',
+        'category',
+        'sort_order',
         'mobile',
         'email',
         'image_path',
@@ -27,6 +30,8 @@ class Employee extends Model
     protected function casts(): array
     {
         return [
+            'category' => EmployeeCategory::class,
+            'sort_order' => 'integer',
             'is_active' => 'boolean',
         ];
     }

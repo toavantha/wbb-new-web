@@ -49,7 +49,7 @@
                 <div>
                     <label for="category" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">News Category *</label>
                     <select name="category" id="category" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-wbb-600">
-                        @foreach(['Press Release', 'Announcement', 'Notice', 'Workshop'] as $cat)
+                        @foreach(\App\Models\NewsItem::CATEGORIES as $cat)
                             <option value="{{ $cat }}" {{ (old('category', $newsItem->category) === $cat) ? 'selected' : '' }}>{{ $cat }}</option>
                         @endforeach
                     </select>
@@ -57,7 +57,7 @@
 
                 <div>
                     <label for="published_date" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Publication Date *</label>
-                    <input type="date" name="published_date" id="published_date" value="{{ old('published_date', $newsItem->published_date ? $newsItem->published_date->format('Y-m-d') : date('Y-m-d')) }}" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-wbb-600">
+                    <x-date-input name="published_date" id="published_date" :value="old('published_date', $newsItem->published_date ?? now())" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-wbb-600" />
                 </div>
             </div>
 

@@ -4,7 +4,7 @@
 
 @section('content')
 <!-- Page Header -->
-<div class="bg-gradient-to-r from-slate-950 via-wbb-900 to-slate-950 text-white py-12 lg:py-14 border-b border-slate-800">
+<div class="bg-gradient-to-r from-wbb-gradient-edge via-wbb-gradient-mid to-wbb-gradient-edge text-white py-12 lg:py-14 border-b border-slate-800">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="max-w-3xl">
             <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold tracking-widest uppercase bg-amber-400/15 text-amber-300 border border-amber-400/30 mb-3">{{ __('site.careers.opportunities') }}</span>
@@ -18,6 +18,19 @@
 
 <section class="py-12 bg-slate-50 min-h-[600px]">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="mb-8 flex flex-wrap items-center gap-3 border-b border-slate-200 pb-4">
+            <a href="{{ route('careers', ['status' => 'current']) }}" class="inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold transition {{ $status === 'current' ? 'bg-wbb-800 text-white shadow-sm' : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-100' }}">
+                <i data-lucide="briefcase" class="h-4 w-4 {{ $status === 'current' ? 'text-amber-400' : 'text-slate-400' }}"></i>
+                <span>{{ __('site.careers.open_vacancies') }}</span>
+                <span class="ml-1 rounded-full px-2 py-0.5 text-xs {{ $status === 'current' ? 'bg-amber-400 font-black text-slate-950' : 'bg-slate-100 text-slate-700' }}">{{ $currentCount }}</span>
+            </a>
+            <a href="{{ route('careers', ['status' => 'expired']) }}" class="inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold transition {{ $status === 'expired' ? 'bg-slate-800 text-white shadow-sm' : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-100' }}">
+                <i data-lucide="archive" class="h-4 w-4 {{ $status === 'expired' ? 'text-amber-400' : 'text-slate-400' }}"></i>
+                <span>{{ __('site.careers.expired_vacancies') }}</span>
+                <span class="ml-1 rounded-full px-2 py-0.5 text-xs {{ $status === 'expired' ? 'bg-slate-700 font-bold text-white' : 'bg-slate-100 text-slate-700' }}">{{ $expiredCount }}</span>
+            </a>
+        </div>
+
         @if($careers->count() > 0)
             <div class="space-y-6">
                 @foreach($careers as $job)
@@ -31,6 +44,12 @@
                                     <span class="px-2.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-700">
                                         {{ $job->department }}
                                     </span>
+                                    @if($job->isExtended())
+                                        <span class="inline-flex items-center gap-1 rounded border border-amber-200 bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-900">
+                                            <i data-lucide="clock-alert" class="h-3 w-3 text-amber-600"></i>
+                                            {{ __('site.careers.extended') }}
+                                        </span>
+                                    @endif
                                 </div>
                                 <h2 class="text-xl font-bold text-slate-900">{{ $job->title }}</h2>
                                 <div class="text-xs text-slate-500 mt-1 flex flex-wrap items-center gap-3">
@@ -43,7 +62,7 @@
 
                             <div class="sm:text-right shrink-0">
                                 <span class="text-[10px] font-bold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-full uppercase block mb-1">
-                                    {{ __('site.careers.deadline') }} {{ $job->closing_date ? $job->closing_date->format('M d, Y') : __('site.careers.open') }}
+                                    {{ __('site.careers.deadline') }} {{ $job->closing_date ? $job->closing_date->format('d/m/Y') : __('site.careers.open') }}
                                 </span>
                             </div>
                         </div>
@@ -80,9 +99,9 @@
         @else
             <div class="bg-white rounded-2xl border border-slate-200 p-12 text-center shadow-xs">
                 <i data-lucide="briefcase" class="w-12 h-12 text-slate-400 mx-auto mb-3"></i>
-                <h2 class="text-lg font-bold text-slate-900">{{ __('site.careers.none') }}</h2>
+                <h2 class="text-lg font-bold text-slate-900">{{ $status === 'expired' ? __('site.careers.none_expired') : __('site.careers.none') }}</h2>
                 <p class="text-xs text-slate-500 mt-1 max-w-md mx-auto">
-                    {{ __('site.careers.none_text') }}
+                    {{ $status === 'expired' ? __('site.careers.none_expired_text') : __('site.careers.none_text') }}
                 </p>
             </div>
         @endif

@@ -36,7 +36,8 @@
                 </div>
                 <div>
                     <label for="office_phone" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">General Office Phone *</label>
-                    <input type="text" name="office_phone" id="office_phone" value="{{ old('office_phone', $contactInformation->office_phone) }}" required maxlength="100" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm focus:border-wbb-600 focus:ring-2 focus:ring-wbb-600">
+                    <input type="tel" name="office_phone" id="office_phone" value="{{ old('office_phone', $contactInformation->office_phone) }}" required inputmode="numeric" pattern="0[0-9]{9}" minlength="10" maxlength="10" title="{{ __('site.contact.phone_format_hint') }}" autocomplete="tel" data-digit-limit="10" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm focus:border-wbb-600 focus:ring-2 focus:ring-wbb-600">
+                    <p class="mt-1 text-[11px] text-slate-500">{{ __('site.contact.phone_format_hint') }}</p>
                     @error('office_phone')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
                 </div>
                 <div>
@@ -57,8 +58,8 @@
                     @foreach(['en' => 'English', 'si' => 'Sinhala', 'ta' => 'Tamil'] as $locale => $language)
                         @php($field = 'hotline_hours_'.$locale)
                         <div>
-                            <label for="{{ $field }}" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">{{ $language }} *</label>
-                            <input type="text" name="{{ $field }}" id="{{ $field }}" value="{{ old($field, $contactInformation->{$field}) }}" required maxlength="191" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm focus:border-wbb-600 focus:ring-2 focus:ring-wbb-600">
+                            <label for="{{ $field }}" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">{{ $language }}{{ $locale === 'en' ? ' *' : '' }}</label>
+                            <input type="text" name="{{ $field }}" id="{{ $field }}" value="{{ old($field, $contactInformation->{$field}) }}" @required($locale === 'en') maxlength="191" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm focus:border-wbb-600 focus:ring-2 focus:ring-wbb-600">
                             @error($field)<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
                         </div>
                     @endforeach

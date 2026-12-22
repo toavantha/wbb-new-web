@@ -8,11 +8,15 @@ use Symfony\Component\HttpFoundation\Response;
 
 class EnforceHttpsAndSecurityHeaders
 {
-    private const CONTENT_SECURITY_POLICY = "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; script-src 'self' https://unpkg.com https://cdn.conferbot.com https://challenges.cloudflare.com https://maps.googleapis.com; script-src-attr 'unsafe-inline'; style-src 'self' https://fonts.googleapis.com https://maps.googleapis.com; style-src-elem 'self' 'unsafe-inline' https://fonts.googleapis.com https://maps.googleapis.com; style-src-attr 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://wbb.gov.lk https://www.wbb.gov.lk https://maps.googleapis.com https://*.google.com https://*.gstatic.com https://challenges.cloudflare.com https://*.conferbot.com; connect-src 'self' https://challenges.cloudflare.com https://maps.googleapis.com https://*.googleapis.com https://*.gstatic.com https://*.conferbot.com wss://*.conferbot.com; frame-src 'self' https://challenges.cloudflare.com https://*.google.com https://*.openstreetmap.org https://*.conferbot.com; worker-src 'self' blob:; upgrade-insecure-requests";
+    public const CONTENT_SECURITY_POLICY = "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; script-src 'self' https://challenges.cloudflare.com https://maps.googleapis.com; style-src 'self' https://fonts.googleapis.com https://maps.googleapis.com; style-src-elem 'self' 'unsafe-inline' https://fonts.googleapis.com https://maps.googleapis.com; style-src-attr 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://wbb.gov.lk https://www.wbb.gov.lk https://maps.googleapis.com https://*.google.com https://*.gstatic.com https://challenges.cloudflare.com https://*.conferbot.com https://i.ytimg.com; connect-src 'self' https://challenges.cloudflare.com https://maps.googleapis.com https://*.googleapis.com https://*.gstatic.com https://*.conferbot.com wss://*.conferbot.com; frame-src 'self' https://challenges.cloudflare.com https://*.google.com https://*.openstreetmap.org https://*.conferbot.com https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://www.dailymotion.com https://geo.dailymotion.com; media-src 'self' blob: https:; worker-src 'self' blob:; upgrade-insecure-requests";
+
+    public const ADMIN_CONTENT_SECURITY_POLICY = "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; style-src-elem 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://wbb.gov.lk https://www.wbb.gov.lk; connect-src 'self'; frame-src 'none'; worker-src 'self' blob:; upgrade-insecure-requests";
+
     private const CSP_STYLE_REPORT_ONLY =
-    "style-src 'self' https://fonts.googleapis.com https://maps.googleapis.com; " .
-    "style-src-elem 'self' https://fonts.googleapis.com https://maps.googleapis.com; " .
-    "style-src-attr 'none'";
+        "style-src 'self' https://fonts.googleapis.com https://maps.googleapis.com; ".
+        "style-src-elem 'self' 'unsafe-inline' https://fonts.googleapis.com https://maps.googleapis.com; ".
+        "style-src-attr 'unsafe-inline'";
+
     /**
      * Handle an incoming request.
      *
@@ -20,16 +24,24 @@ class EnforceHttpsAndSecurityHeaders
      */
     public function handle(Request $request, Closure $next): Response
     {
+        if (app()->isLocal() && $request->getHost() === 'localhost') {
+            // This Turnstile site key accepts 127.0.0.1 and rejects localhost.
+            $port = $request->getPort();
+            $authority = '127.0.0.1'.(in_array($port, [80, 443], true) ? '' : ':'.$port);
+
+            return redirect()->away($request->getScheme().'://'.$authority.$request->getRequestUri());
+        }
+
         $isProduction = app()->isProduction();
 
-        // Ã°Å¸Å¡â‚¬ Cloud-Safe Verification: Honors secure OpenShift proxy router parameters
-        $isReallySecure = $request->isSecure() || $request->header('X-Forwarded-Proto') === 'https';
+        // 🚀 Cloud-Safe Verification: Honors secure OpenShift proxy router parameters
+        $isReallySecure = $request->isSecure();
 
-        if ($isProduction && !$isReallySecure) {
+        if ($isProduction && ! $isReallySecure) {
             // Fall back gracefully to the actual request host if config('app.url') resolves poorly
             $baseUrl = config('app.url');
             if (empty($baseUrl) || str_contains($baseUrl, 'localhost')) {
-                $baseUrl = 'https://' . $request->getHttpHost();
+                $baseUrl = 'https://'.$request->getHttpHost();
             }
 
             $secureBaseUrl = preg_replace('/^http:/i', 'https:', rtrim((string) $baseUrl, '/'));
@@ -45,27 +57,113 @@ class EnforceHttpsAndSecurityHeaders
 
         $response = $next($request);
 
-        if (! app()->isLocal()) {
-            $response->headers->set(
-                'Content-Security-Policy',
-                self::CONTENT_SECURITY_POLICY
-            );
+        $isAdminRequest = $request->is('admin', 'admin/*');
+        $shouldApplyCsp = ! app()->isLocal() || (bool) config('cms.enable_csp_in_local', false);
 
-            // Temporary diagnostic policy; does not block styles.
-            $response->headers->set(
-                'Content-Security-Policy-Report-Only',
-                self::CSP_STYLE_REPORT_ONLY
-            );
+        if ($shouldApplyCsp) {
+            if ($isAdminRequest) {
+                $response->headers->set('Content-Security-Policy', $this->contentSecurityPolicy(isAdminRequest: true));
+            } else {
+                $response->headers->set('Content-Security-Policy', $this->contentSecurityPolicy(isAdminRequest: false));
+
+                if (! app()->isLocal()) {
+                    // Temporary diagnostic policy for public frontend; does not block styles.
+                    $response->headers->set(
+                        'Content-Security-Policy-Report-Only',
+                        self::CSP_STYLE_REPORT_ONLY
+                    );
+                }
+            }
         }
 
-        $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
+        if ($request->routeIs('rti.file') && $response->headers->has('Content-Security-Policy')) {
+            $policy = $response->headers->get('Content-Security-Policy');
+
+            if (is_string($policy)) {
+                $response->headers->set(
+                    'Content-Security-Policy',
+                    str_replace("object-src 'none'", "object-src 'self'", $policy),
+                );
+            }
+        }
+
+        $response->headers->set('X-Frame-Options', $isAdminRequest ? 'DENY' : 'SAMEORIGIN');
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
+
+        if ($isAdminRequest || $request->routeIs('search')) {
+            $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
+        }
 
         if ($isProduction && $isReallySecure) {
             $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
         }
 
         return $response;
+    }
+
+    /**
+     * Resolve the policy for this request.
+     *
+     * Local development keeps every unsafe-inline directive and adds the Vite
+     * dev server. upgrade-insecure-requests is omitted locally because it would
+     * rewrite those http://localhost assets to HTTPS.
+     */
+    private function contentSecurityPolicy(bool $isAdminRequest): string
+    {
+        $policy = $isAdminRequest ? self::ADMIN_CONTENT_SECURITY_POLICY : self::CONTENT_SECURITY_POLICY;
+
+        if (! app()->isLocal()) {
+            return $policy;
+        }
+
+        return $this->withLocalDevelopmentSources($policy);
+    }
+
+    private function withLocalDevelopmentSources(string $policy): string
+    {
+        $policy = str_replace(' upgrade-insecure-requests', '', $policy);
+        $httpOrigins = 'http://localhost:* http://127.0.0.1:*';
+        $webSocketOrigins = 'ws://localhost:* ws://127.0.0.1:*';
+
+        foreach ([
+            'script-src' => $httpOrigins,
+            'style-src' => $httpOrigins,
+            'style-src-elem' => $httpOrigins,
+            'font-src' => $httpOrigins,
+            'img-src' => $httpOrigins,
+            'media-src' => $httpOrigins,
+            'connect-src' => $httpOrigins.' '.$webSocketOrigins,
+        ] as $directive => $sources) {
+            $policy = $this->appendDirectiveSources($policy, $directive, $sources);
+        }
+
+        return $policy;
+    }
+
+    private function appendDirectiveSources(string $policy, string $directive, string $sources): string
+    {
+        $pattern = '/(^|; )('.preg_quote($directive, '/').') ([^;]*)/';
+
+        if (preg_match($pattern, $policy, $matches) !== 1) {
+            return $policy.'; '.$directive.' '.$sources;
+        }
+
+        $existingSources = $matches[3];
+        $mergedSources = $existingSources;
+
+        foreach (preg_split('/\s+/', trim($sources)) ?: [] as $source) {
+            if (! str_contains(' '.$existingSources.' ', ' '.$source.' ')) {
+                $mergedSources .= ' '.$source;
+            }
+        }
+
+        if ($mergedSources === $existingSources) {
+            return $policy;
+        }
+
+        $updatedPolicy = preg_replace($pattern, '$1$2 '.$mergedSources, $policy, 1);
+
+        return is_string($updatedPolicy) ? $updatedPolicy : $policy;
     }
 }

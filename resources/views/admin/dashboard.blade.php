@@ -22,7 +22,7 @@
         <!-- Card 2 -->
         <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs flex items-center justify-between">
             <div>
-                <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Circulars & Acts</span>
+                <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Key Documents</span>
                 <div class="text-3xl font-extrabold text-slate-900 mt-1">{{ $counts['publications'] }}</div>
                 <a href="{{ route('admin.publications.index') }}" class="text-xs text-wbb-700 font-semibold hover:underline mt-2 inline-block">Manage Documents &rarr;</a>
             </div>
@@ -43,7 +43,7 @@
             </div>
         </div>
 
-        <!-- Card 4 -->
+        @can('view-citizen-inquiries')
         <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs flex items-center justify-between">
             <div>
                 <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Citizen Inquiries</span>
@@ -54,22 +54,27 @@
                 <i data-lucide="mail" class="w-6 h-6"></i>
             </div>
         </div>
+        @endcan
     </div>
 
     <!-- Quick Action Bar -->
-    <div class="bg-gradient-to-r from-wbb-900 to-wbb-800 rounded-2xl p-6 text-white flex flex-col md:flex-row items-center justify-between gap-4">
+    <div class="bg-gradient-to-r from-wbb-gradient-edge to-wbb-gradient-mid rounded-2xl p-6 text-white flex flex-col md:flex-row items-center justify-between gap-4">
         <div>
             <h3 class="font-bold text-base text-amber-400">Quick Content Management Actions</h3>
             <p class="text-xs text-slate-300">Publish directives, announcements, or downloadable documents for the public website.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
+            <a href="{{ route('admin.hero-slides.index') }}" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs flex items-center gap-1.5 transition">
+                <i data-lucide="images" class="w-4 h-4"></i>
+                <span>Hero Photographs</span>
+            </a>
             <a href="{{ route('admin.news.create') }}" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition">
                 <i data-lucide="plus" class="w-4 h-4"></i>
                 <span>Post News</span>
             </a>
             <a href="{{ route('admin.publications.create') }}" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs flex items-center gap-1.5 transition">
                 <i data-lucide="plus" class="w-4 h-4"></i>
-                <span>Add Circular</span>
+                <span>Add Key Document</span>
             </a>
             <a href="{{ route('admin.downloads.create') }}" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs flex items-center gap-1.5 transition">
                 <i data-lucide="plus" class="w-4 h-4"></i>
@@ -102,7 +107,7 @@
                                 {{ $news->category }}
                             </span>
                             <h4 class="text-xs font-bold text-slate-900 mt-1 truncate">{{ $news->title }}</h4>
-                            <div class="text-[11px] text-slate-400 mt-0.5">{{ $news->published_date ? $news->published_date->format('M d, Y') : '' }}</div>
+                            <div class="text-[11px] text-slate-400 mt-0.5">{{ $news->published_date ? $news->published_date->format('d/m/Y') : '' }}</div>
                         </div>
                         <a href="{{ route('admin.news.edit', $news->id) }}" class="p-1.5 text-slate-400 hover:text-wbb-700 rounded transition" title="Edit">
                             <i data-lucide="edit-3" class="w-4 h-4"></i>
@@ -117,7 +122,7 @@
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                 <h3 class="font-bold text-sm text-slate-900 flex items-center gap-2">
                     <i data-lucide="file-text" class="w-4 h-4 text-emerald-700"></i>
-                    Recent Circulars & Gazettes
+                    Recent Key Documents
                 </h3>
                 <a href="{{ route('admin.publications.index') }}" class="text-xs text-wbb-700 hover:underline">View All &rarr;</a>
             </div>
@@ -141,7 +146,7 @@
         </div>
     </div>
 
-    <!-- Recent Citizen Inquiries -->
+    @can('view-citizen-inquiries')
     <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
         <div class="flex items-center justify-between pb-3 border-b border-slate-100">
             <h3 class="font-bold text-sm text-slate-900 flex items-center gap-2">
@@ -186,5 +191,6 @@
             </table>
         </div>
     </div>
+    @endcan
 </div>
 @endsection

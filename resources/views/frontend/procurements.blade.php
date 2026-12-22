@@ -4,7 +4,7 @@
 
 @section('content')
 <!-- Page Header Banner -->
-<div class="bg-gradient-to-r from-slate-950 via-wbb-900 to-slate-950 text-white py-12 lg:py-14 border-b border-slate-800">
+<div class="bg-gradient-to-r from-wbb-gradient-edge via-wbb-gradient-mid to-wbb-gradient-edge text-white py-12 lg:py-14 border-b border-slate-800">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="max-w-3xl">
             <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold tracking-widest uppercase bg-amber-400/15 text-amber-300 border border-amber-400/30 mb-3">
@@ -23,8 +23,7 @@
 <section class="py-12 bg-slate-50 min-h-[600px]">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-        <!-- Status Tabs: Current vs Expired -->
-        <div class="flex items-center gap-3 border-b border-slate-200 pb-4 mb-8">
+        <div class="flex flex-wrap items-center gap-3 border-b border-slate-200 pb-4 mb-8">
             <a href="{{ route('procurements', ['status' => 'current', 'category' => $category, 'search' => $search]) }}"
                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition {{ $status === 'current' ? 'bg-wbb-800 text-white shadow-sm' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200' }}">
                 <i data-lucide="bell-ring" class="w-4 h-4 {{ $status === 'current' ? 'text-amber-400' : 'text-slate-400' }}"></i>
@@ -37,13 +36,72 @@
             <a href="{{ route('procurements', ['status' => 'expired', 'category' => $category, 'search' => $search]) }}"
                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition {{ $status === 'expired' ? 'bg-slate-800 text-white shadow-sm' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200' }}">
                 <i data-lucide="archive" class="w-4 h-4 {{ $status === 'expired' ? 'text-amber-400' : 'text-slate-400' }}"></i>
-                <span>{{ __('site.procurements.expired_notices') }}</span>
+                <span>{{ __('site.procurements.status_expired') }}</span>
                 <span class="ml-1 px-2 py-0.5 rounded-full text-xs {{ $status === 'expired' ? 'bg-slate-700 text-white font-bold' : 'bg-slate-100 text-slate-700' }}">
                     {{ $expiredCount }}
                 </span>
             </a>
+
+            <a href="{{ route('procurements', ['status' => 'awards']) }}"
+               class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition {{ $status === 'awards' ? 'bg-wbb-800 text-white shadow-sm' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200' }}">
+                <i data-lucide="award" class="w-4 h-4 {{ $status === 'awards' ? 'text-amber-400' : 'text-slate-400' }}"></i>
+                <span>{{ __('site.procurements.contract_awards') }}</span>
+                <span class="ml-1 px-2 py-0.5 rounded-full text-xs {{ $status === 'awards' ? 'bg-amber-400 text-slate-950 font-black' : 'bg-slate-100 text-slate-700' }}">
+                    {{ $awardCount }}
+                </span>
+            </a>
         </div>
 
+        @if($status === 'awards')
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs mb-8">
+                <form action="{{ route('procurements') }}" method="GET" class="flex flex-col md:flex-row gap-4 justify-end items-center">
+                    <input type="hidden" name="status" value="awards">
+                    <div class="w-full md:w-72 relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                            <i data-lucide="search" class="w-4 h-4"></i>
+                        </div>
+                        <input type="text" name="search" value="{{ $search }}" placeholder="{{ __('site.procurements.search_placeholder') }}" class="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-wbb-600 focus:border-wbb-600 transition">
+                    </div>
+                </form>
+            </div>
+
+            @if($awards->count() > 0)
+                <div class="space-y-5">
+                    @foreach($awards as $award)
+                        <div class="bg-white rounded-2xl p-6 sm:p-7 border border-slate-200 shadow-xs">
+                            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                                <div class="space-y-2">
+                                    <h2 class="text-lg sm:text-xl font-bold text-slate-900 leading-snug">{{ $award->localizedTitle() }}</h2>
+                                    <span class="flex items-center gap-1 text-[11px] text-slate-500">
+                                        <i data-lucide="calendar-days" class="w-3.5 h-3.5 text-slate-400"></i>
+                                        {{ __('site.procurements.published_date') }}: {{ $award->published_date?->format('d/m/Y') }}
+                                    </span>
+                                </div>
+                                <div class="inline-flex items-center gap-2">
+                                    <a href="{{ route('contract-awards.view', $award) }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-bold text-xs shadow-xs transition">
+                                        <i data-lucide="eye" class="w-3.5 h-3.5 text-slate-600"></i>
+                                        <span>{{ __('site.procurements.view_online') }}</span>
+                                    </a>
+                                    <a href="{{ route('contract-awards.download', $award) }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-wbb-800 hover:bg-wbb-700 text-white font-bold text-xs shadow-xs transition">
+                                        <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                                        <span>{{ __('site.procurements.download_document') }}</span>
+                                        @if($award->file_size)
+                                            <span class="text-[10px] text-amber-300 font-normal">({{ $award->file_size }})</span>
+                                        @endif
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+                <div class="mt-8">{{ $awards->links() }}</div>
+            @else
+                <div class="bg-white rounded-2xl border border-slate-200 p-12 text-center shadow-xs">
+                    <i data-lucide="award" class="w-12 h-12 text-slate-400 mx-auto mb-3"></i>
+                    <h2 class="text-lg font-bold text-slate-900">{{ __('site.procurements.no_awards') }}</h2>
+                </div>
+            @endif
+        @else
         <!-- Filters and Search Bar -->
         <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs mb-8">
             <form action="{{ route('procurements') }}" method="GET" class="flex flex-col md:flex-row gap-4 justify-between items-center">
@@ -121,7 +179,7 @@
                                 @if($isExpired)
                                     <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
                                         <i data-lucide="calendar-x" class="w-3.5 h-3.5 text-rose-500"></i>
-                                        <span>{{ __('site.procurements.closed') }}: {{ $procurement->deadline_date->format('M d, Y') }}</span>
+                                        <span>{{ __('site.procurements.closed') }}: {{ $procurement->deadline_date->format('d/m/Y') }}</span>
                                     </div>
                                 @else
                                     <div class="space-y-1">
@@ -129,16 +187,16 @@
                                             <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
                                             <span>
                                                 @if($isExtended)
-                                                    {{ __('site.procurements.extended_deadline') }}: {{ $procurement->deadline_date->format('M d, Y') }}
+                                                    {{ __('site.procurements.extended_deadline') }}: {{ $procurement->deadline_date->format('d/m/Y') }}
                                                 @else
-                                                    {{ __('site.procurements.deadline') }}: {{ $procurement->deadline_date->format('M d, Y') }}
+                                                    {{ __('site.procurements.deadline') }}: {{ $procurement->deadline_date->format('d/m/Y') }}
                                                 @endif
                                             </span>
                                         </div>
 
                                         @if($isExtended && $procurement->original_deadline_date)
                                             <div class="text-[10px] text-slate-400">
-                                                {{ __('site.procurements.original_deadline') }}: <span class="line-through">{{ $procurement->original_deadline_date->format('M d, Y') }}</span>
+                                                {{ __('site.procurements.original_deadline') }}: <span class="line-through">{{ $procurement->original_deadline_date->format('d/m/Y') }}</span>
                                             </div>
                                         @endif
 
@@ -159,7 +217,7 @@
                             <div class="flex flex-wrap items-center gap-3 text-slate-500 text-[11px]">
                                 <span class="flex items-center gap-1">
                                     <i data-lucide="calendar-days" class="w-3.5 h-3.5 text-slate-400"></i>
-                                    {{ __('site.procurements.published_date') }}: {{ $procurement->published_date ? $procurement->published_date->format('M d, Y') : '-' }}
+                                    {{ __('site.procurements.published_date') }}: {{ $procurement->published_date ? $procurement->published_date->format('d/m/Y') : '-' }}
                                 </span>
 
                                 @php
@@ -221,6 +279,7 @@
                     {{ __('site.procurements.summary') }}
                 </p>
             </div>
+        @endif
         @endif
     </div>
 </section>

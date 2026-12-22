@@ -48,7 +48,7 @@
 
                 <div>
                     <label for="closing_date" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Application Deadline *</label>
-                    <input type="date" name="closing_date" id="closing_date" value="{{ old('closing_date', date('Y-m-d', strtotime('+30 days'))) }}" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-wbb-600">
+                    <x-date-input name="closing_date" id="closing_date" :value="old('closing_date', now()->addDays(30))" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-wbb-600" />
                 </div>
             </div>
 

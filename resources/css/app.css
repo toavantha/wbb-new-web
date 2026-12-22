@@ -20,12 +20,26 @@
     --color-wbb-blue-800: #0f2c59;
     --color-wbb-blue-700: #1a3c75;
     --color-wbb-blue-600: #1e40af;
-    --color-wbb-gold-500: #f59e0b;
-    --color-wbb-gold-600: #d97706;
-    --color-wbb-gold-700: #b45309;
-    --color-wbb-gold: #f59e0b;
-    --color-wbb-goldDark: #d97706;
-    --color-wbb-goldLight: #fef3c7;
+    --color-wbb-gold-500: #efb509;
+    --color-wbb-gold-600: #cd7213;
+    --color-wbb-gold-700: #cd7213;
+    --color-wbb-gold: #efb509;
+    --color-wbb-goldDark: #cd7213;
+    --color-wbb-goldLight: #fdf6e3;
+    --color-wbb-gradient-edge: #16253d;
+    --color-wbb-gradient-mid: #002c54;
+    --color-amber-50: #fdf6e3;
+    --color-amber-100: #f8e7b0;
+    --color-amber-200: #f3d56a;
+    --color-amber-300: #efb509;
+    --color-amber-400: #efb509;
+    --color-amber-500: #efb509;
+    --color-amber-600: #cd7213;
+    --color-amber-700: #cd7213;
+    --color-amber-800: #cd7213;
+    --color-amber-900: #cd7213;
+    --color-amber-950: #cd7213;
+    --color-yellow-900: #cd7213;
 }
 
 [x-cloak] {
@@ -70,9 +84,9 @@
     background: linear-gradient(
         110deg,
         transparent 20%,
-        rgba(245, 158, 11, 0.07) 40%,
-        rgba(245, 158, 11, 0.12) 50%,
-        rgba(245, 158, 11, 0.07) 60%,
+        rgba(239, 181, 9, 0.07) 40%,
+        rgba(239, 181, 9, 0.12) 50%,
+        rgba(239, 181, 9, 0.07) 60%,
         transparent 80%
     );
     background-size: 200% 100%;
@@ -86,6 +100,222 @@
 
     100% {
         background-position: -200% 0;
+    }
+}
+
+.hero-slideshow {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    min-height: 220px;
+    overflow: hidden;
+    background-color: var(--color-wbb-900);
+}
+
+.hero-slideshow__slide {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    opacity: 0;
+    transition: opacity 1.4s ease;
+}
+
+.hero-slideshow__slide.is-leaving {
+    z-index: 1;
+}
+
+.hero-slideshow__slide.is-active {
+    z-index: 2;
+    opacity: 1;
+}
+
+.hero-slideshow__image {
+    position: absolute;
+    top: -10%;
+    left: -10%;
+    width: 120%;
+    height: 120%;
+    max-width: none;
+    object-fit: cover;
+    transform: scale(1) translate3d(0, 0, 0);
+    will-change: transform;
+}
+
+.hero-slideshow__slide.is-active .hero-slideshow__image,
+.hero-slideshow__slide.is-leaving .hero-slideshow__image {
+    animation-duration: 9.4s;
+    animation-timing-function: ease-out;
+    animation-fill-mode: forwards;
+}
+
+.hero-slideshow__slide[data-kenburns="zoom-in"].is-active .hero-slideshow__image,
+.hero-slideshow__slide[data-kenburns="zoom-in"].is-leaving .hero-slideshow__image {
+    transform-origin: 35% 45%;
+    animation-name: hero-kenburns-zoom-in;
+}
+
+.hero-slideshow__slide[data-kenburns="zoom-out"].is-active .hero-slideshow__image,
+.hero-slideshow__slide[data-kenburns="zoom-out"].is-leaving .hero-slideshow__image {
+    transform-origin: 60% 40%;
+    animation-name: hero-kenburns-zoom-out;
+}
+
+.hero-slideshow__slide[data-kenburns="pan-right"].is-active .hero-slideshow__image,
+.hero-slideshow__slide[data-kenburns="pan-right"].is-leaving .hero-slideshow__image {
+    transform-origin: center center;
+    animation-name: hero-kenburns-pan-right;
+}
+
+.hero-slideshow__slide[data-kenburns="pan-up"].is-active .hero-slideshow__image,
+.hero-slideshow__slide[data-kenburns="pan-up"].is-leaving .hero-slideshow__image {
+    transform-origin: center 60%;
+    animation-name: hero-kenburns-pan-up;
+}
+
+.hero-slideshow.is-paused .hero-slideshow__image {
+    animation-play-state: paused;
+}
+
+@keyframes hero-kenburns-zoom-in {
+    from {
+        transform: scale(1) translate3d(1.5%, 0.5%, 0);
+    }
+
+    to {
+        transform: scale(1.14) translate3d(-2%, -1%, 0);
+    }
+}
+
+@keyframes hero-kenburns-zoom-out {
+    from {
+        transform: scale(1.16) translate3d(-2%, -1%, 0);
+    }
+
+    to {
+        transform: scale(1) translate3d(1.5%, 0.5%, 0);
+    }
+}
+
+@keyframes hero-kenburns-pan-right {
+    from {
+        transform: scale(1.12) translate3d(-3%, 0, 0);
+    }
+
+    to {
+        transform: scale(1.14) translate3d(2.5%, -1%, 0);
+    }
+}
+
+@keyframes hero-kenburns-pan-up {
+    from {
+        transform: scale(1.14) translate3d(0, 2.5%, 0);
+    }
+
+    to {
+        transform: scale(1.08) translate3d(-1%, -2.5%, 0);
+    }
+}
+
+.hero-slideshow__controls {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.hero-slideshow__arrow,
+.hero-slideshow__pause,
+.hero-slideshow__dot {
+    pointer-events: auto;
+}
+
+.hero-slideshow__arrow {
+    position: absolute;
+    top: 50%;
+    display: flex;
+    height: 2.5rem;
+    width: 2.5rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    border: 1px solid rgb(255 255 255 / 0.35);
+    background-color: rgb(6 21 45 / 0.45);
+    color: white;
+    backdrop-filter: blur(6px);
+    transition: background-color 0.2s ease;
+}
+
+.hero-slideshow__arrow:hover {
+    background-color: rgb(6 21 45 / 0.7);
+}
+
+.hero-slideshow__arrow--prev {
+    left: 0.75rem;
+    transform: translateY(-50%);
+}
+
+.hero-slideshow__arrow--next {
+    right: 0.75rem;
+    transform: translateY(-50%);
+}
+
+.hero-slideshow__toolbar {
+    position: absolute;
+    right: 0;
+    bottom: 0.85rem;
+    left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+}
+
+.hero-slideshow__pause {
+    display: flex;
+    height: 1.75rem;
+    width: 1.75rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    border: 1px solid rgb(255 255 255 / 0.35);
+    background-color: rgb(6 21 45 / 0.45);
+    color: white;
+}
+
+.hero-slideshow__icon-play {
+    display: none;
+}
+
+.hero-slideshow.is-paused .hero-slideshow__icon-pause {
+    display: none;
+}
+
+.hero-slideshow.is-paused .hero-slideshow__icon-play {
+    display: block;
+}
+
+.hero-slideshow__dots {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.hero-slideshow__dot {
+    height: 0.45rem;
+    width: 0.45rem;
+    border-radius: 9999px;
+    border: 0;
+    background-color: rgb(255 255 255 / 0.55);
+}
+
+.hero-slideshow__dot.is-active {
+    width: 1.25rem;
+    background-color: rgb(245 158 11);
+}
+
+@media (min-width: 1024px) {
+    .hero-slideshow {
+        aspect-ratio: 1600 / 700;
+        min-height: 0;
     }
 }
 
@@ -123,4 +353,98 @@
         font-size: 0.875rem;
         font-weight: 700;
     }
+
+    .hero-slideshow__slide {
+        transition: none;
+    }
+
+    .hero-slideshow__image {
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        animation: none;
+        transform: none;
+    }
+}
+
+/* Visitor accessibility display modes. The toolbar stays outside these filters. */
+html.a11y-grayscale body > :not(#accessibility-tools) {
+    filter: grayscale(1);
+}
+
+html.a11y-negative body > :not(#accessibility-tools) {
+    filter: invert(1);
+}
+
+html.a11y-grayscale.a11y-negative body > :not(#accessibility-tools) {
+    filter: grayscale(1) invert(1);
+}
+
+html.a11y-contrast body > :not(#accessibility-tools),
+html.a11y-contrast body > :not(#accessibility-tools) * {
+    background-color: #000 !important;
+    color: #fff !important;
+    border-color: #fff !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+}
+
+html.a11y-contrast body > :not(#accessibility-tools) a,
+html.a11y-contrast body > :not(#accessibility-tools) a *,
+html.a11y-contrast body > :not(#accessibility-tools) button,
+html.a11y-contrast body > :not(#accessibility-tools) button * {
+    color: #ffe14a !important;
+}
+
+html.a11y-light body > :not(#accessibility-tools),
+html.a11y-light body > :not(#accessibility-tools) * {
+    background-color: #fff !important;
+    color: #111 !important;
+    border-color: #111 !important;
+}
+
+html.a11y-light body > :not(#accessibility-tools) a,
+html.a11y-light body > :not(#accessibility-tools) a * {
+    color: #0000b3 !important;
+}
+
+html.a11y-contrast body > :not(#accessibility-tools) img,
+html.a11y-contrast body > :not(#accessibility-tools) svg,
+html.a11y-contrast body > :not(#accessibility-tools) video,
+html.a11y-light body > :not(#accessibility-tools) img,
+html.a11y-light body > :not(#accessibility-tools) svg,
+html.a11y-light body > :not(#accessibility-tools) video {
+    background-color: transparent !important;
+}
+
+html.a11y-links a {
+    text-decoration: underline !important;
+    text-underline-offset: 0.15em;
+}
+
+html.a11y-readable body {
+    letter-spacing: 0.03em;
+    word-spacing: 0.08em;
+    line-height: 1.7;
+}
+
+html.a11y-readable body,
+html.a11y-readable body * {
+    font-family: Arial, 'Noto Sans Sinhala Variable', 'Noto Sans Tamil Variable', sans-serif !important;
+}
+
+@media print {
+    #accessibility-tools {
+        display: none !important;
+    }
+}
+
+#accessibility-tools {
+    z-index: 2147483647;
+}
+
+#accessibility-tools [aria-pressed="true"] {
+    background-color: #fbbf24;
+    color: #06152d;
 }

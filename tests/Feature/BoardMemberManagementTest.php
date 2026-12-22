@@ -34,7 +34,7 @@ class BoardMemberManagementTest extends TestCase
             'is_active' => true,
         ]);
 
-        $response = $this->get(route('about'));
+        $response = $this->get(route('about.team'));
 
         $response->assertOk()
             ->assertSee('Nimal Kotawalagedara')
@@ -63,7 +63,7 @@ class BoardMemberManagementTest extends TestCase
             'si' => 'සිංහල අධ්‍යක්ෂවරයා',
             'ta' => 'தமிழ் இயக்குநர்',
         ] as $locale => $name) {
-            $response = $this->withSession(['locale' => $locale])->get(route('about'));
+            $response = $this->withSession(['locale' => $locale])->get(route('about.team'));
 
             $response->assertOk()->assertSee($name);
 
@@ -105,9 +105,18 @@ class BoardMemberManagementTest extends TestCase
         Storage::fake('public');
         $this->actingAs(User::factory()->create(['role' => 'admin']));
 
-        $this->get(route('admin.activity.index'))
+        $sidebar = $this->get(route('admin.activity.index'))
             ->assertOk()
             ->assertSee('Board of Directors');
+
+        $this->assertMatchesRegularExpression(
+            '/id="admin-about-menu".*Vision, Mission and Objectives.*History.*Employee Directory.*Board of Directors/s',
+            $sidebar->getContent(),
+        );
+        $this->assertMatchesRegularExpression(
+            '/Content Modules.*Home Page.*About the Board.*Welfare Schemes.*Key Documents.*FAQs.*Media.*RTI.*Procurements & Tenders.*Contact Information.*Vacancies & Careers.*Legal & Trust Factors.*id="admin-cms-modules-menu".*Current CMS Users.*User Registrations.*<i data-lucide="mail".*Citizen Inquiries/s',
+            $sidebar->getContent(),
+        );
         $this->get(route('admin.board-members.create'))
             ->assertOk()
             ->assertSee('English Name')
@@ -191,22 +200,30 @@ class BoardMemberManagementTest extends TestCase
         ]);
     }
 
-    public function test_admin_must_provide_board_member_names_in_sinhala_and_tamil(): void
+    public function test_board_member_without_translations_is_shown_in_english(): void
     {
         $this->actingAs(User::factory()->create(['role' => 'admin']));
 
-        $response = $this->from(route('admin.board-members.create'))
-            ->post(route('admin.board-members.store'), [
-                'name' => 'English Board Director',
-                'name_si' => '',
-                'name_ta' => '',
-                'position' => 'member',
-                'sort_order' => 5,
-            ]);
+        $this->post(route('admin.board-members.store'), [
+            'name' => 'English Board Director',
+            'name_si' => '',
+            'name_ta' => '',
+            'position' => 'member',
+            'sort_order' => 5,
+            'is_active' => '1',
+        ])->assertRedirect(route('admin.board-members.index'));
 
-        $response->assertRedirect(route('admin.board-members.create'))
-            ->assertSessionHasErrors(['name_si', 'name_ta']);
-        $this->assertDatabaseMissing('board_members', ['name' => 'English Board Director']);
+        $this->assertDatabaseHas('board_members', ['name' => 'English Board Director']);
+
+        $this->withSession(['locale' => 'si'])
+            ->get(route('about.team'))
+            ->assertOk()
+            ->assertSee('English Board Director');
+
+        $this->withSession(['locale' => 'ta'])
+            ->get(route('about.team'))
+            ->assertOk()
+            ->assertSee('English Board Director');
     }
 
     public function test_admin_cannot_save_invalid_board_member_email_addresses(): void

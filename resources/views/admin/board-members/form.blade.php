@@ -14,8 +14,8 @@
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
         @foreach(['name' => 'English Name', 'name_si' => 'Sinhala Name', 'name_ta' => 'Tamil Name'] as $field => $label)
             <div>
-                <label for="{{ $field }}" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">{{ $label }} *</label>
-                <input type="text" name="{{ $field }}" id="{{ $field }}" value="{{ old($field, $boardMember->{$field} ?? '') }}" required maxlength="191" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm focus:border-wbb-600 focus:ring-2 focus:ring-wbb-600">
+                <label for="{{ $field }}" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">{{ $label }}{{ $field === 'name' ? ' *' : '' }}</label>
+                <input type="text" name="{{ $field }}" id="{{ $field }}" value="{{ old($field, $boardMember->{$field} ?? '') }}" @required($field === 'name') maxlength="191" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm focus:border-wbb-600 focus:ring-2 focus:ring-wbb-600">
                 @error($field)<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
             </div>
         @endforeach

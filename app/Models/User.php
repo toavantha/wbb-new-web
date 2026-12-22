@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use App\Notifications\CmsPasswordReset;
 use App\Notifications\WbbVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use SensitiveParameter;
 
 class User extends Authenticatable implements MustVerifyEmail
 {
@@ -59,6 +61,14 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     public function sendEmailVerificationNotification(): void
     {
-        $this->notify(new WbbVerifyEmail());
+        $this->notify(new WbbVerifyEmail);
+    }
+
+    /**
+     * Send the CMS password reset link.
+     */
+    public function sendPasswordResetNotification(#[SensitiveParameter] $token): void
+    {
+        $this->notify(new CmsPasswordReset($token));
     }
 }

@@ -5,9 +5,10 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Publication;
 use App\Services\CmsActivityLogger;
+use App\Support\ManagedStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class PublicationController extends Controller
@@ -17,7 +18,10 @@ class PublicationController extends Controller
      */
     public function index(CmsActivityLogger $activityLogger): View
     {
-        $publications = Publication::orderBy('published_date', 'desc')->paginate(10);
+        $publications = Publication::query()
+            ->whereIn('category', array_keys(Publication::CATEGORIES))
+            ->orderBy('published_date', 'desc')
+            ->paginate(10);
         $uploaders = $activityLogger->latestActorsFor('document', $publications->pluck('id')->all());
 
         return view('admin.publications.index', compact('publications', 'uploaders'));
@@ -38,7 +42,7 @@ class PublicationController extends Controller
     {
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:191'],
-            'category' => ['required', 'string', 'max:100'],
+            'category' => ['required', 'string', Rule::in(array_keys(Publication::CATEGORIES))],
             'document_number' => ['nullable', 'string', 'max:100'],
             'language' => ['required', 'string', 'max:50'],
             'description' => ['nullable', 'string', 'max:1000'],
@@ -47,12 +51,12 @@ class PublicationController extends Controller
         ]);
 
         $file = $request->file('file');
-        $path = $file->store('publications', 'public');
+        $path = ManagedStorage::store($file, 'publications', false);
 
         unset($validated['file']);
         $validated['file_path'] = $path;
         $validated['file_size'] = $this->formatFileSize($file->getSize());
-        $validated['file_url'] = Storage::disk('public')->url($path);
+        $validated['file_url'] = null;
         $validated['is_active'] = $request->boolean('is_active');
 
         $publication = Publication::create($validated);
@@ -74,7 +78,7 @@ class PublicationController extends Controller
      */
     public function edit(int $id): View
     {
-        $publication = Publication::findOrFail($id);
+        $publication = $this->findKeyDocument($id);
 
         return view('admin.publications.edit', compact('publication'));
     }
@@ -84,11 +88,11 @@ class PublicationController extends Controller
      */
     public function update(Request $request, int $id, CmsActivityLogger $activityLogger): RedirectResponse
     {
-        $publication = Publication::findOrFail($id);
+        $publication = $this->findKeyDocument($id);
 
         $rules = [
             'title' => ['required', 'string', 'max:191'],
-            'category' => ['required', 'string', 'max:100'],
+            'category' => ['required', 'string', Rule::in(array_keys(Publication::CATEGORIES))],
             'document_number' => ['nullable', 'string', 'max:100'],
             'language' => ['required', 'string', 'max:50'],
             'description' => ['nullable', 'string', 'max:1000'],
@@ -106,21 +110,25 @@ class PublicationController extends Controller
         $uploadedFile = $request->file('file');
 
         if ($uploadedFile !== null) {
-            $path = $uploadedFile->store('publications', 'public');
+            $path = ManagedStorage::store($uploadedFile, 'publications', false);
 
-            if ($publication->file_path && Storage::disk('public')->exists($publication->file_path)) {
-                Storage::disk('public')->delete($publication->file_path);
+            if ($publication->file_path) {
+                ManagedStorage::delete($publication->file_path);
             }
 
             $validated['file_path'] = $path;
             $validated['file_size'] = $this->formatFileSize($uploadedFile->getSize());
-            $validated['file_url'] = Storage::disk('public')->url($path);
+            $validated['file_url'] = null;
         }
 
         unset($validated['file']);
         $validated['is_active'] = $request->boolean('is_active');
 
         $publication->update($validated);
+
+        if (! $publication->is_active) {
+            ManagedStorage::takeOffline($publication->file_path);
+        }
         $activityLogger->record($request, 'updated', 'document', $publication->id, $publication->title);
 
         if ($uploadedFile !== null) {
@@ -142,12 +150,12 @@ class PublicationController extends Controller
      */
     public function destroy(int $id, Request $request, CmsActivityLogger $activityLogger): RedirectResponse
     {
-        $publication = Publication::findOrFail($id);
+        $publication = $this->findKeyDocument($id);
 
         $fileName = $publication->file_path ? basename($publication->file_path) : null;
 
-        if ($publication->file_path && Storage::disk('public')->exists($publication->file_path)) {
-            Storage::disk('public')->delete($publication->file_path);
+        if ($publication->file_path) {
+            ManagedStorage::delete($publication->file_path);
         }
 
         $publication->delete();
@@ -161,6 +169,13 @@ class PublicationController extends Controller
         );
 
         return redirect()->route('admin.publications.index')->with('success', 'Publication deleted successfully.');
+    }
+
+    private function findKeyDocument(int $id): Publication
+    {
+        return Publication::query()
+            ->whereIn('category', array_keys(Publication::CATEGORIES))
+            ->findOrFail($id);
     }
 
     /**

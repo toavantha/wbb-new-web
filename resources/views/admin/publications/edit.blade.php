@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
 @section('title', 'Edit Publication')
-@section('page_title', 'Edit Publication / Circular')
+@section('page_title', 'Edit Key Document')
 
 @section('content')
 <div class="max-w-4xl mx-auto">
@@ -27,8 +27,8 @@
                 <div>
                     <label for="category" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Category *</label>
                     <select name="category" id="category" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-wbb-600">
-                        @foreach(['Circular', 'Act', 'Gazette', 'Report'] as $cat)
-                            <option value="{{ $cat }}" {{ (old('category', $publication->category) === $cat) ? 'selected' : '' }}>{{ $cat }}</option>
+                        @foreach(array_keys(\App\Models\Publication::CATEGORIES) as $category)
+                            <option value="{{ $category }}" @selected(old('category', $publication->category) === $category)>{{ $category }}</option>
                         @endforeach
                     </select>
                     @error('category')
@@ -60,9 +60,9 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <label for="file" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Document File (PDF or DOCX)</label>
-                    @if($publication->file_path || $publication->file_url)
+                    @if((is_string($publication->file_path) && \App\Support\StoredFileAccess::allows(auth()->user(), $publication->file_path)) || (! $publication->file_path && $publication->file_url))
                         <div class="mb-2">
-                            <a href="{{ $publication->file_url }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 hover:text-emerald-800 underline">
+                            <a href="{{ $publication->file_path ? route('admin.files.show', ['path' => $publication->file_path]) : $publication->file_url }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 hover:text-emerald-800 underline">
                                 <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
                                 <span>Current document: {{ $publication->file_path ? basename($publication->file_path) : 'Attached link' }} {{ $publication->file_size ? "({$publication->file_size})" : '' }}</span>
                             </a>
@@ -77,7 +77,7 @@
 
                 <div>
                     <label for="published_date" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Issue / Published Date *</label>
-                    <input type="date" name="published_date" id="published_date" value="{{ old('published_date', $publication->published_date ? $publication->published_date->format('Y-m-d') : date('Y-m-d')) }}" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-wbb-600">
+                    <x-date-input name="published_date" id="published_date" :value="old('published_date', $publication->published_date ?? now())" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-wbb-600" />
                     @error('published_date')
                         <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>
                     @enderror

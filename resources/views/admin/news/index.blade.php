@@ -5,9 +5,19 @@
 
 @section('content')
 <div class="space-y-6">
-    <div class="flex items-center justify-between">
-        <p class="text-xs text-slate-500">Publish news, media releases, workshop updates, and press briefings.</p>
-        <a href="{{ route('admin.news.create') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-wbb-800 hover:bg-wbb-700 text-white font-bold text-xs transition">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+            <p class="text-xs text-slate-500">Publish news, media releases, workshop updates, and press briefings. Archive an article to move it to Archived News.</p>
+            <div class="mt-3 flex flex-wrap items-center gap-2">
+                <a href="{{ route('admin.news.index', ['status' => 'current']) }}" class="rounded-lg px-3 py-1.5 text-xs font-bold transition {{ $status === 'current' ? 'bg-wbb-800 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' }}">
+                    Latest News ({{ $currentCount }})
+                </a>
+                <a href="{{ route('admin.news.index', ['status' => 'archived']) }}" class="rounded-lg px-3 py-1.5 text-xs font-bold transition {{ $status === 'archived' ? 'bg-slate-700 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' }}">
+                    Archived News ({{ $archivedCount }})
+                </a>
+            </div>
+        </div>
+        <a href="{{ route('admin.news.create') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-wbb-800 hover:bg-wbb-700 text-white font-bold text-xs transition shrink-0">
             <i data-lucide="plus" class="w-4 h-4 text-amber-400"></i>
             <span>Add News Article</span>
         </a>
@@ -49,7 +59,7 @@
                                 </span>
                             </td>
                             <td class="py-4 px-4 whitespace-nowrap text-slate-500">
-                                {{ $item->published_date ? $item->published_date->format('Y-m-d') : '-' }}
+                                {{ $item->published_date ? $item->published_date->format('d/m/Y') : '-' }}
                             </td>
                             <td class="py-4 px-4">
                                 @if($item->is_featured)
@@ -70,6 +80,23 @@
                                     <a href="{{ route('admin.news.edit', $item->id) }}" class="p-1.5 text-slate-500 hover:text-wbb-700 rounded transition" title="Edit">
                                         <i data-lucide="edit-3" class="w-4 h-4"></i>
                                     </a>
+                                    @if($status === 'archived')
+                                        <form action="{{ route('admin.news.restore', $item->id) }}" method="POST">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button type="submit" class="p-1.5 text-slate-500 hover:text-emerald-700 rounded transition" title="Restore to Latest News">
+                                                <i data-lucide="archive-restore" class="w-4 h-4"></i>
+                                            </button>
+                                        </form>
+                                    @else
+                                        <form action="{{ route('admin.news.archive', $item->id) }}" method="POST">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button type="submit" class="p-1.5 text-slate-500 hover:text-amber-700 rounded transition" title="Move to Archived News">
+                                                <i data-lucide="archive" class="w-4 h-4"></i>
+                                            </button>
+                                        </form>
+                                    @endif
                                     <form action="{{ route('admin.news.destroy', $item->id) }}" method="POST" data-confirm="Delete this news release?">
                                         @csrf
                                         @method('DELETE')
@@ -82,7 +109,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="text-center py-12 text-slate-400">No articles created yet.</td>
+                            <td colspan="6" class="text-center py-12 text-slate-400">{{ $status === 'archived' ? 'No archived articles yet.' : 'No articles created yet.' }}</td>
                         </tr>
                     @endforelse
                 </tbody>

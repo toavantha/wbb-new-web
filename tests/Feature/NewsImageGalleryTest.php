@@ -25,7 +25,7 @@ class NewsImageGalleryTest extends TestCase
 
         $response = $this->post(route('admin.news.store'), [
             'title' => 'Community outreach programme',
-            'category' => 'Announcement',
+            'category' => 'Latest News',
             'content' => 'The Board held an outreach programme.',
             'published_date' => '2026-10-23',
             'is_published' => '1',
@@ -73,7 +73,7 @@ class NewsImageGalleryTest extends TestCase
 
         $this->post(route('admin.news.store'), [
             'title' => 'Localized image article',
-            'category' => 'Announcement',
+            'category' => 'Latest News',
             'content' => 'Article with language-specific images.',
             'published_date' => '2026-10-23',
             'is_published' => '1',
@@ -144,6 +144,7 @@ class NewsImageGalleryTest extends TestCase
     public function test_admin_can_replace_main_image_add_gallery_images_and_remove_selected_images(): void
     {
         Storage::fake('public');
+        Storage::fake('local');
         $this->actingAs(User::factory()->create());
         $newsItem = $this->createNewsItem();
         $oldMainImagePath = 'news/'.$newsItem->id.'/main/old.png';
@@ -174,6 +175,7 @@ class NewsImageGalleryTest extends TestCase
             'category' => $newsItem->category,
             'content' => $newsItem->content,
             'published_date' => '2026-10-23',
+            'is_published' => '1',
             'remove_images' => [$removedGalleryImage->id],
             'main_image' => UploadedFile::fake()->image('replacement.png'),
             'main_image_si' => UploadedFile::fake()->image('replacement-si.png'),
@@ -202,7 +204,7 @@ class NewsImageGalleryTest extends TestCase
 
         $response = $this->from(route('admin.news.create'))->post(route('admin.news.store'), [
             'title' => 'Invalid image article',
-            'category' => 'Announcement',
+            'category' => 'Latest News',
             'content' => 'Article content.',
             'published_date' => '2026-10-23',
             'main_image' => UploadedFile::fake()->create('not-an-image.txt', 10, 'text/plain'),

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\LocalizedText;
 use Illuminate\Database\Eloquent\Model;
 
 class ImportantNotice extends Model
@@ -21,9 +22,8 @@ class ImportantNotice extends Model
 
     public function localizedMessage(): string
     {
-        $locale = app()->getLocale();
-        $locale = in_array($locale, ['en', 'si', 'ta'], true) ? $locale : 'en';
+        $locale = in_array(app()->getLocale(), ['si', 'ta'], true) ? app()->getLocale() : 'en';
 
-        return $this->{'message_'.$locale};
+        return LocalizedText::value($this->{'message_'.$locale}, $this->message_en);
     }
 }

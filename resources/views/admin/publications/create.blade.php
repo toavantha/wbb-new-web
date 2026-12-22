@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
-@section('title', 'Add Publication or Circular')
-@section('page_title', 'Add Publication / Circular')
+@section('title', 'Add Key Document')
+@section('page_title', 'Add Key Document')
 
 @section('content')
 <div class="max-w-4xl mx-auto">
@@ -26,10 +26,9 @@
                 <div>
                     <label for="category" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Category *</label>
                     <select name="category" id="category" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-wbb-600">
-                        <option value="Circular" {{ old('category') === 'Circular' ? 'selected' : '' }}>Circular</option>
-                        <option value="Act" {{ old('category') === 'Act' ? 'selected' : '' }}>Act</option>
-                        <option value="Gazette" {{ old('category') === 'Gazette' ? 'selected' : '' }}>Gazette</option>
-                        <option value="Report" {{ old('category') === 'Report' ? 'selected' : '' }}>Report</option>
+                        @foreach(array_keys(\App\Models\Publication::CATEGORIES) as $category)
+                            <option value="{{ $category }}" @selected(old('category', 'Welfare Benefits Act') === $category)>{{ $category }}</option>
+                        @endforeach
                     </select>
                     @error('category')
                         <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>
@@ -70,7 +69,7 @@
 
                 <div>
                     <label for="published_date" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Issue / Published Date *</label>
-                    <input type="date" name="published_date" id="published_date" value="{{ old('published_date', date('Y-m-d')) }}" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-wbb-600">
+                    <x-date-input name="published_date" id="published_date" :value="old('published_date', now())" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-wbb-600" />
                     @error('published_date')
                         <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>
                     @enderror

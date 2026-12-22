@@ -15,7 +15,7 @@ class GovernmentAffiliationManagementTest extends TestCase
 
     public function test_about_page_keeps_the_existing_government_affiliation_content(): void
     {
-        $response = $this->get(route('about'));
+        $response = $this->get(route('home'));
 
         $response->assertOk()
             ->assertSee('Anura Kumara Dissanayake')
@@ -51,7 +51,7 @@ class GovernmentAffiliationManagementTest extends TestCase
         ]);
 
         $this->withSession(['locale' => 'si']);
-        $response = $this->get(route('about'));
+        $response = $this->get(route('home'));
 
         $response->assertOk()
             ->assertSee($firstAffiliation->name_si)
@@ -95,9 +95,15 @@ class GovernmentAffiliationManagementTest extends TestCase
         Storage::fake('public');
         $this->actingAs(User::factory()->create(['role' => 'admin']));
 
-        $this->get(route('admin.activity.index'))
+        $activity = $this->get(route('admin.activity.index'))
             ->assertOk()
+            ->assertSee('Home Page')
             ->assertSee('Government Affiliation');
+
+        $this->assertMatchesRegularExpression(
+            '/id="admin-home-menu".*Homepage Slideshow.*Important Information.*Government Affiliation/s',
+            $activity->getContent(),
+        );
         $this->get(route('admin.government-affiliations.create'))
             ->assertOk()
             ->assertSee('English Content')

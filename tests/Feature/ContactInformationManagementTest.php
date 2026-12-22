@@ -88,7 +88,7 @@ class ContactInformationManagementTest extends TestCase
             'hotline_hours_en' => 'Monday to Friday, 9:00 AM to 5:00 PM',
             'hotline_hours_si' => 'සතියේ දිනවල පෙ.ව. 9:00 සිට ප.ව. 5:00 දක්වා',
             'hotline_hours_ta' => 'திங்கள் முதல் வெள்ளி வரை காலை 9:00 முதல் மாலை 5:00 வரை',
-            'office_phone' => '+94 11 555 1234',
+            'office_phone' => '0115551234',
             'email_primary' => 'contact@example.gov.lk',
             'email_secondary' => 'office@example.gov.lk',
             'google_maps_url' => 'https://www.google.com/maps/place/503+Susilarama+Road,+Sri+Jayawardenepura+Kotte/@6.9026888,79.9627975,18z/data=!3m1!4b1!4m5!3m4!1s0x3ae2572a8d19db19:0x2f32affedd6b0d3d!8m2!3d6.9026888!4d79.9627975?entry=ttu&g_ep=EgoyMDI2MTAyMC4wIKXMDSoASAFQAw%3D%3D',
@@ -101,7 +101,7 @@ class ContactInformationManagementTest extends TestCase
             'hotline_hours_en' => 'Monday to Friday, 9:00 AM to 5:00 PM',
             'hotline_hours_si' => 'සතියේ දිනවල පෙ.ව. 9:00 සිට ප.ව. 5:00 දක්වා',
             'hotline_hours_ta' => 'திங்கள் முதல் வெள்ளி வரை காலை 9:00 முதல் மாலை 5:00 வரை',
-            'office_phone' => '+94 11 555 1234',
+            'office_phone' => '0115551234',
             'email_primary' => 'contact@example.gov.lk',
             'email_secondary' => 'office@example.gov.lk',
             'google_maps_url' => 'https://www.google.com/maps/place/503+Susilarama+Road,+Sri+Jayawardenepura+Kotte/@6.9026888,79.9627975,18z/data=!3m1!4b1!4m5!3m4!1s0x3ae2572a8d19db19:0x2f32affedd6b0d3d!8m2!3d6.9026888!4d79.9627975?entry=ttu&g_ep=EgoyMDI2MTAyMC4wIKXMDSoASAFQAw%3D%3D',
@@ -220,6 +220,27 @@ class ContactInformationManagementTest extends TestCase
         ]);
     }
 
+    public function test_office_phone_must_be_ten_digits_starting_with_zero(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'admin']));
+
+        foreach (['011267225', '01126722521', '1126722522', '01126722a2', '+94 11 267 2252'] as $officePhone) {
+            $this->from(route('admin.contact-information.edit'))
+                ->put(route('admin.contact-information.update'), $this->validContactInformation([
+                    'office_phone' => $officePhone,
+                ]))
+                ->assertRedirect(route('admin.contact-information.edit'))
+                ->assertSessionHasErrors([
+                    'office_phone' => __('site.contact.phone_format_error'),
+                ]);
+        }
+
+        $this->assertDatabaseHas('contact_information', [
+            'id' => 1,
+            'office_phone' => '+94 11 267 2252 / +94 11 267 2253',
+        ]);
+    }
+
     /**
      * @return array<string, string>
      */
@@ -228,10 +249,10 @@ class ContactInformationManagementTest extends TestCase
         return array_merge([
             'address' => 'J.R. Jayawardena Centre',
             'hotline' => '1924',
-            'hotline_hours_en' => 'Operates weekdays 8:30 AM – 4:30 PM',
-            'hotline_hours_si' => 'සතියේ දිනවල පෙ.ව. 8:30 – ප.ව. 4:30 දක්වා ක්‍රියාත්මක වේ',
-            'hotline_hours_ta' => 'வார நாட்களில் காலை 8:30 – மாலை 4:30 வரை செயற்படும்',
-            'office_phone' => '+94 11 267 2252 / +94 11 267 2253',
+            'hotline_hours_en' => 'Operates weekdays 8:30 AM – 4:15 PM',
+            'hotline_hours_si' => 'සතියේ දිනවල පෙ.ව. 8:30 – ප.ව. 4:15 දක්වා ක්‍රියාත්මක වේ',
+            'hotline_hours_ta' => 'வார நாட்களில் காலை 8:30 – மாலை 4:15 வரை செயற்படும்',
+            'office_phone' => '0112672252',
             'email_primary' => 'info@iwms.wbb.gov.lk',
             'email_secondary' => 'commissioner.wbb@mo.treasury.gov.lk',
             'latitude' => 6.9160364,

@@ -4,13 +4,13 @@
         @method('PUT')
     @endif
 
-    <p class="text-xs text-slate-500">Enter each message in English, Sinhala, and Tamil. All three translations are required.</p>
+    <p class="text-xs text-slate-500">English is required. Leave Sinhala or Tamil blank to show the English message in that language.</p>
 
     @foreach(['en' => 'English', 'si' => 'Sinhala', 'ta' => 'Tamil'] as $locale => $language)
         <fieldset class="space-y-2 rounded-xl border border-slate-200 p-4">
-            <legend class="px-2 text-xs font-extrabold uppercase tracking-wider text-wbb-800">{{ $language }} message *</legend>
+            <legend class="px-2 text-xs font-extrabold uppercase tracking-wider text-wbb-800">{{ $language }} message{{ $locale === 'en' ? ' *' : '' }}</legend>
             <label for="message_{{ $locale }}" class="sr-only">{{ $language }} ticker message</label>
-            <textarea name="message_{{ $locale }}" id="message_{{ $locale }}" rows="3" maxlength="500" required class="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm focus:border-wbb-600 focus:ring-2 focus:ring-wbb-600">{{ old('message_'.$locale, $notice?->getAttribute('message_'.$locale)) }}</textarea>
+            <textarea name="message_{{ $locale }}" id="message_{{ $locale }}" rows="3" maxlength="500" @required($locale === 'en') class="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm focus:border-wbb-600 focus:ring-2 focus:ring-wbb-600">{{ old('message_'.$locale, $notice?->getAttribute('message_'.$locale)) }}</textarea>
             @error('message_'.$locale)
                 <p class="text-xs text-rose-600">{{ $message }}</p>
             @enderror

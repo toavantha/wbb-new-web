@@ -17,10 +17,16 @@ class DownloadDocumentsTest extends TestCase
 
     private ?string $fakeDiskRoot = null;
 
+    private ?string $fakePrivateDiskRoot = null;
+
     protected function tearDown(): void
     {
         if ($this->fakeDiskRoot !== null) {
             File::deleteDirectory($this->fakeDiskRoot);
+        }
+
+        if ($this->fakePrivateDiskRoot !== null) {
+            File::deleteDirectory($this->fakePrivateDiskRoot);
         }
 
         parent::tearDown();
@@ -46,7 +52,8 @@ class DownloadDocumentsTest extends TestCase
         $this->assertEquals('350.0 KB', $download->file_size);
         $this->assertEquals('Application Form', $download->category);
 
-        Storage::disk('public')->assertExists($download->file_path);
+        Storage::disk('local')->assertExists($download->file_path);
+        Storage::disk('public')->assertMissing($download->file_path);
     }
 
     public function test_authenticated_admin_can_upload_docx_guideline(): void
@@ -69,7 +76,8 @@ class DownloadDocumentsTest extends TestCase
 
         $this->assertNotNull($download->file_path);
         $this->assertEquals('800.0 KB', $download->file_size);
-        Storage::disk('public')->assertExists($download->file_path);
+        Storage::disk('local')->assertExists($download->file_path);
+        Storage::disk('public')->assertMissing($download->file_path);
     }
 
     public function test_file_is_required_when_creating_download_item(): void
@@ -136,7 +144,8 @@ class DownloadDocumentsTest extends TestCase
         $this->assertEquals('450.0 KB', $download->file_size);
 
         Storage::disk('public')->assertMissing($initialPath);
-        Storage::disk('public')->assertExists($download->file_path);
+        Storage::disk('local')->assertExists($download->file_path);
+        Storage::disk('public')->assertMissing($download->file_path);
     }
 
     public function test_authenticated_admin_can_update_download_without_reuploading_file(): void
@@ -216,5 +225,9 @@ class DownloadDocumentsTest extends TestCase
         $this->fakeDiskRoot = storage_path('framework/testing/disks/'.$diskName);
 
         Storage::set('public', Storage::fake($diskName));
+
+        $privateDiskName = $diskName.'-private';
+        $this->fakePrivateDiskRoot = storage_path('framework/testing/disks/'.$privateDiskName);
+        Storage::set('local', Storage::fake($privateDiskName));
     }
 }

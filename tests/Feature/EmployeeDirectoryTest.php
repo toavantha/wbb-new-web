@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\EmployeeCategory;
 use App\Models\Employee;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -18,8 +19,15 @@ class EmployeeDirectoryTest extends TestCase
         Employee::factory()->create([
             'name' => 'Published Employee',
             'designation' => 'Regional Officer',
+            'category' => EmployeeCategory::Team,
             'mobile' => '0712345678',
             'email' => 'published@example.com',
+            'is_active' => true,
+        ]);
+        Employee::factory()->create([
+            'name' => 'Lead Commissioner',
+            'designation' => 'Commissioner',
+            'category' => EmployeeCategory::Commissioner,
             'is_active' => true,
         ]);
         Employee::factory()->create([
@@ -27,14 +35,22 @@ class EmployeeDirectoryTest extends TestCase
             'is_active' => false,
         ]);
 
-        $response = $this->get(route('employees'));
+        $response = $this->get(route('about.team'));
 
         $response->assertOk();
         $response->assertSee('Published Employee');
         $response->assertSee('Regional Officer');
         $response->assertSee('0712345678');
         $response->assertSee('published@example.com');
+        $response->assertSee('Lead Commissioner');
+        $response->assertSee(__('site.employees.categories.commissioner'));
+        $response->assertSee(__('site.employees.categories.team'));
         $response->assertDontSee('Hidden Employee');
+        $response->assertDontSee('Anura Kumara Dissanayake');
+        $this->assertLessThan(
+            strpos($response->getContent(), 'Published Employee'),
+            strpos($response->getContent(), 'Lead Commissioner'),
+        );
     }
 
     public function test_public_directory_displays_employee_names_and_designations_in_the_selected_locale(): void
@@ -53,7 +69,7 @@ class EmployeeDirectoryTest extends TestCase
             'si' => ['සිංහල සේවක නම', 'සිංහල තනතුර'],
             'ta' => ['தமிழ் பணியாளர் பெயர்', 'தமிழ் பதவி'],
         ] as $locale => [$name, $designation]) {
-            $response = $this->withSession(['locale' => $locale])->get(route('employees'));
+            $response = $this->withSession(['locale' => $locale])->get(route('about.team'));
 
             $response->assertOk()
                 ->assertSee($name)
@@ -76,7 +92,7 @@ class EmployeeDirectoryTest extends TestCase
         ]);
 
         $this->withSession(['locale' => 'si'])
-            ->get(route('employees'))
+            ->get(route('about.team'))
             ->assertOk()
             ->assertSee('English Employee Name')
             ->assertSee('English Designation');
@@ -125,6 +141,7 @@ class EmployeeDirectoryTest extends TestCase
             'designation' => 'Programme Officer',
             'designation_si' => 'වැඩසටහන් නිලධාරිනී',
             'designation_ta' => 'நிகழ்ச்சித் திட்ட அலுவலர்',
+            'category' => EmployeeCategory::Team->value,
             'mobile' => '0712345678',
             'email' => 'nadeesha@example.com',
             'image' => UploadedFile::fake()->image('employee.png'),
@@ -142,30 +159,37 @@ class EmployeeDirectoryTest extends TestCase
             'designation' => 'Programme Officer',
             'designation_si' => 'වැඩසටහන් නිලධාරිනී',
             'designation_ta' => 'நிகழ்ச்சித் திட்ட அலுவலர்',
+            'category' => EmployeeCategory::Team->value,
             'mobile' => '0712345678',
             'email' => 'nadeesha@example.com',
+            'category' => 'team',
             'is_active' => true,
         ]);
         Storage::disk('public')->assertExists($employee->image_path);
     }
 
-    public function test_admin_must_provide_employee_names_and_designations_in_all_languages(): void
+    public function test_admin_can_save_an_employee_with_english_only(): void
     {
         $this->actingAs(User::factory()->create());
 
-        $response = $this->from(route('admin.employees.create'))
-            ->post(route('admin.employees.store'), [
-                'name' => 'English Employee',
-                'designation' => 'English Designation',
-                'name_si' => '',
-                'name_ta' => '',
-                'designation_si' => '',
-                'designation_ta' => '',
-            ]);
+        $this->post(route('admin.employees.store'), [
+            'name' => 'English Employee',
+            'designation' => 'English Designation',
+            'name_si' => '',
+            'name_ta' => '',
+            'designation_si' => '',
+            'designation_ta' => '',
+            'category' => EmployeeCategory::Team->value,
+            'is_active' => '1',
+        ])->assertRedirect(route('admin.employees.index'));
 
-        $response->assertRedirect(route('admin.employees.create'))
-            ->assertSessionHasErrors(['name_si', 'name_ta', 'designation_si', 'designation_ta']);
-        $this->assertDatabaseMissing('employees', ['name' => 'English Employee']);
+        $this->assertDatabaseHas('employees', ['name' => 'English Employee']);
+
+        $this->withSession(['locale' => 'si'])
+            ->get(route('about.team'))
+            ->assertOk()
+            ->assertSee('English Employee')
+            ->assertSee('English Designation');
     }
 
     public function test_employee_mobile_must_be_ten_digits_starting_with_zero_when_creating_or_updating(): void
@@ -179,6 +203,7 @@ class EmployeeDirectoryTest extends TestCase
             'designation' => 'Officer',
             'designation_si' => 'නිලධාරී',
             'designation_ta' => 'அலுவலர்',
+            'category' => EmployeeCategory::Team->value,
         ];
 
         foreach (['071234567', '07123456789', '1712345678', '07123abc89'] as $mobile) {
@@ -219,6 +244,7 @@ class EmployeeDirectoryTest extends TestCase
             'designation' => 'Programme Officer',
             'designation_si' => 'වැඩසටහන් නිලධාරිනී',
             'designation_ta' => 'நிகழ்ச்சித் திட்ட அலுவலர்',
+            'category' => EmployeeCategory::Team->value,
             'image' => UploadedFile::fake()->create('not-an-image.txt', 20, 'text/plain'),
         ]);
 
@@ -231,6 +257,7 @@ class EmployeeDirectoryTest extends TestCase
     public function test_admin_can_replace_employee_photo_and_hide_profile(): void
     {
         Storage::fake('public');
+        Storage::fake('local');
         $this->actingAs(User::factory()->create());
         $oldImagePath = 'employees/old-photo.png';
         Storage::disk('public')->put($oldImagePath, 'old photo');
@@ -246,6 +273,7 @@ class EmployeeDirectoryTest extends TestCase
             'designation' => 'Senior Officer',
             'designation_si' => 'ජ්‍යෙෂ්ඨ නිලධාරී',
             'designation_ta' => 'மூத்த அலுவலர்',
+            'category' => EmployeeCategory::Commissioner->value,
             'mobile' => '0771234567',
             'email' => 'updated@example.com',
             'image' => UploadedFile::fake()->image('updated.jpg'),
@@ -262,7 +290,8 @@ class EmployeeDirectoryTest extends TestCase
         $this->assertFalse($employee->is_active);
         $this->assertNotSame($oldImagePath, $employee->image_path);
         Storage::disk('public')->assertMissing($oldImagePath);
-        Storage::disk('public')->assertExists($employee->image_path);
+        Storage::disk('public')->assertMissing($employee->image_path);
+        Storage::disk('local')->assertExists($employee->image_path);
     }
 
     public function test_admin_can_add_photo_to_employee_without_existing_photo(): void
@@ -281,6 +310,7 @@ class EmployeeDirectoryTest extends TestCase
             'designation' => $employee->designation,
             'designation_si' => $employee->designation,
             'designation_ta' => $employee->designation,
+            'category' => $employee->category->value,
             'mobile' => $employee->mobile,
             'email' => $employee->email,
             'image' => UploadedFile::fake()->image('new-photo.png'),

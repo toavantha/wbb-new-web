@@ -19,6 +19,7 @@
     "dependencies": {
         "@fontsource-variable/noto-sans-sinhala": "^5.3.0",
         "@fontsource-variable/noto-sans-tamil": "^5.3.0",
-        "@fontsource-variable/plus-jakarta-sans": "^5.3.0"
+        "@fontsource-variable/plus-jakarta-sans": "^5.3.0",
+        "lucide": "0.575.0"
     }
 }

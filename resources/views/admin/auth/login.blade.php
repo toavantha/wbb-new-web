@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
     <title>Administrative Login | Welfare Benefits Board</title>
 
     <link rel="icon" type="image/webp" href="{{ asset('images/welfare-benefits-board-vacancies.webp') }}">
@@ -13,10 +14,6 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 -->
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-
-    <!-- Tailwind CSS -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-slate-900 text-slate-800 font-sans antialiased flex items-center justify-center min-h-screen p-4">
@@ -24,7 +21,7 @@
     <div class="w-full max-w-md">
         <!-- Logo & Title -->
         <div class="text-center mb-8">
-            <img src="http://wbb.gov.lk/assets/img/gov.png" alt="Emblem" class="h-16 w-auto mx-auto mb-3">
+            <img src="https://wbb.gov.lk/assets/img/gov.png" alt="Emblem" class="h-16 w-auto mx-auto mb-3">
             <h1 class="text-xl font-extrabold text-white">WELFARE BENEFITS BOARD</h1>
             <p class="text-xs text-amber-400 font-medium tracking-wider uppercase mt-1">Website Content Management System</p>
         </div>
@@ -77,7 +74,7 @@
                 </div>
 
                 <div class="flex justify-end text-xs pt-1">
-                    <span class="text-slate-400">Authorized users only</span>
+                    <a href="{{ route('admin.password.request') }}" class="font-semibold text-wbb-700 hover:underline">Forgot password?</a>
                 </div>
 
                 <button type="submit" class="w-full bg-wbb-800 hover:bg-wbb-700 text-white font-bold py-3 px-4 rounded-xl text-xs sm:text-sm shadow-md transition mt-2">

@@ -44,4 +44,10 @@ return [
         'secret_key' => env('TURNSTILE_SECRET_KEY'),
     ],
 
+    'conferbot' => [
+        'widget_id' => '6ae1a94e05846cdebc02a07a',
+        'script' => 'js/conferbot/widget.min.js',
+        'integrity' => 'sha384-DNl1dmeySVq8c4YizZwXjGKUIrNG80wexhWNd5W+xMz1o7faFE7qPztAJLS0WSE8',
+    ],
+
 ];

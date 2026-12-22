@@ -4,7 +4,7 @@
 
 @section('content')
 <!-- Page Header -->
-<div class="bg-gradient-to-r from-slate-950 via-wbb-900 to-slate-950 text-white py-12 lg:py-14 border-b border-slate-800">
+<div class="bg-gradient-to-r from-wbb-gradient-edge via-wbb-gradient-mid to-wbb-gradient-edge text-white py-12 lg:py-14 border-b border-slate-800">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <a href="{{ route('media') }}" class="inline-flex items-center gap-1.5 text-xs text-amber-300 hover:text-amber-200 hover:underline mb-3 font-semibold">
             <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
@@ -12,14 +12,14 @@
         </a>
         <div class="max-w-3xl">
             <span class="px-2.5 py-0.5 rounded text-[10px] font-bold bg-amber-400 text-slate-950 uppercase tracking-wider">
-                {{ $article->category }}
+                {{ $article->categoryLabel() }}
             </span>
             <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white mt-2 leading-tight tracking-tight">
                 {{ $article->localized('title') }}
             </h1>
             <div class="text-xs text-slate-200 mt-3 flex items-center gap-2">
                 <i data-lucide="calendar" class="w-4 h-4 text-amber-400"></i>
-                <span>{{ __('site.media_detail.published') }} {{ $article->published_date ? $article->published_date->format('F d, Y') : __('site.media.recent') }}</span>
+                <span>{{ __('site.media_detail.published') }} {{ $article->published_date ? $article->published_date->format('d/m/Y') : __('site.media.recent') }}</span>
                 <span>&bull;</span>
                 <span>{{ __('site.media_detail.communications') }}</span>
             </div>
@@ -81,7 +81,7 @@
                         @foreach($recentArticles as $recent)
                             <div class="group">
                                 <span class="text-[10px] text-amber-600 font-bold block mb-1">
-                                    {{ $recent->published_date ? $recent->published_date->format('M d, Y') : '' }}
+                                    {{ $recent->published_date ? $recent->published_date->format('d/m/Y') : '' }}
                                 </span>
                                 <h4 class="font-bold text-xs text-slate-900 group-hover:text-wbb-700 leading-snug">
                                     <a href="{{ route('media.detail', $recent->slug) }}">{{ $recent->localized('title') }}</a>
@@ -92,7 +92,7 @@
                 </div>
 
                 <!-- External Quick Link Box -->
-                <div class="bg-gradient-to-br from-wbb-900 to-wbb-800 text-white rounded-2xl p-6 space-y-3">
+                <div class="bg-gradient-to-br from-wbb-gradient-edge to-wbb-gradient-mid text-white rounded-2xl p-6 space-y-3">
                     <div class="font-bold text-sm text-amber-400">{{ __('site.media_detail.looking_for') }}</div>
                     <p class="text-xs text-slate-300 leading-relaxed">
                         {{ __('site.media_detail.portal_description') }}

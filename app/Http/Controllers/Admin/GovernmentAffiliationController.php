@@ -166,14 +166,14 @@ class GovernmentAffiliationController extends Controller
     {
         return $request->validate([
             'name_en' => ['required', 'string', 'max:191'],
-            'name_si' => ['required', 'string', 'max:191'],
-            'name_ta' => ['required', 'string', 'max:191'],
+            'name_si' => ['nullable', 'string', 'max:191'],
+            'name_ta' => ['nullable', 'string', 'max:191'],
             'title_en' => ['required', 'string', 'max:191'],
-            'title_si' => ['required', 'string', 'max:191'],
-            'title_ta' => ['required', 'string', 'max:191'],
+            'title_si' => ['nullable', 'string', 'max:191'],
+            'title_ta' => ['nullable', 'string', 'max:191'],
             'ministry_en' => ['required', 'string', 'max:191'],
-            'ministry_si' => ['required', 'string', 'max:191'],
-            'ministry_ta' => ['required', 'string', 'max:191'],
+            'ministry_si' => ['nullable', 'string', 'max:191'],
+            'ministry_ta' => ['nullable', 'string', 'max:191'],
             'sort_order' => ['required', 'integer', 'min:0'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
         ]);

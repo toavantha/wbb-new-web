@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request as ClientRequest;
+use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
@@ -18,37 +19,161 @@ class WbbPortalTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('Welfare Benefits Board');
         $response->assertSee('Aswesuma');
+        $response->assertSee('data-hero-slideshow', false);
+        $response->assertSee('images/hero-bg.jpg', false);
+        $response->assertSee('images/hero/sliderimgone.jpg', false);
+        $response->assertSee('images/hero/sliderimgseven.jpg', false);
         $response->assertSee('data-conferbot-widget="6ae1a94e05846cdebc02a07a"', false);
         $response->assertSee('Developed by WBB IT Team');
         $response->assertSee('Developer - Avantha Jayathunga');
+    }
+
+    public function test_cms_login_link_is_only_in_the_footer(): void
+    {
+        $response = $this->get('/');
+        $response->assertOk();
+
+        $html = $response->getContent();
+        $loginHref = 'href="'.route('admin.login').'"';
+        $footerPosition = strpos($html, '<footer');
+        $loginLinkPosition = strpos($html, $loginHref);
+
+        $this->assertNotFalse($footerPosition);
+        $this->assertNotFalse($loginLinkPosition);
+        $this->assertSame(1, substr_count($html, $loginHref));
+        $this->assertGreaterThan($footerPosition, $loginLinkPosition);
+    }
+
+    public function test_homepage_displays_key_documents_before_upcoming_events(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertSeeInOrder([
+                __('site.home.repository'),
+                __('site.home.official_docs'),
+                __('site.home.upcoming_events'),
+            ]);
+    }
+
+    public function test_citizen_services_menu_lists_portals_faq_and_downloads(): void
+    {
+        $response = $this->get('/');
+
+        $response->assertOk();
+        $response->assertSee(__('site.nav.citizen_services'));
+        $response->assertSee(__('site.nav.social_registry'));
+        $response->assertSee(__('site.nav.faq'));
+        $response->assertSee(__('site.nav.complaints'));
+        $response->assertSee(__('site.nav.appeals_objections'));
+        $response->assertSee(__('site.nav.beneficiary_data'));
+        $response->assertSee(route('social-registry'), false);
+        $response->assertSee(__('site.nav.social_protection'));
+        $response->assertSee(__('site.nav.what_is_social_registry'));
+        $response->assertSee(__('site.nav.scope_and_coverage'));
+        $response->assertSee(__('site.nav.inclusion_criteria'));
+        $response->assertDontSee('https://eservices.wbb.gov.lk/aswesuma/2025', false);
+        $response->assertSee('https://eservices.wbb.gov.lk/"', false);
+        $response->assertSee('https://iwms.wbb.gov.lk/household/search', false);
+        $response->assertSee(route('faq'), false);
+        $response->assertDontSee('/downloads', false);
+        $response->assertDontSee(__('site.nav.downloads'));
+
+        $this->get(route('faq'))
+            ->assertOk()
+            ->assertSee(__('site.faq.heading'));
+
+        $this->get(route('social-registry'))
+            ->assertOk()
+            ->assertSee(__('site.social_registry_page.framework_title'))
+            ->assertSee(__('site.social_registry_page.framework_heading'))
+            ->assertSee(__('site.social_registry_page.framework_intro'))
+            ->assertSee('Housing Characteristics')
+            ->assertSee('Economic & Livelihood')
+            ->assertSee('Health & Chronic Illness')
+            ->assertSee('Disability & Special Needs')
+            ->assertSee('Demographics & Education')
+            ->assertSee('Utilities & Assets')
+            ->assertSee('Roofing')
+            ->assertSee('Communication assets')
+            ->assertSee(__('site.social_registry_page.go_to_registry'))
+            ->assertSee('https://eservices.wbb.gov.lk/aswesuma/2025', false);
+    }
+
+    public function test_social_registry_page_uses_smooth_scrolling_for_section_navigation(): void
+    {
+        $this->get(route('social-registry'))
+            ->assertOk()
+            ->assertSee('motion-safe:scroll-smooth', false)
+            ->assertSee('href="#social-protection"', false)
+            ->assertSee('href="#what-is-a-social-registry"', false);
+    }
+
+    public function test_media_menu_lists_categories_without_a_parent_link(): void
+    {
+        $response = $this->get('/');
+
+        $response->assertOk();
+        $response->assertSee(__('site.nav.latest_news'));
+        $response->assertSee(__('site.nav.archived_news'));
+        $response->assertSee(__('site.nav.press_release'));
+        $response->assertSee(__('site.nav.notice'));
+        $response->assertSee(__('site.nav.workshop'));
+        $response->assertSee(route('media', ['category' => 'Latest News']), false);
+        $response->assertSee(route('media', ['status' => 'archived']), false);
+        $response->assertSee(route('media', ['category' => 'Press Release']), false);
+        $response->assertSee(route('media', ['category' => 'Notice']), false);
+        $response->assertSee(route('media', ['category' => 'Workshop']), false);
     }
 
     public function test_conferbot_is_configured_on_every_public_page(): void
     {
         foreach ([
             route('home'),
-            route('about'),
+            route('about.vision'),
+            route('about.history'),
+            route('about.team'),
             route('schemes'),
             route('publications'),
-            route('downloads'),
-            route('employees'),
+            route('social-registry'),
             route('media'),
+            route('rti.act'),
+            route('rti.regulations'),
+            route('rti.application-form'),
+            route('rti.information-officer'),
             route('careers'),
             route('procurements'),
             route('contact.index'),
             route('search'),
+            route('legal.privacy'),
+            route('legal.copyright'),
+            route('legal.disclaimer'),
         ] as $url) {
             $this->get($url)
                 ->assertOk()
-                ->assertSee('data-conferbot-widget="6ae1a94e05846cdebc02a07a"', false);
+                ->assertSee('data-conferbot-widget="'.config('services.conferbot.widget_id').'"', false)
+                ->assertSee('data-conferbot-src="'.asset(config('services.conferbot.script')).'"', false)
+                ->assertSee('data-conferbot-integrity="'.config('services.conferbot.integrity').'"', false)
+                ->assertDontSee('unpkg.com', false)
+                ->assertDontSee('cdn.conferbot.com', false);
         }
     }
 
     public function test_about_page_loads_successfully(): void
     {
-        $response = $this->get('/about');
+        $response = $this->get('/about/vision');
         $response->assertStatus(200);
-        $response->assertSee('About the Welfare Benefits Board');
+        $response->assertSee('Vision, Mission & Objectives');
+        $response->assertSee('data-background-video', false);
+        $response->assertSee('data-video-src="'.asset('images/'.rawurlencode('WBB LOGO FINAL.mp4')).'"', false);
+        $response->assertSee('opacity-50', false);
+        $response->assertSee('preload="none"', false);
+        $this->assertIsString($response->getContent());
+        $this->assertSame(1, preg_match('/<video\b[^>]*>/', $response->getContent(), $videoTag));
+        $this->assertDoesNotMatchRegularExpression('/\ssrc=/', $videoTag[0]);
+        $this->assertStringContainsString('loop', $videoTag[0]);
+
+        $this->get('/about')->assertRedirect('/en/about/vision');
+        $this->get('/employees')->assertRedirect('/en/about/team');
     }
 
     public function test_schemes_page_loads_successfully(): void
@@ -64,10 +189,10 @@ class WbbPortalTest extends TestCase
         $response->assertStatus(200);
     }
 
-    public function test_downloads_page_loads_successfully(): void
+    public function test_downloads_page_is_not_available(): void
     {
-        $response = $this->get('/downloads');
-        $response->assertStatus(200);
+        $this->get('/downloads')->assertNotFound();
+        $this->get('/en/downloads')->assertNotFound();
     }
 
     public function test_media_page_loads_successfully(): void
@@ -91,6 +216,7 @@ class WbbPortalTest extends TestCase
             ->assertSee('inputmode="numeric"', false)
             ->assertSee('pattern="0[0-9]{9}"', false)
             ->assertSee('class="cf-turnstile"', false)
+            ->assertSee('data-theme="light"', false)
             ->assertSee('data-sitekey="test-site-key"', false)
             ->assertSee('https://challenges.cloudflare.com/turnstile/v0/api.js');
 
@@ -111,11 +237,14 @@ class WbbPortalTest extends TestCase
         Http::assertSent(fn (ClientRequest $request): bool => $request->url() === 'https://challenges.cloudflare.com/turnstile/v0/siteverify'
             && $request['secret'] === 'test-secret-key'
             && $request['response'] === 'valid-turnstile-token'
-            && $request['remoteip'] === '127.0.0.1');
+            && ! array_key_exists('remoteip', $request->data()));
     }
 
     public function test_contact_form_rejects_phone_numbers_that_do_not_start_with_zero_or_have_ten_digits(): void
     {
+        $this->withoutMiddleware(
+            ThrottleRequests::class
+        );
         $this->fakeSuccessfulTurnstile();
 
         foreach (['071234567', '07123456789', '1712345678', '07123abc89'] as $phone) {
@@ -200,7 +329,7 @@ class WbbPortalTest extends TestCase
         Http::assertNothingSent();
     }
 
-    public function test_contact_form_rejects_more_than_five_submissions_per_minute(): void
+    public function test_contact_form_rejects_more_than_three_submissions_per_minute(): void
     {
         $this->fakeSuccessfulTurnstile();
         $submission = [
@@ -212,7 +341,7 @@ class WbbPortalTest extends TestCase
             'cf-turnstile-response' => 'valid-turnstile-token',
         ];
 
-        for ($attempt = 0; $attempt < 5; $attempt++) {
+        for ($attempt = 0; $attempt < 3; $attempt++) {
             $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.10'])
                 ->post(route('contact.submit'), $submission)
                 ->assertRedirect();
@@ -222,7 +351,7 @@ class WbbPortalTest extends TestCase
             ->post(route('contact.submit'), $submission)
             ->assertTooManyRequests();
 
-        $this->assertDatabaseCount('contact_messages', 5);
+        $this->assertDatabaseCount('contact_messages', 3);
     }
 
     private function fakeSuccessfulTurnstile(): void
@@ -237,6 +366,31 @@ class WbbPortalTest extends TestCase
                 'success' => true,
             ]),
         ]);
+    }
+
+    public function test_public_pages_show_accessibility_tools_in_each_language(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Accessibility Tools')
+            ->assertSee('Increase Text')
+            ->assertSee('Read Page')
+            ->assertSee('id="accessibility-tools"', false)
+            ->assertSee('wbb-accessibility', false);
+
+        $this->withSession(['locale' => 'si'])->get('/')
+            ->assertOk()
+            ->assertSee('ප්‍රවේශ්‍යතා මෙවලම්')
+            ->assertSee('අකුරු විශාල කරන්න');
+
+        $this->withSession(['locale' => 'ta'])->get('/')
+            ->assertOk()
+            ->assertSee('அணுகல் கருவிகள்')
+            ->assertSee('எழுத்தைப் பெரிதாக்கு');
+
+        $this->get('/admin/login')
+            ->assertOk()
+            ->assertDontSee('id="accessibility-tools"', false);
     }
 
     public function test_admin_login_and_dashboard_access(): void

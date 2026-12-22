@@ -3,8 +3,12 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Notifications\CmsRegistrationAwaitingApproval;
+use App\Notifications\WbbVerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
 
 class CmsUserManagementTest extends TestCase
@@ -35,7 +39,7 @@ class CmsUserManagementTest extends TestCase
         ]);
 
         $response->assertRedirect(route('admin.users.current'));
-        $response->assertSessionHas('success', 'CMS user details updated.');
+        $response->assertSessionHas('success', 'CMS user details updated. A verification message was sent to the new email address. They cannot sign in until it is confirmed.');
         $this->assertDatabaseHas('users', [
             'id' => $user->id,
             'name' => 'Updated CMS Editor',
@@ -43,6 +47,82 @@ class CmsUserManagementTest extends TestCase
             'role' => 'admin',
             'is_approved' => false,
         ]);
+    }
+
+    public function test_changing_a_cms_email_requires_the_new_address_to_be_confirmed(): void
+    {
+        Notification::fake();
+        $admin = User::factory()->create(['role' => 'admin', 'is_approved' => true]);
+        $user = User::factory()->create([
+            'email' => 'editor@example.com',
+            'password' => 'strong-password-123',
+            'role' => 'editor',
+            'is_approved' => true,
+        ]);
+        $this->actingAs($user);
+
+        $this->actingAs($admin)->put(route('admin.users.update', $user), [
+            'name' => $user->name,
+            'email' => 'updated.editor@example.com',
+            'role' => 'editor',
+            'is_approved' => '1',
+        ])->assertRedirect(route('admin.users.current'));
+
+        $user->refresh();
+        $this->assertSame('updated.editor@example.com', $user->email);
+        $this->assertNull($user->email_verified_at);
+        Notification::assertSentTo($user, WbbVerifyEmail::class);
+        Notification::assertNotSentTo($admin, CmsRegistrationAwaitingApproval::class);
+
+        $this->actingAs($user)
+            ->get(route('admin.dashboard'))
+            ->assertRedirect(route('admin.login'))
+            ->assertSessionHas('success', 'Confirm your email address before signing in.');
+        $this->assertGuest();
+
+        $this->post(route('admin.login.submit'), [
+            'email' => 'updated.editor@example.com',
+            'password' => 'strong-password-123',
+        ])->assertSessionHasErrors('email');
+        $this->assertGuest();
+
+        $verificationUrl = URL::temporarySignedRoute('verification.verify', now()->addMinutes(30), [
+            'id' => $user->id,
+            'hash' => sha1($user->getEmailForVerification()),
+        ]);
+
+        $this->get($verificationUrl)
+            ->assertRedirect(route('admin.login'))
+            ->assertSessionHas('success', 'Your email has been verified. You can sign in.');
+        $this->assertNotNull($user->fresh()->email_verified_at);
+        Notification::assertNotSentTo($admin, CmsRegistrationAwaitingApproval::class);
+
+        $this->post(route('admin.login.submit'), [
+            'email' => 'updated.editor@example.com',
+            'password' => 'strong-password-123',
+        ])->assertRedirect(route('admin.dashboard'));
+        $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_saving_the_same_cms_email_keeps_the_account_verified(): void
+    {
+        Notification::fake();
+        $admin = User::factory()->create(['role' => 'admin']);
+        $user = User::factory()->create([
+            'email' => 'editor@example.com',
+            'role' => 'editor',
+            'is_approved' => true,
+        ]);
+
+        $this->actingAs($admin)->put(route('admin.users.update', $user), [
+            'name' => 'Renamed Editor',
+            'email' => 'editor@example.com',
+            'role' => 'editor',
+            'is_approved' => '1',
+        ])->assertSessionHas('success', 'CMS user details updated.');
+
+        $this->assertNotNull($user->fresh()->email_verified_at);
+        Notification::assertNothingSent();
     }
 
     public function test_admin_can_delete_another_user_account(): void

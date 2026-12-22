@@ -1,12 +1,14 @@
 @extends('layouts.admin')
 
-@section('title', 'Manage Publications & Circulars')
-@section('page_title', 'Publications, Circulars & Acts')
+@section('title', 'Manage Key Documents')
+@section('page_title', 'Key Documents')
 
 @section('content')
 <div class="space-y-6">
+    @include('admin.partials.key-document-tabs')
+
     <div class="flex items-center justify-between">
-        <p class="text-xs text-slate-500">Upload and organize official Acts, Gazettes, and WBB Circulars.</p>
+        <p class="text-xs text-slate-500">Upload Welfare Benefits Act documents, gazettes, circulars, annual reports, and training materials.</p>
         <a href="{{ route('admin.publications.create') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-wbb-800 hover:bg-wbb-700 text-white font-bold text-xs transition">
             <i data-lucide="plus" class="w-4 h-4 text-amber-400"></i>
             <span>Add New Document</span>
@@ -64,13 +66,19 @@
                                 </span>
                             </td>
                             <td class="py-4 px-4 whitespace-nowrap text-slate-500">
-                                {{ $doc->published_date ? $doc->published_date->format('Y-m-d') : '-' }}
+                                {{ $doc->published_date ? $doc->published_date->format('d/m/Y') : '-' }}
                             </td>
                             <td class="py-4 px-6 text-right whitespace-nowrap">
                                 <div class="flex items-center justify-end gap-2">
-                                    <a href="{{ $doc->file_url ?? '#' }}" target="_blank" class="p-1.5 text-slate-400 hover:text-wbb-700 rounded transition" title="Preview">
-                                        <i data-lucide="external-link" class="w-4 h-4"></i>
-                                    </a>
+                                    @if(is_string($doc->file_path) && \App\Support\StoredFileAccess::allows(auth()->user(), $doc->file_path))
+                                        <a href="{{ route('admin.files.show', ['path' => $doc->file_path]) }}" target="_blank" class="p-1.5 text-slate-400 hover:text-wbb-700 rounded transition" title="Preview">
+                                            <i data-lucide="external-link" class="w-4 h-4"></i>
+                                        </a>
+                                    @elseif(! $doc->file_path && $doc->file_url)
+                                        <a href="{{ $doc->file_url }}" target="_blank" class="p-1.5 text-slate-400 hover:text-wbb-700 rounded transition" title="Preview">
+                                            <i data-lucide="external-link" class="w-4 h-4"></i>
+                                        </a>
+                                    @endif
                                     <a href="{{ route('admin.publications.edit', $doc->id) }}" class="p-1.5 text-slate-400 hover:text-wbb-700 rounded transition" title="Edit">
                                         <i data-lucide="edit-3" class="w-4 h-4"></i>
                                     </a>

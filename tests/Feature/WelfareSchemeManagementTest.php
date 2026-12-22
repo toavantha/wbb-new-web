@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use App\Models\WelfareScheme;
+use App\Services\GlobalSearch;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -67,11 +68,154 @@ class WelfareSchemeManagementTest extends TestCase
             ->assertSee('Rs. 15,000 / month')
             ->assertSee('Rs. 8,500 / month')
             ->assertSee('Rs. 5,000 / month')
-            ->assertSee('Rs. 7,500 / month');
-        $this->assertDatabaseCount('welfare_schemes', 5);
+            ->assertSee('Rs. 7,500 / month')
+            ->assertSee('View scheme')
+            ->assertSee('/schemes/aswesuma', false)
+            ->assertDontSee('/schemes/aswesuma-severely-poor', false)
+            ->assertDontSee('/schemes/aswesuma-poor', false)
+            ->assertSee('/schemes/elderly-allowance-senior-citizens-70', false)
+            ->assertSee('/schemes/persons-with-disabilities-allowance', false)
+            ->assertSee('/schemes/ckdu-kidney-disease-patient-allowance', false);
+        $this->assertDatabaseCount('welfare_schemes', 6);
     }
 
-    public function test_home_page_displays_current_active_scheme_content_and_allowances(): void
+    public function test_scheme_page_displays_localized_cms_details(): void
+    {
+        $scheme = WelfareScheme::factory()->create([
+            'content' => $this->schemeContent([
+                'en' => [
+                    'name' => 'Localized Scheme',
+                    'description' => 'English scheme description.',
+                    'indicators' => ['English criterion'],
+                ],
+                'si' => [
+                    'name' => 'පරිවර්තිත යෝජනා ක්‍රමය',
+                    'description' => 'සිංහල යෝජනා ක්‍රම විස්තරය.',
+                    'indicators' => ['සිංහල නිර්ණායකය'],
+                ],
+                'ta' => [
+                    'name' => 'மொழிபெயர்த்த திட்டம்',
+                    'description' => 'தமிழ் திட்ட விவரம்.',
+                    'indicators' => ['தமிழ் தகுதி'],
+                ],
+            ]),
+            'monthly_allowance' => 2500,
+        ]);
+
+        $this->assertSame('localized-scheme', $scheme->slug);
+
+        $this->withSession(['locale' => 'si'])
+            ->get(route('schemes.show', ['welfareScheme' => $scheme->slug]))
+            ->assertOk()
+            ->assertSee('පරිවර්තිත යෝජනා ක්‍රමය')
+            ->assertSee('සිංහල යෝජනා ක්‍රම විස්තරය.')
+            ->assertSee('සිංහල නිර්ණායකය')
+            ->assertSee('Rs. 2,500 / month')
+            ->assertDontSee('English scheme description.');
+
+        $schemeResult = collect(app(GlobalSearch::class)->search('Localized Scheme'))
+            ->first(fn (array $result): bool => $result['type'] === 'scheme' && $result['title'] === 'Localized Scheme');
+
+        $this->assertNotNull($schemeResult);
+        $this->assertSame(
+            route('schemes.show', ['welfareScheme' => $scheme->slug]),
+            $schemeResult['url'],
+        );
+    }
+
+    public function test_navigation_lists_active_scheme_pages_in_the_selected_language(): void
+    {
+        $visibleScheme = WelfareScheme::factory()->create([
+            'content' => $this->schemeContent([
+                'en' => ['name' => 'Navigation Scheme'],
+                'si' => ['name' => 'නාවික යෝජනා ක්‍රමය'],
+            ]),
+            'sort_order' => 20,
+        ]);
+        WelfareScheme::factory()->create([
+            'content' => $this->schemeContent([
+                'en' => ['name' => 'Hidden Navigation Scheme'],
+                'si' => ['name' => 'සැඟවුණු නාවික යෝජනා ක්‍රමය'],
+            ]),
+            'is_active' => false,
+        ]);
+
+        $this->withSession(['locale' => 'si'])
+            ->get(route('about.vision'))
+            ->assertOk()
+            ->assertSee('නාවික යෝජනා ක්‍රමය')
+            ->assertSee(route('schemes.show', ['welfareScheme' => $visibleScheme->slug]), false)
+            ->assertSee('/schemes/aswesuma"', false)
+            ->assertSee('අස්වැසුම')
+            ->assertDontSee('/schemes/aswesuma-severely-poor', false)
+            ->assertDontSee('/schemes/aswesuma-poor', false)
+            ->assertDontSee('අස්වැසුම - අතිශය දිළිඳු')
+            ->assertDontSee('අස්වැසුම - දිළිඳු')
+            ->assertSee('/schemes/elderly-allowance-senior-citizens-70', false)
+            ->assertSee('/schemes/persons-with-disabilities-allowance', false)
+            ->assertSee('/schemes/ckdu-kidney-disease-patient-allowance', false)
+            ->assertDontSee('සැඟවුණු නාවික යෝජනා ක්‍රමය')
+            ->assertDontSee('Hidden Navigation Scheme');
+    }
+
+    public function test_aswesuma_tiers_share_one_page_while_a_new_scheme_keeps_its_own(): void
+    {
+        $newScheme = WelfareScheme::factory()->create([
+            'content' => $this->schemeContent([
+                'en' => ['name' => 'Fresh Welfare Scheme'],
+                'si' => ['name' => 'නව වෙනම යෝජනා ක්‍රමය'],
+            ]),
+            'sort_order' => 30,
+        ]);
+
+        $this->withSession(['locale' => 'si'])
+            ->get(route('schemes.show', ['welfareScheme' => 'aswesuma']))
+            ->assertOk()
+            ->assertSee('අස්වැසුම')
+            ->assertSee('අස්වැසුම - අතිශය දිළිඳු')
+            ->assertSee('අස්වැසුම - දිළිඳු')
+            ->assertSee('Rs. 15,000 / month')
+            ->assertSee('Rs. 8,500 / month')
+            ->assertDontSee('id="fresh-welfare-scheme"', false);
+
+        $this->get('/schemes/aswesuma-severely-poor')
+            ->assertRedirect(route('schemes.show', ['welfareScheme' => 'aswesuma']).'#aswesuma-severely-poor');
+        $this->get('/schemes/aswesuma-poor')
+            ->assertRedirect(route('schemes.show', ['welfareScheme' => 'aswesuma']).'#aswesuma-poor');
+
+        $this->get(route('schemes.show', ['welfareScheme' => $newScheme->slug]))
+            ->assertOk()
+            ->assertSee('නව වෙනම යෝජනා ක්‍රමය');
+
+        $this->get(route('about.vision'))
+            ->assertOk()
+            ->assertSee(route('schemes.show', ['welfareScheme' => $newScheme->slug]), false)
+            ->assertSee(route('schemes.show', ['welfareScheme' => 'aswesuma']), false)
+            ->assertDontSee('/schemes/aswesuma-severely-poor', false);
+
+        $searchResult = collect(app(GlobalSearch::class)->search('Aswesuma - Severely Poor'))
+            ->first(fn (array $result): bool => $result['type'] === 'scheme' && $result['title'] === 'Aswesuma - Severely Poor');
+
+        $this->assertNotNull($searchResult);
+        $this->assertSame(route('schemes.show', ['welfareScheme' => 'aswesuma']).'#aswesuma-severely-poor', $searchResult['url']);
+    }
+
+    public function test_inactive_or_unknown_scheme_page_returns_not_found(): void
+    {
+        $scheme = WelfareScheme::factory()->create([
+            'content' => $this->schemeContent([
+                'en' => ['name' => 'Inactive Public Scheme'],
+            ]),
+            'is_active' => false,
+        ]);
+
+        $this->get(route('schemes.show', ['welfareScheme' => $scheme->slug]))
+            ->assertNotFound();
+        $this->get('/schemes/missing-welfare-scheme')
+            ->assertNotFound();
+    }
+
+    public function test_home_page_lists_aswesuma_once_without_monthly_amounts(): void
     {
         $scheme = WelfareScheme::factory()->create([
             'content' => $this->schemeContent([
@@ -100,13 +244,41 @@ class WelfareSchemeManagementTest extends TestCase
 
         $this->get(route('home'))
             ->assertOk()
+            ->assertSee('National Welfare Schemes')
+            ->assertSee('Aswesuma')
+            ->assertSee('Core Beneficiary')
             ->assertSee('Updated Homepage Scheme')
             ->assertSee('Updated Category')
             ->assertSee('Updated duration')
             ->assertSee('Current CMS description.')
-            ->assertSee('Rs. 12,345 / month')
+            ->assertSee('/schemes/aswesuma"', false)
+            ->assertDontSee('/schemes/aswesuma-severely-poor', false)
+            ->assertDontSee('/schemes/aswesuma-poor', false)
+            ->assertDontSee('leading-tight sm:text-base">Aswesuma - Severely Poor</h4>', false)
+            ->assertDontSee('leading-tight sm:text-base">Aswesuma - Poor</h4>', false)
+            ->assertDontSee('Each bar compares')
+            ->assertDontSee('Rs. 12,345 / month')
+            ->assertDontSee('Rs. 15,000 / month')
             ->assertDontSee('Previous Homepage Scheme')
             ->assertDontSee('Inactive Homepage Scheme');
+
+        $this->withSession(['locale' => 'si'])->get(route('home'))
+            ->assertOk()
+            ->assertSee('ජාතික සුබසාධන යෝජනා ක්‍රම')
+            ->assertSee('අස්වැසුම')
+            ->assertSee('ප්‍රධාන ප්‍රතිලාභී')
+            ->assertDontSee('අස්වැසුම - අතිශය දිළිඳු')
+            ->assertDontSee('leading-tight sm:text-base">අස්වැසුම - අතිශය දිළිඳු</h4>', false)
+            ->assertDontSee('leading-tight sm:text-base">අස්වැසුම - දිළිඳු</h4>', false);
+
+        $this->withSession(['locale' => 'ta'])->get(route('home'))
+            ->assertOk()
+            ->assertSee('தேசிய நலன்புரித் திட்டங்கள்')
+            ->assertSee('அஸ்வெசும')
+            ->assertSee('முக்கிய பயனாளர்')
+            ->assertDontSee('அஸ்வெசும - மிகவும் வறியோர்')
+            ->assertDontSee('leading-tight sm:text-base">அஸ்வெசும - மிகவும் வறியோர்</h4>', false)
+            ->assertDontSee('leading-tight sm:text-base">அஸ்வெசும - வறியோர்</h4>', false);
     }
 
     public function test_home_page_shows_nic_requirement_in_each_language(): void
@@ -160,6 +332,11 @@ class WelfareSchemeManagementTest extends TestCase
             ->firstOrFail();
 
         $response->assertRedirect(route('admin.welfare-schemes.index'));
+        $this->assertSame('new-welfare-scheme', $scheme->slug);
+        $this->get(route('schemes.show', ['welfareScheme' => $scheme->slug]))
+            ->assertOk()
+            ->assertSee('New Welfare Scheme')
+            ->assertSee('Rs. 6,000 / month');
         $this->assertDatabaseHas('welfare_schemes', [
             'id' => $scheme->id,
             'monthly_allowance' => 6000,
@@ -186,10 +363,13 @@ class WelfareSchemeManagementTest extends TestCase
         ]))->assertRedirect(route('admin.welfare-schemes.index'));
 
         $scheme->refresh();
+        $this->assertSame('new-welfare-scheme', $scheme->slug);
         $this->assertSame('Updated Welfare Scheme', $scheme->content['en']['name']);
         $this->assertSame(8000, $scheme->monthly_allowance);
         $this->assertSame(3, $scheme->sort_order);
         $this->assertFalse($scheme->is_active);
+        $this->get(route('schemes.show', ['welfareScheme' => 'new-welfare-scheme']))
+            ->assertNotFound();
         $this->assertDatabaseHas('cms_activity_logs', [
             'subject_type' => 'welfare_scheme',
             'subject_id' => $scheme->id,
@@ -207,18 +387,91 @@ class WelfareSchemeManagementTest extends TestCase
         ]);
     }
 
-    public function test_welfare_scheme_requires_at_least_one_criterion_in_each_language(): void
+    public function test_editor_can_add_a_sub_scheme_under_a_main_scheme(): void
+    {
+        $editor = User::factory()->create([
+            'role' => 'editor',
+            'is_approved' => true,
+        ]);
+        $parent = WelfareScheme::query()->where('slug', 'elderly-allowance-senior-citizens-70')->firstOrFail();
+
+        $this->actingAs($editor)
+            ->get(route('admin.welfare-schemes.create'))
+            ->assertOk()
+            ->assertSee('Parent scheme')
+            ->assertSee('None — this is a main scheme')
+            ->assertSee('Elderly Allowance');
+
+        $this->actingAs($editor)
+            ->post(route('admin.welfare-schemes.store'), $this->validSchemeInput([
+                'parent_id' => $parent->id,
+                'content' => $this->schemeContent([
+                    'en' => ['name' => 'Elderly Supplement'],
+                    'si' => ['name' => 'වැඩිහිටි අතිරේකය'],
+                ]),
+                'monthly_allowance' => 2500,
+                'sort_order' => 7,
+            ]))
+            ->assertRedirect(route('admin.welfare-schemes.index'));
+
+        $child = WelfareScheme::query()->where('slug', 'elderly-supplement')->firstOrFail();
+        $this->assertSame($parent->id, $child->parent_id);
+
+        $this->get(route('schemes.show', ['welfareScheme' => $parent->slug]))
+            ->assertOk()
+            ->assertSee('Elderly Supplement')
+            ->assertSee('Rs. 2,500 / month')
+            ->assertSee('Rs. 5,000 / month');
+
+        $this->get(route('schemes.show', ['welfareScheme' => $child->slug]))
+            ->assertRedirect(route('schemes.show', ['welfareScheme' => $parent->slug]).'#elderly-supplement');
+
+        $this->get(route('about.vision'))
+            ->assertOk()
+            ->assertDontSee('/schemes/elderly-supplement', false);
+
+        $this->actingAs($editor)
+            ->delete(route('admin.welfare-schemes.destroy', $parent))
+            ->assertRedirect(route('admin.welfare-schemes.index'))
+            ->assertSessionHas('error');
+
+        $this->assertDatabaseHas('welfare_schemes', ['id' => $parent->id]);
+    }
+
+    public function test_welfare_scheme_uses_english_when_a_translation_is_missing(): void
     {
         $this->actingAs(User::factory()->create(['role' => 'editor']));
 
         $content = $this->schemeContent();
+        foreach (['name', 'badge', 'duration', 'description'] as $field) {
+            $content['si'][$field] = '';
+            $content['ta'][$field] = '';
+        }
         $content['si']['indicators'] = " \n ";
-        $response = $this->from(route('admin.welfare-schemes.create'))
-            ->post(route('admin.welfare-schemes.store'), $this->validSchemeInput(['content' => $content]));
+        $content['ta']['indicators'] = '';
 
-        $response->assertRedirect(route('admin.welfare-schemes.create'))
-            ->assertSessionHasErrors('content.si.indicators');
-        $this->assertDatabaseCount('welfare_schemes', 5);
+        $this->post(route('admin.welfare-schemes.store'), $this->validSchemeInput(['content' => $content]))
+            ->assertRedirect(route('admin.welfare-schemes.index'));
+
+        $scheme = WelfareScheme::query()->latest('id')->firstOrFail();
+
+        $this->withSession(['locale' => 'si'])
+            ->get(route('schemes.show', $scheme))
+            ->assertOk()
+            ->assertSee('Welfare Scheme')
+            ->assertSee('Household income');
+
+        $this->withSession(['locale' => 'ta'])
+            ->get(route('schemes.show', $scheme))
+            ->assertOk()
+            ->assertSee('Support for eligible households.');
+
+        $englishContent = $this->schemeContent();
+        $englishContent['en']['indicators'] = ' ';
+        $this->from(route('admin.welfare-schemes.create'))
+            ->post(route('admin.welfare-schemes.store'), $this->validSchemeInput(['content' => $englishContent]))
+            ->assertRedirect(route('admin.welfare-schemes.create'))
+            ->assertSessionHasErrors('content.en.indicators');
     }
 
     private function validSchemeInput(array $overrides = []): array

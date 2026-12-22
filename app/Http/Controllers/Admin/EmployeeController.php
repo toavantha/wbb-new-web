@@ -2,60 +2,61 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\EmployeeCategory;
 use App\Http\Controllers\Controller;
 use App\Models\Employee;
 use App\Services\CmsActivityLogger;
+use App\Support\ManagedStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use RuntimeException;
 
 class EmployeeController extends Controller
 {
-    public function index(CmsActivityLogger $activityLogger): View
+    public function index(Request $request, CmsActivityLogger $activityLogger): View
     {
-        $employees = Employee::query()->orderBy('name')->paginate(10);
+        $selectedCategory = EmployeeCategory::tryFrom((string) $request->query('category', ''));
+        $employees = Employee::query()
+            ->when($selectedCategory, fn ($query) => $query->where('category', $selectedCategory))
+            ->orderBy('sort_order')
+            ->orderBy('name')
+            ->paginate(10)
+            ->withQueryString();
         $photoUploaders = $activityLogger->latestActorsFor('employee_photo', $employees->pluck('id')->all());
+        $categories = EmployeeCategory::cases();
 
-        return view('admin.employees.index', compact('employees', 'photoUploaders'));
+        return view('admin.employees.index', compact('employees', 'photoUploaders', 'categories', 'selectedCategory'));
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
-        return view('admin.employees.create');
+        $selectedCategory = EmployeeCategory::tryFrom((string) $request->query('category', ''));
+
+        return view('admin.employees.create', compact('selectedCategory'));
     }
 
     public function store(Request $request, CmsActivityLogger $activityLogger): RedirectResponse
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:191'],
-            'name_si' => ['required', 'string', 'max:191'],
-            'name_ta' => ['required', 'string', 'max:191'],
-            'designation' => ['required', 'string', 'max:191'],
-            'designation_si' => ['required', 'string', 'max:191'],
-            'designation_ta' => ['required', 'string', 'max:191'],
-            'mobile' => ['nullable', 'string', 'regex:/\A0[0-9]{9}\z/'],
-            'email' => ['nullable', 'email', 'max:191'],
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
-        ], [
+        $validated = $request->validate($this->employeeRules(), [
             'mobile.regex' => __('site.contact.phone_format_error'),
         ]);
 
         unset($validated['image']);
+        $validated['sort_order'] = $validated['sort_order'] ?? 0;
 
         if ($request->hasFile('image')) {
-            $imagePath = $request->file('image')->store('employees', 'public');
-
-            if (! is_string($imagePath)) {
-                throw new RuntimeException('Unable to store the employee image.');
-            }
-
-            $validated['image_path'] = $imagePath;
+            $validated['image_path'] = ManagedStorage::store(
+                $request->file('image'),
+                'employees',
+                $request->boolean('is_active'),
+            );
         }
 
         $validated['is_active'] = $request->boolean('is_active');
         $employee = Employee::create($validated);
+        $this->syncEmployeePhoto($employee);
 
         if ($request->hasFile('image')) {
             $activityLogger->record(
@@ -78,37 +79,27 @@ class EmployeeController extends Controller
 
     public function update(Request $request, Employee $employee, CmsActivityLogger $activityLogger): RedirectResponse
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:191'],
-            'name_si' => ['required', 'string', 'max:191'],
-            'name_ta' => ['required', 'string', 'max:191'],
-            'designation' => ['required', 'string', 'max:191'],
-            'designation_si' => ['required', 'string', 'max:191'],
-            'designation_ta' => ['required', 'string', 'max:191'],
-            'mobile' => ['nullable', 'string', 'regex:/\A0[0-9]{9}\z/'],
-            'email' => ['nullable', 'email', 'max:191'],
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
-        ], [
+        $validated = $request->validate($this->employeeRules(), [
             'mobile.regex' => __('site.contact.phone_format_error'),
         ]);
 
         unset($validated['image']);
+        $validated['sort_order'] = $validated['sort_order'] ?? 0;
 
         $uploadedImage = $request->file('image');
 
         if ($uploadedImage !== null) {
-            $imagePath = $request->file('image')->store('employees', 'public');
-
-            if (! is_string($imagePath)) {
-                throw new RuntimeException('Unable to store the employee image.');
-            }
-
             $previousImagePath = $employee->image_path;
-            $validated['image_path'] = $imagePath;
+            $validated['image_path'] = ManagedStorage::store(
+                $request->file('image'),
+                'employees',
+                $request->boolean('is_active'),
+            );
         }
 
         $validated['is_active'] = $request->boolean('is_active');
         $employee->update($validated);
+        $this->syncEmployeePhoto($employee);
 
         if ($uploadedImage !== null) {
             $activityLogger->record(
@@ -121,7 +112,7 @@ class EmployeeController extends Controller
             );
 
             if (isset($previousImagePath)) {
-                if (! Storage::disk('public')->delete($previousImagePath)) {
+                if (! ManagedStorage::delete($previousImagePath)) {
                     throw new RuntimeException('Unable to remove the previous employee image.');
                 }
 
@@ -139,6 +130,17 @@ class EmployeeController extends Controller
         return redirect()->route('admin.employees.index')->with('success', 'Employee profile updated successfully.');
     }
 
+    private function syncEmployeePhoto(Employee $employee): void
+    {
+        if ($employee->is_active) {
+            ManagedStorage::publish($employee->image_path);
+
+            return;
+        }
+
+        ManagedStorage::takeOffline($employee->image_path);
+    }
+
     public function destroy(Employee $employee, Request $request, CmsActivityLogger $activityLogger): RedirectResponse
     {
         $imagePath = $employee->image_path;
@@ -146,7 +148,7 @@ class EmployeeController extends Controller
         $employeeName = $employee->name;
         $employee->delete();
 
-        if ($imagePath !== null && ! Storage::disk('public')->delete($imagePath)) {
+        if ($imagePath !== null && ! ManagedStorage::delete($imagePath)) {
             throw new RuntimeException('Unable to remove the employee image.');
         }
 
@@ -162,5 +164,25 @@ class EmployeeController extends Controller
         }
 
         return redirect()->route('admin.employees.index')->with('success', 'Employee profile deleted successfully.');
+    }
+
+    /**
+     * @return array<string, array<int, mixed>>
+     */
+    private function employeeRules(): array
+    {
+        return [
+            'category' => ['required', Rule::enum(EmployeeCategory::class)],
+            'sort_order' => ['nullable', 'integer', 'min:0'],
+            'name' => ['required', 'string', 'max:191'],
+            'name_si' => ['nullable', 'string', 'max:191'],
+            'name_ta' => ['nullable', 'string', 'max:191'],
+            'designation' => ['required', 'string', 'max:191'],
+            'designation_si' => ['nullable', 'string', 'max:191'],
+            'designation_ta' => ['nullable', 'string', 'max:191'],
+            'mobile' => ['nullable', 'string', 'regex:/\A0[0-9]{9}\z/'],
+            'email' => ['nullable', 'email', 'max:191'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+        ];
     }
 }

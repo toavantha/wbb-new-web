@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
-use Tests\TestCase;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
 
 class LocaleControllerTest extends TestCase
 {
@@ -13,7 +13,7 @@ class LocaleControllerTest extends TestCase
     {
         $switchResponse = $this->from('/')->get('/locale/si');
 
-        $switchResponse->assertRedirect('/');
+        $switchResponse->assertRedirect('/si');
         $switchResponse->assertSessionHas('locale', 'si');
 
         $pageResponse = $this->get('/');
@@ -24,7 +24,7 @@ class LocaleControllerTest extends TestCase
 
         $englishSwitchResponse = $this->from('/')->get('/locale/en');
 
-        $englishSwitchResponse->assertRedirect('/');
+        $englishSwitchResponse->assertRedirect('/en');
         $englishSwitchResponse->assertSessionHas('locale', 'en');
 
         $englishPageResponse = $this->get('/');
@@ -36,11 +36,37 @@ class LocaleControllerTest extends TestCase
 
     public function test_tamil_language_is_applied_to_public_pages(): void
     {
-        $response = $this->withSession(['locale' => 'ta'])->get('/about');
+        $response = $this->withSession(['locale' => 'ta'])->get('/about/vision');
 
         $response->assertOk();
         $response->assertSee('மொழி');
         $response->assertSee('நலன்புரி நன்மைகள் சபை');
+    }
+
+    public function test_language_switch_keeps_a_same_origin_page(): void
+    {
+        $response = $this->withHeader('referer', url('/en/publications').'?category=Gazettes')
+            ->get('/locale/si');
+
+        $response->assertRedirect('/si/publications?category=Gazettes');
+        $this->assertSame('/si/publications?category=Gazettes', $response->headers->get('Location'));
+    }
+
+    public function test_language_switch_sends_an_external_referer_home(): void
+    {
+        $response = $this->withHeader('referer', 'https://evil.example/en/contact')
+            ->get('/locale/si');
+
+        $response->assertRedirect('/si');
+        $this->assertSame('/si', $response->headers->get('Location'));
+    }
+
+    public function test_language_switch_without_a_previous_url_goes_home(): void
+    {
+        $response = $this->get('/locale/ta');
+
+        $response->assertRedirect('/ta');
+        $this->assertSame('/ta', $response->headers->get('Location'));
     }
 
     public function test_unsupported_language_cannot_be_selected(): void
@@ -54,11 +80,12 @@ class LocaleControllerTest extends TestCase
     {
         $paths = [
             '/',
-            '/about',
+            '/about/vision',
+            '/about/history',
+            '/about/team',
             '/schemes',
             '/publications',
-            '/downloads',
-            '/employees',
+            '/about/team',
             '/media',
             '/careers',
             '/contact',
@@ -73,5 +100,34 @@ class LocaleControllerTest extends TestCase
                 $response->assertDontSee('site.');
             }
         }
+    }
+
+    public function test_each_language_has_its_own_address_and_canonical_link(): void
+    {
+        $english = $this->get('/about/vision');
+
+        $english->assertOk();
+        $english->assertSee('<link rel="canonical" href="'.route('about.vision', ['language' => 'en']).'">', false);
+        $english->assertSee('<link rel="alternate" hreflang="si" href="'.route('about.vision', ['language' => 'si']).'">', false);
+        $english->assertSee('<link rel="alternate" hreflang="ta" href="'.route('about.vision', ['language' => 'ta']).'">', false);
+        $english->assertSee('<link rel="alternate" hreflang="x-default" href="'.route('about.vision', ['language' => 'en']).'">', false);
+        $english->assertSee('lang="en"', false);
+
+        $sinhala = $this->withSession(['locale' => 'si'])->get('/about/vision');
+
+        $sinhala->assertOk();
+        $sinhala->assertSee('lang="si"', false);
+        $sinhala->assertSee('<link rel="canonical" href="'.route('about.vision', ['language' => 'si']).'">', false);
+        $sinhala->assertDontSee('<link rel="canonical" href="'.route('about.vision', ['language' => 'en']).'">', false);
+    }
+
+    public function test_old_public_addresses_redirect_to_the_english_address(): void
+    {
+        $this->rewritePublicLanguageUrls = false;
+
+        $this->get('/')->assertRedirect('/en');
+        $this->get('/about/vision')->assertMovedPermanently()->assertRedirect('/en/about/vision');
+        $this->get('/en/not-a-real-page')->assertNotFound();
+        $this->withSession(['locale' => 'si'])->get('/')->assertRedirect('/si');
     }
 }

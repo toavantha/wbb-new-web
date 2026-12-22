@@ -15,7 +15,7 @@
     <!-- Message Card -->
     <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 sm:p-8 space-y-6">
         <div class="border-b border-slate-100 pb-4">
-            <span class="text-xs font-mono text-slate-400">Received {{ $message->created_at->format('F d, Y \a\t H:i') }}</span>
+            <span class="text-xs font-mono text-slate-400">Received {{ $message->created_at->format('d/m/Y H:i') }}</span>
             <h2 class="text-xl font-bold text-slate-900 mt-1">{{ $message->subject }}</h2>
             <div class="text-xs text-slate-600 mt-2 flex flex-wrap items-center gap-4">
                 <span>From: <strong class="text-slate-900">{{ $message->name }}</strong></span>
@@ -56,9 +56,9 @@
                 </div>
 
                 <div class="flex items-center justify-between pt-2">
-                    <a href="mailto:{{ $message->email }}?subject=RE: {{ rawurlencode($message->subject) }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">
+                    <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to={{ rawurlencode($message->email) }}&amp;su={{ rawurlencode('RE: '.$message->subject) }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">
                         <i data-lucide="mail-reply" class="w-4 h-4 text-wbb-700"></i>
-                        <span>Reply via Email Client</span>
+                        <span>Reply in Gmail</span>
                     </a>
 
                     <button type="submit" class="px-5 py-2 rounded-xl bg-wbb-800 hover:bg-wbb-700 text-white font-bold text-xs shadow-md transition">

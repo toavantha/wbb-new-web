@@ -19,7 +19,7 @@ class PublicationFactory extends Factory
     {
         return [
             'title' => fake()->sentence(4),
-            'category' => fake()->randomElement(['Circular', 'Act', 'Gazette', 'Report', 'Handbook', 'Application Form']),
+            'category' => fake()->randomElement(array_keys(Publication::CATEGORIES)),
             'document_number' => 'WBB/DOC/'.fake()->numerify('####'),
             'language' => fake()->randomElement(['English', 'Sinhala', 'Tamil', 'Trilingual']),
             'description' => fake()->paragraph(),

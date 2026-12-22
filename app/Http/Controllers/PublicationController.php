@@ -3,9 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Publication;
+use App\Support\ManagedStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -25,10 +25,19 @@ class PublicationController extends Controller
     {
         $category = $request->input('category');
         $search = $request->input('search');
+        $showingForms = $category === Publication::FORMS_TAB;
+        $showingAll = ! is_string($category) || $category === '' || $category === 'All';
+        $categoriesForList = match (true) {
+            $showingForms => Publication::FORM_CATEGORIES,
+            $showingAll => [...array_keys(Publication::CATEGORIES), ...Publication::FORM_CATEGORIES],
+            default => array_keys(Publication::CATEGORIES),
+        };
 
-        $query = Publication::where('is_active', true);
+        $query = Publication::query()
+            ->where('is_active', true)
+            ->whereIn('category', $categoriesForList);
 
-        if (! empty($category) && $category !== 'All') {
+        if (! $showingForms && ! $showingAll && is_string($category) && array_key_exists($category, Publication::CATEGORIES)) {
             $query->where('category', $category);
         }
 
@@ -51,16 +60,15 @@ class PublicationController extends Controller
 
         $publications = $query->orderBy('published_date', 'desc')->paginate(10)->withQueryString();
 
-        $categories = [
-            'All' => __('site.publications.categories.all'),
-            'Circular' => __('site.publications.categories.circular'),
-            'Act' => __('site.publications.categories.act'),
-            'Gazette' => __('site.publications.categories.gazette'),
-            'Handbook' => __('site.publications.categories.handbook'),
-            'Application Form' => __('site.publications.categories.application_form'),
-        ];
+        $categories = ['All' => __('site.publications.categories.all')];
 
-        return view('frontend.publications', compact('publications', 'categories', 'category', 'search'));
+        foreach (Publication::CATEGORIES as $value => $translationKey) {
+            $categories[$value] = __('site.publications.categories.'.$translationKey);
+        }
+
+        $categories[Publication::FORMS_TAB] = __('site.publications.categories.forms_handbooks');
+
+        return view('frontend.publications', compact('publications', 'categories', 'category', 'search', 'showingForms'));
     }
 
     /**
@@ -68,21 +76,21 @@ class PublicationController extends Controller
      */
     public function download(Publication $publication, Request $request): StreamedResponse|BinaryFileResponse|RedirectResponse
     {
-        abort_unless($publication->is_active || auth()->check(), 404);
+        abort_unless($publication->is_active, 404);
 
-        if ($publication->file_path && Storage::disk('public')->exists($publication->file_path)) {
+        if ($publication->file_path && ManagedStorage::exists($publication->file_path)) {
             $extension = pathinfo($publication->file_path, PATHINFO_EXTENSION);
-            $mimeType = Storage::disk('public')->mimeType($publication->file_path) ?: 'application/octet-stream';
+            $mimeType = ManagedStorage::mimeType($publication->file_path) ?: 'application/octet-stream';
             $filename = ($publication->document_number ? Str::slug($publication->document_number).'-' : '').Str::slug($publication->title).'.'.$extension;
 
             $isWordDocument = in_array(strtolower($extension), ['doc', 'docx'], true);
             $isInlineView = $request->boolean('view') || (! $isWordDocument && ! $request->boolean('download'));
 
             if ($request->boolean('download') || (! $isInlineView)) {
-                return Storage::disk('public')->download($publication->file_path, $filename);
+                return ManagedStorage::download($publication->file_path, $filename);
             }
 
-            return Storage::disk('public')->response(
+            return ManagedStorage::inline(
                 $publication->file_path,
                 $filename,
                 [

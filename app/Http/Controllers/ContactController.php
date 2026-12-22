@@ -45,7 +45,7 @@ class ContactController extends Controller
                 'required',
                 'string',
                 'max:2048',
-                function (string $attribute, mixed $value, Closure $fail) use ($request): void {
+                function (string $attribute, mixed $value, Closure $fail): void {
                     $siteKey = config('services.turnstile.site_key');
                     $secretKey = config('services.turnstile.secret_key');
 
@@ -56,13 +56,23 @@ class ContactController extends Controller
                     }
 
                     try {
-                        $response = Http::asForm()
-                            ->timeout(5)
-                            ->post('https://challenges.cloudflare.com/turnstile/v0/siteverify', [
-                                'secret' => $secretKey,
-                                'response' => $value,
-                                'remoteip' => $request->ip(),
+                        $client = Http::asForm()->timeout(5);
+
+                        if (defined('CURLSSLOPT_NATIVE_CA')) {
+                            // Windows PHP does not use the operating-system certificate store unless this is set.
+                            $client = $client->withOptions([
+                                'curl' => [
+                                    CURLOPT_SSL_OPTIONS => CURLSSLOPT_NATIVE_CA,
+                                ],
                             ]);
+                        }
+
+                        // The visitor address is omitted. Local PHP and the production proxy
+                        // report an address that does not match the one Cloudflare saw.
+                        $response = $client->post('https://challenges.cloudflare.com/turnstile/v0/siteverify', [
+                            'secret' => $secretKey,
+                            'response' => $value,
+                        ]);
                     } catch (ConnectionException $exception) {
                         Log::warning('Cloudflare Turnstile verification could not connect.', [
                             'exception' => $exception->getMessage(),
@@ -82,6 +92,10 @@ class ContactController extends Controller
                     }
 
                     if (! $response->successful() || $response->json('success') !== true) {
+                        Log::warning('Cloudflare Turnstile verification was rejected.', [
+                            'status' => $response->status(),
+                            'error_codes' => $response->json('error-codes'),
+                        ]);
                         $fail(__('site.contact.captcha_invalid'));
                     }
                 },

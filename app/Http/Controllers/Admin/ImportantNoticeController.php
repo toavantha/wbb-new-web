@@ -102,8 +102,8 @@ class ImportantNoticeController extends Controller
     {
         return $request->validate([
             'message_en' => ['required', 'string', 'max:500'],
-            'message_si' => ['required', 'string', 'max:500'],
-            'message_ta' => ['required', 'string', 'max:500'],
+            'message_si' => ['nullable', 'string', 'max:500'],
+            'message_ta' => ['nullable', 'string', 'max:500'],
             'sort_order' => ['required', 'integer', 'min:0', 'max:999999'],
             'is_active' => ['sometimes', 'boolean'],
         ]);

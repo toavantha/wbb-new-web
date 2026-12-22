@@ -27,12 +27,14 @@ class ContactInformationController extends Controller
             'address' => ['required', 'string', 'max:2000'],
             'hotline' => ['required', 'string', 'max:50', 'regex:/\A[0-9+ ()\/-]+\z/'],
             'hotline_hours_en' => ['required', 'string', 'max:191'],
-            'hotline_hours_si' => ['required', 'string', 'max:191'],
-            'hotline_hours_ta' => ['required', 'string', 'max:191'],
-            'office_phone' => ['required', 'string', 'max:100', 'regex:/\A[0-9+ ()\/-]+\z/'],
+            'hotline_hours_si' => ['nullable', 'string', 'max:191'],
+            'hotline_hours_ta' => ['nullable', 'string', 'max:191'],
+            'office_phone' => ['required', 'string', 'regex:/\A0[0-9]{9}\z/'],
             'email_primary' => ['required', 'email', 'max:191'],
             'email_secondary' => ['required', 'email', 'max:191'],
             'google_maps_url' => ['nullable', ...$this->googleMapsUrlRules()],
+        ], [
+            'office_phone.regex' => __('site.contact.phone_format_error'),
         ]);
         $coordinates = filled($validated['google_maps_url'] ?? null)
             ? $this->coordinatesFromGoogleMapsUrl($validated['google_maps_url'])

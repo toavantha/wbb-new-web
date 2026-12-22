@@ -19,8 +19,12 @@ class NewsImage extends Model
         return $this->belongsTo(NewsItem::class);
     }
 
-    public function getUrlAttribute(): string
+    public function getUrlAttribute(): ?string
     {
+        if (! is_string($this->image_path) || ! Storage::disk('public')->exists($this->image_path)) {
+            return null;
+        }
+
         return Storage::disk('public')->url($this->image_path);
     }
 }

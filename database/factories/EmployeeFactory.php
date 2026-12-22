@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\EmployeeCategory;
 use App\Models\Employee;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -20,6 +21,8 @@ class EmployeeFactory extends Factory
         return [
             'name' => fake()->name(),
             'designation' => fake()->jobTitle(),
+            'category' => EmployeeCategory::Team,
+            'sort_order' => 0,
             'mobile' => fake()->phoneNumber(),
             'email' => fake()->unique()->safeEmail(),
             'image_path' => null,

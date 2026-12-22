@@ -3,7 +3,7 @@
 @section('title', __('site.search.title'))
 
 @section('content')
-    <section class="bg-gradient-to-r from-slate-950 via-wbb-900 to-slate-950 py-12 text-white">
+    <section class="bg-gradient-to-r from-wbb-gradient-edge via-wbb-gradient-mid to-wbb-gradient-edge py-12 text-white">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <h1 class="text-3xl font-extrabold tracking-tight sm:text-4xl">{{ __('site.search.title') }}</h1>
             <p class="mt-2 max-w-3xl text-sm leading-relaxed text-slate-200 sm:text-base">

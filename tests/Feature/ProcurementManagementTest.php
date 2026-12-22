@@ -18,10 +18,16 @@ class ProcurementManagementTest extends TestCase
 
     private ?string $fakeDiskRoot = null;
 
+    private ?string $fakePrivateDiskRoot = null;
+
     protected function tearDown(): void
     {
         if ($this->fakeDiskRoot !== null) {
             File::deleteDirectory($this->fakeDiskRoot);
+        }
+
+        if ($this->fakePrivateDiskRoot !== null) {
+            File::deleteDirectory($this->fakePrivateDiskRoot);
         }
 
         parent::tearDown();
@@ -59,35 +65,78 @@ class ProcurementManagementTest extends TestCase
             ->assertSee('சேவையக வன்பொருள் வழங்கல்');
     }
 
-    public function test_expired_notices_move_into_expired_category_and_current_remain_in_current(): void
+    public function test_expired_notices_leave_public_pages_and_remain_in_the_cms(): void
     {
         $today = Carbon::today();
 
-        $currentNotice = Procurement::factory()->create([
+        Procurement::factory()->create([
             'title' => 'Active Fiber Network Tender',
             'category' => 'Tender Document',
-            'deadline_date' => $today->copy()->addDays(15),
+            'deadline_date' => $today->copy()->addDay(),
+            'is_active' => true,
+        ]);
+
+        Procurement::factory()->create([
+            'title' => 'Closing Today Procurement Notice',
+            'category' => 'Procurement Notice',
+            'deadline_date' => $today->copy(),
             'is_active' => true,
         ]);
 
         $expiredNotice = Procurement::factory()->create([
             'title' => 'Expired Office Relocation Tender',
             'category' => 'Tender Document',
-            'deadline_date' => $today->copy()->subDays(5),
+            'deadline_date' => $today->copy()->subDay(),
             'is_active' => true,
         ]);
 
-        // When viewing current notices (default)
-        $responseCurrent = $this->get(route('procurements', ['status' => 'current']));
-        $responseCurrent->assertOk()
+        $this->get(route('procurements'))
+            ->assertOk()
+            ->assertSee('Active Fiber Network Tender')
+            ->assertSee('Closing Today Procurement Notice')
+            ->assertSee(__('site.procurements.status_expired'))
+            ->assertDontSee('Expired Office Relocation Tender');
+
+        $this->get(route('procurements', ['status' => 'expired']))
+            ->assertOk()
+            ->assertSee('Expired Office Relocation Tender')
+            ->assertDontSee('Active Fiber Network Tender')
+            ->assertDontSee('Closing Today Procurement Notice');
+
+        $this->get(route('home'))
+            ->assertOk()
             ->assertSee('Active Fiber Network Tender')
             ->assertDontSee('Expired Office Relocation Tender');
 
-        // When viewing expired notices
-        $responseExpired = $this->get(route('procurements', ['status' => 'expired']));
-        $responseExpired->assertOk()
-            ->assertSee('Expired Office Relocation Tender')
-            ->assertDontSee('Active Fiber Network Tender');
+        $this->assertModelExists($expiredNotice);
+
+        $this->actingAs(User::factory()->create())
+            ->get(route('admin.procurements.index', ['status' => 'expired']))
+            ->assertOk()
+            ->assertSee('Expired Office Relocation Tender');
+    }
+
+    public function test_homepage_hides_procurements_after_the_deadline_when_none_remain_open(): void
+    {
+        Procurement::factory()->create([
+            'title' => 'Only Expired Tender',
+            'category' => 'Tender Document',
+            'deadline_date' => Carbon::today()->subDay(),
+            'is_active' => true,
+        ]);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertDontSee('Only Expired Tender')
+            ->assertSee(__('site.procurements.no_current'));
+
+        $this->get(route('procurements'))
+            ->assertOk()
+            ->assertDontSee('Only Expired Tender');
+
+        $this->get(route('procurements', ['status' => 'expired']))
+            ->assertOk()
+            ->assertSee('Only Expired Tender');
     }
 
     public function test_filtering_by_four_categories(): void
@@ -392,8 +441,9 @@ class ProcurementManagementTest extends TestCase
         $this->assertNull($procurement->file_path_ta);
         $this->assertEquals('2026-11-20', $procurement->deadline_date->format('Y-m-d'));
 
-        Storage::disk('public')->assertExists($procurement->file_path);
-        Storage::disk('public')->assertExists($procurement->file_path_si);
+        Storage::disk('local')->assertExists($procurement->file_path);
+        Storage::disk('local')->assertExists($procurement->file_path_si);
+        Storage::disk('public')->assertMissing($procurement->file_path);
 
         $this->assertDatabaseHas('cms_activity_logs', [
             'subject_type' => 'procurement',
@@ -497,5 +547,9 @@ class ProcurementManagementTest extends TestCase
         $this->fakeDiskRoot = storage_path('framework/testing/disks/'.$diskName);
 
         Storage::set('public', Storage::fake($diskName));
+
+        $privateDiskName = $diskName.'-private';
+        $this->fakePrivateDiskRoot = storage_path('framework/testing/disks/'.$privateDiskName);
+        Storage::set('local', Storage::fake($privateDiskName));
     }
 }

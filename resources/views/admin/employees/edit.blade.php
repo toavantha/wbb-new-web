@@ -15,6 +15,23 @@
             @csrf
             @method('PUT')
 
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                    <label for="category" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">Category *</label>
+                    <select name="category" id="category" required class="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm focus:border-wbb-600 focus:ring-2 focus:ring-wbb-600">
+                        @foreach(\App\Enums\EmployeeCategory::cases() as $category)
+                            <option value="{{ $category->value }}" {{ old('category', $employee->category->value) === $category->value ? 'selected' : '' }}>{{ $category->label() }}</option>
+                        @endforeach
+                    </select>
+                    @error('category')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
+                </div>
+                <div>
+                    <label for="sort_order" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">Display Order</label>
+                    <input type="number" name="sort_order" id="sort_order" value="{{ old('sort_order', $employee->sort_order) }}" min="0" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm focus:border-wbb-600 focus:ring-2 focus:ring-wbb-600">
+                    @error('sort_order')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
+                </div>
+            </div>
+
             @foreach([
                 'English' => ['name' => 'name', 'designation' => 'designation'],
                 'Sinhala' => ['name' => 'name_si', 'designation' => 'designation_si'],
@@ -26,8 +43,8 @@
                         @foreach($fields as $type => $field)
                             @php($label = $type === 'name' ? 'Full Name' : 'Designation')
                             <div>
-                                <label for="{{ $field }}" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">{{ $label }} *</label>
-                                <input type="text" name="{{ $field }}" id="{{ $field }}" value="{{ old($field, $employee->{$field}) }}" required maxlength="191" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm focus:border-wbb-600 focus:ring-2 focus:ring-wbb-600">
+                                <label for="{{ $field }}" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">{{ $label }}{{ $language === 'English' ? ' *' : '' }}</label>
+                                <input type="text" name="{{ $field }}" id="{{ $field }}" value="{{ old($field, $employee->{$field}) }}" @required($language === 'English') maxlength="191" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm focus:border-wbb-600 focus:ring-2 focus:ring-wbb-600">
                                 @error($field)<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
                             </div>
                         @endforeach
@@ -51,7 +68,7 @@
             @if($employee->image_path)
                 <div>
                     <p class="mb-2 text-xs font-bold uppercase tracking-wider text-slate-700">Current Photo</p>
-                    <img src="{{ asset('storage/' . $employee->image_path) }}" alt="{{ $employee->name }}" class="h-24 w-24 rounded-full border-2 border-amber-400 object-cover">
+                    <img src="{{ route('admin.files.show', ['path' => $employee->image_path]) }}" alt="{{ $employee->name }}" class="h-24 w-24 rounded-full border-2 border-amber-400 object-cover">
                 </div>
             @endif
 

@@ -2,11 +2,12 @@
 
 namespace App\Models;
 
+use App\Support\ManagedStorage;
 use Carbon\Carbon;
 use Database\Factories\ProcurementFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Storage;
 
 class Procurement extends Model
 {
@@ -153,7 +154,33 @@ class Procurement extends Model
             default => $this->file_path,
         };
 
-        return ! empty($path) && Storage::disk('public')->exists($path);
+        return ! empty($path) && ManagedStorage::exists($path);
+    }
+
+    /**
+     * Limit results to notices that are still open on the public site.
+     *
+     * @param  Builder<Procurement>  $query
+     * @return Builder<Procurement>
+     */
+    public function scopeCurrent(Builder $query): Builder
+    {
+        return $query
+            ->where('is_active', true)
+            ->where('deadline_date', '>=', Carbon::today());
+    }
+
+    /**
+     * Limit results to notices whose deadline has passed.
+     *
+     * @param  Builder<Procurement>  $query
+     * @return Builder<Procurement>
+     */
+    public function scopeExpired(Builder $query): Builder
+    {
+        return $query
+            ->where('is_active', true)
+            ->where('deadline_date', '<', Carbon::today());
     }
 
     /**

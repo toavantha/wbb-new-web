@@ -30,8 +30,14 @@
                         @php($schemeContent = $welfareScheme->localizedContent())
                         <tr class="hover:bg-slate-50">
                             <td class="px-6 py-4">
-                                <div class="font-bold text-slate-900">{{ $schemeContent['name'] }}</div>
-                                <div class="mt-0.5 text-slate-500">{{ $schemeContent['badge'] }} · {{ $schemeContent['duration'] }}</div>
+                                <div class="font-bold text-slate-900">{{ $welfareScheme->parent_id ? '— ' : '' }}{{ $schemeContent['name'] }}</div>
+                                <div class="mt-0.5 text-slate-500">
+                                    @if($welfareScheme->parent)
+                                        Sub-scheme of {{ $welfareScheme->parent->localizedContent()['name'] }}
+                                    @else
+                                        {{ $schemeContent['badge'] }} · {{ $schemeContent['duration'] }}
+                                    @endif
+                                </div>
                             </td>
                             <td class="px-4 py-4 font-semibold text-slate-700">Rs. {{ number_format($welfareScheme->monthly_allowance) }} / month</td>
                             <td class="px-4 py-4">

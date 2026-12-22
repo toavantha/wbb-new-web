@@ -60,9 +60,9 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <label for="file" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Document File (PDF or DOCX)</label>
-                    @if($download->file_path || $download->file_url)
+                    @if((is_string($download->file_path) && \App\Support\StoredFileAccess::allows(auth()->user(), $download->file_path)) || (! $download->file_path && $download->file_url))
                         <div class="mb-2">
-                            <a href="{{ $download->file_url }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 hover:text-emerald-800 underline">
+                            <a href="{{ $download->file_path ? route('admin.files.show', ['path' => $download->file_path]) : $download->file_url }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 hover:text-emerald-800 underline">
                                 <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
                                 <span>Current document: {{ $download->file_path ? basename($download->file_path) : 'Attached link' }} {{ $download->file_size ? "({$download->file_size})" : '' }}</span>
                             </a>
@@ -77,7 +77,7 @@
 
                 <div>
                     <label for="published_date" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Release Date *</label>
-                    <input type="date" name="published_date" id="published_date" value="{{ old('published_date', $download->published_date ? $download->published_date->format('Y-m-d') : date('Y-m-d')) }}" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-wbb-600">
+                    <x-date-input name="published_date" id="published_date" :value="old('published_date', $download->published_date ?? now())" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-wbb-600" />
                     @error('published_date')
                         <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>
                     @enderror

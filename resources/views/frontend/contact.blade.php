@@ -4,7 +4,7 @@
 
 @section('content')
 <!-- Page Header -->
-<div class="bg-gradient-to-r from-slate-950 via-wbb-900 to-slate-950 text-white py-12 lg:py-14 border-b border-slate-800">
+<div class="bg-gradient-to-r from-wbb-gradient-edge via-wbb-gradient-mid to-wbb-gradient-edge text-white py-12 lg:py-14 border-b border-slate-800">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="max-w-3xl">
             <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold tracking-widest uppercase bg-amber-400/15 text-amber-300 border border-amber-400/30 mb-3">{{ __('site.contact.connect') }}</span>
@@ -82,6 +82,7 @@
                         data-latitude="{{ $contactInformation->latitude }}"
                         data-longitude="{{ $contactInformation->longitude }}"
                         data-google-maps-api-key="{{ config('services.google_maps.key') }}"
+                        data-optional-cookie-message="{{ __('site.cookies.map_unavailable') }}"
                         role="application"
                         aria-label="Headquarters office location on Google Maps"
                     ></div>
@@ -158,7 +159,7 @@
 
                     @if ($turnstileEnabled)
                         <div>
-                            <div class="cf-turnstile" data-sitekey="{{ $turnstileSiteKey }}"></div>
+                            <div class="cf-turnstile" data-sitekey="{{ $turnstileSiteKey }}" data-theme="light"></div>
                             @error('cf-turnstile-response')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
                         </div>
                     @else

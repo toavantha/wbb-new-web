@@ -5,10 +5,11 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Procurement;
 use App\Services\CmsActivityLogger;
+use App\Support\DisplayDate;
+use App\Support\ManagedStorage;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -105,21 +106,21 @@ class ProcurementController extends Controller
 
         if ($request->hasFile('file_en')) {
             $file = $request->file('file_en');
-            $path = $file->store('procurements/en', 'public');
+            $path = ManagedStorage::store($file, 'procurements/en', false);
             $validated['file_path'] = $path;
             $validated['file_size'] = $this->formatFileSize($file->getSize());
         }
 
         if ($request->hasFile('file_si')) {
             $file = $request->file('file_si');
-            $path = $file->store('procurements/si', 'public');
+            $path = ManagedStorage::store($file, 'procurements/si', false);
             $validated['file_path_si'] = $path;
             $validated['file_size_si'] = $this->formatFileSize($file->getSize());
         }
 
         if ($request->hasFile('file_ta')) {
             $file = $request->file('file_ta');
-            $path = $file->store('procurements/ta', 'public');
+            $path = ManagedStorage::store($file, 'procurements/ta', false);
             $validated['file_path_ta'] = $path;
             $validated['file_size_ta'] = $this->formatFileSize($file->getSize());
         }
@@ -127,6 +128,7 @@ class ProcurementController extends Controller
         unset($validated['file_en'], $validated['file_si'], $validated['file_ta']);
 
         $procurement = Procurement::create($validated);
+        $this->retireProcurementFiles($procurement);
 
         $activityLogger->record(
             $request,
@@ -212,39 +214,39 @@ class ProcurementController extends Controller
                 'procurement',
                 $procurement->id,
                 $procurement->title,
-                "Updated deadline from {$oldDeadline->format('Y-m-d')} to {$newDeadline->format('Y-m-d')}"
+                "Updated deadline from {$oldDeadline->format('d/m/Y')} to {$newDeadline->format('d/m/Y')}"
             );
         }
 
         // Handle English file update
         if ($request->hasFile('file_en')) {
-            if ($procurement->file_path && Storage::disk('public')->exists($procurement->file_path)) {
-                Storage::disk('public')->delete($procurement->file_path);
+            if ($procurement->file_path) {
+                ManagedStorage::delete($procurement->file_path);
             }
             $file = $request->file('file_en');
-            $path = $file->store('procurements/en', 'public');
+            $path = ManagedStorage::store($file, 'procurements/en', false);
             $validated['file_path'] = $path;
             $validated['file_size'] = $this->formatFileSize($file->getSize());
         }
 
         // Handle Sinhala file update
         if ($request->hasFile('file_si')) {
-            if ($procurement->file_path_si && Storage::disk('public')->exists($procurement->file_path_si)) {
-                Storage::disk('public')->delete($procurement->file_path_si);
+            if ($procurement->file_path_si) {
+                ManagedStorage::delete($procurement->file_path_si);
             }
             $file = $request->file('file_si');
-            $path = $file->store('procurements/si', 'public');
+            $path = ManagedStorage::store($file, 'procurements/si', false);
             $validated['file_path_si'] = $path;
             $validated['file_size_si'] = $this->formatFileSize($file->getSize());
         }
 
         // Handle Tamil file update
         if ($request->hasFile('file_ta')) {
-            if ($procurement->file_path_ta && Storage::disk('public')->exists($procurement->file_path_ta)) {
-                Storage::disk('public')->delete($procurement->file_path_ta);
+            if ($procurement->file_path_ta) {
+                ManagedStorage::delete($procurement->file_path_ta);
             }
             $file = $request->file('file_ta');
-            $path = $file->store('procurements/ta', 'public');
+            $path = ManagedStorage::store($file, 'procurements/ta', false);
             $validated['file_path_ta'] = $path;
             $validated['file_size_ta'] = $this->formatFileSize($file->getSize());
         }
@@ -252,6 +254,7 @@ class ProcurementController extends Controller
         unset($validated['file_en'], $validated['file_si'], $validated['file_ta']);
 
         $procurement->update($validated);
+        $this->retireProcurementFiles($procurement);
 
         $activityLogger->record(
             $request,
@@ -278,6 +281,8 @@ class ProcurementController extends Controller
 
         $oldDeadline = $procurement->deadline_date?->format('Y-m-d');
         $newDeadline = Carbon::parse($request->input('new_deadline_date'))->format('Y-m-d');
+        $oldDeadlineLabel = DisplayDate::date($oldDeadline);
+        $newDeadlineLabel = DisplayDate::date($newDeadline);
 
         if ($procurement->original_deadline_date === null) {
             $procurement->original_deadline_date = $procurement->deadline_date;
@@ -292,10 +297,10 @@ class ProcurementController extends Controller
             'procurement',
             $procurement->id,
             $procurement->title,
-            "Extended deadline from {$oldDeadline} to {$newDeadline}"
+            "Extended deadline from {$oldDeadlineLabel} to {$newDeadlineLabel}"
         );
 
-        return redirect()->back()->with('success', "Deadline for '{$procurement->title}' extended to {$newDeadline} successfully.");
+        return redirect()->back()->with('success', "Deadline for '{$procurement->title}' extended to {$newDeadlineLabel} successfully.");
     }
 
     /**
@@ -312,9 +317,7 @@ class ProcurementController extends Controller
         ]);
 
         foreach ($files as $filePath) {
-            if (Storage::disk('public')->exists($filePath)) {
-                Storage::disk('public')->delete($filePath);
-            }
+            ManagedStorage::delete($filePath);
         }
 
         $title = $procurement->title;
@@ -330,6 +333,17 @@ class ProcurementController extends Controller
         );
 
         return redirect()->route('admin.procurements.index')->with('success', 'Procurement deleted successfully.');
+    }
+
+    private function retireProcurementFiles(Procurement $procurement): void
+    {
+        if ($procurement->is_active) {
+            return;
+        }
+
+        ManagedStorage::takeOffline($procurement->file_path);
+        ManagedStorage::takeOffline($procurement->file_path_si);
+        ManagedStorage::takeOffline($procurement->file_path_ta);
     }
 
     private function formatFileSize(int $bytes): string

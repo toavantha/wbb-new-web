@@ -19,8 +19,8 @@
                 <i data-lucide="clock-alert" class="w-5 h-5 text-amber-600 shrink-0"></i>
                 <div>
                     <span class="font-bold">Deadline previously extended:</span> Current deadline is
-                    <span class="font-bold">{{ $procurement->deadline_date?->format('Y-m-d') }}</span>
-                    (Original deadline was: <span class="line-through">{{ $procurement->original_deadline_date?->format('Y-m-d') }}</span>).
+                    <span class="font-bold">{{ $procurement->deadline_date?->format('d/m/Y') }}</span>
+                    (Original deadline was: <span class="line-through">{{ $procurement->original_deadline_date?->format('d/m/Y') }}</span>).
                 </div>
             </div>
         @endif
@@ -54,7 +54,7 @@
 
                 <div>
                     <label for="published_date" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Published Date *</label>
-                    <input type="date" name="published_date" id="published_date" value="{{ old('published_date', $procurement->published_date?->format('Y-m-d')) }}" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-wbb-600">
+                    <x-date-input name="published_date" id="published_date" :value="old('published_date', $procurement->published_date)" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-wbb-600" />
                     @error('published_date')
                         <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>
                     @enderror
@@ -62,7 +62,7 @@
 
                 <div>
                     <label for="deadline_date" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Deadline Date *</label>
-                    <input type="date" name="deadline_date" id="deadline_date" value="{{ old('deadline_date', $procurement->deadline_date?->format('Y-m-d')) }}" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-wbb-600">
+                    <x-date-input name="deadline_date" id="deadline_date" :value="old('deadline_date', $procurement->deadline_date)" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-wbb-600" />
                     <p class="text-[10px] text-slate-500 mt-1">Changing to a later date extends the deadline and moves the notice up.</p>
                     @error('deadline_date')
                         <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>

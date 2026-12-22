@@ -8,4 +8,6 @@ return [
         'email' => env('CMS_ADMIN_EMAIL'),
         'password' => env('CMS_ADMIN_PASSWORD'),
     ],
+
+    'enable_csp_in_local' => (bool) env('CMS_ENABLE_CSP_LOCAL', false),
 ];

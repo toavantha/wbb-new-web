@@ -24,6 +24,15 @@ class EnsureCmsSessionIsActive
                 ->with('success', 'Your CMS account is no longer approved. Please contact an administrator.');
         }
 
+        if (! $request->user()->hasVerifiedEmail()) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()->route('admin.login')
+                ->with('success', 'Confirm your email address before signing in.');
+        }
+
         if (
             $request->user()->must_change_password
             && ! $request->routeIs('admin.password.edit', 'admin.password.update', 'admin.logout')

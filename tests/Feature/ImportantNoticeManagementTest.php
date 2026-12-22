@@ -142,22 +142,32 @@ class ImportantNoticeManagementTest extends TestCase
         ]);
     }
 
-    public function test_cms_management_requires_authentication_and_all_three_translations(): void
+    public function test_cms_management_requires_authentication_and_falls_back_to_english(): void
     {
         $this->get(route('admin.important-information.index'))
             ->assertRedirect(route('admin.login'));
 
         $this->actingAs(User::factory()->create(['role' => 'admin']));
 
-        $this->from(route('admin.important-information.create'))
-            ->post(
-                route('admin.important-information.store'),
-                $this->validNoticeInput(['message_si' => '']),
-            )
-            ->assertRedirect(route('admin.important-information.create'))
-            ->assertSessionHasErrors('message_si');
+        $this->post(
+            route('admin.important-information.store'),
+            $this->validNoticeInput([
+                'message_si' => '',
+                'message_ta' => '',
+            ]),
+        )->assertRedirect(route('admin.important-information.index'));
 
-        $this->assertDatabaseCount('important_notices', 0);
+        $this->assertDatabaseCount('important_notices', 1);
+
+        $this->withSession(['locale' => 'si'])
+            ->get(route('home'))
+            ->assertOk()
+            ->assertSee('English important notice');
+
+        $this->withSession(['locale' => 'ta'])
+            ->get(route('home'))
+            ->assertOk()
+            ->assertSee('English important notice');
     }
 
     /**

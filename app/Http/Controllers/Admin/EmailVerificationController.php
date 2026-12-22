@@ -20,18 +20,21 @@ class EmailVerificationController extends Controller
         if (! $user->hasVerifiedEmail()) {
             $user->markEmailAsVerified();
 
-            $administrators = User::query()
-                ->where('role', 'admin')
-                ->where('is_approved', true)
-                ->get();
+            if (! $user->is_approved) {
+                $administrators = User::query()
+                    ->where('role', 'admin')
+                    ->where('is_approved', true)
+                    ->get();
 
-            Notification::send($administrators, new CmsRegistrationAwaitingApproval($user));
+                Notification::send($administrators, new CmsRegistrationAwaitingApproval($user));
+            }
         }
 
-        return redirect()->route('admin.login')->with(
-            'success',
-            'Your email has been verified. An administrator has been notified and must approve your account before you can sign in.'
-        );
+        $success = $user->is_approved
+            ? 'Your email has been verified. You can sign in.'
+            : 'Your email has been verified. An administrator has been notified and must approve your account before you can sign in.';
+
+        return redirect()->route('admin.login')->with('success', $success);
     }
 
     public function resend(Request $request): RedirectResponse

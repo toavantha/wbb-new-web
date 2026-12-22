@@ -17,10 +17,16 @@ class CareerDocumentsTest extends TestCase
 
     private ?string $fakeDiskRoot = null;
 
+    private ?string $fakePrivateDiskRoot = null;
+
     protected function tearDown(): void
     {
         if ($this->fakeDiskRoot !== null) {
             File::deleteDirectory($this->fakeDiskRoot);
+        }
+
+        if ($this->fakePrivateDiskRoot !== null) {
+            File::deleteDirectory($this->fakePrivateDiskRoot);
         }
 
         parent::tearDown();
@@ -60,7 +66,7 @@ class CareerDocumentsTest extends TestCase
             'application_si_file_path' => $career->application_si_file_path,
             'application_ta_file_path' => $career->application_ta_file_path,
         ]);
-        Storage::disk('public')->assertExists([
+        Storage::disk('local')->assertExists([
             $career->tor_file_path,
             $career->details_file_path,
             $career->application_file_path,
@@ -139,9 +145,9 @@ class CareerDocumentsTest extends TestCase
         $editResponse->assertSee('View current English document')
             ->assertSee('View current Sinhala document')
             ->assertSee('View current Tamil document')
-            ->assertSee(Storage::disk('public')->url($englishTorPath), false)
-            ->assertSee(Storage::disk('public')->url($sinhalaTorPath), false)
-            ->assertSee(Storage::disk('public')->url($tamilTorPath), false);
+            ->assertSee(route('admin.files.show', ['path' => $englishTorPath]), false)
+            ->assertSee(route('admin.files.show', ['path' => $sinhalaTorPath]), false)
+            ->assertSee(route('admin.files.show', ['path' => $tamilTorPath]), false);
     }
 
     public function test_admin_update_replaces_selected_documents_and_keeps_others(): void
@@ -174,7 +180,8 @@ class CareerDocumentsTest extends TestCase
         $this->assertSame($detailsPath, $career->details_file_path);
         $this->assertSame($sinhalaTorPath, $career->tor_si_file_path);
         Storage::disk('public')->assertMissing($oldTorPath);
-        Storage::disk('public')->assertExists($career->tor_file_path);
+        Storage::disk('local')->assertExists($career->tor_file_path);
+        Storage::disk('public')->assertMissing($career->tor_file_path);
         Storage::disk('public')->assertExists($detailsPath);
         Storage::disk('public')->assertExists($sinhalaTorPath);
     }
@@ -288,7 +295,7 @@ class CareerDocumentsTest extends TestCase
         }
     }
 
-    public function test_missing_document_in_selected_language_does_not_fall_back_to_english(): void
+    public function test_missing_document_in_selected_language_falls_back_to_english(): void
     {
         $this->fakePublicStorage();
         $englishPath = 'vacancies/en/application/application.pdf';
@@ -297,11 +304,18 @@ class CareerDocumentsTest extends TestCase
             'application_file_path' => $englishPath,
         ]));
 
-        $this->withSession(['locale' => 'si'])
-            ->from(route('careers'))
-            ->get(route('careers.documents.download', [$career, 'application']))
-            ->assertRedirect(route('careers'))
-            ->assertSessionHas('error', 'There are no documents uploaded');
+        $response = $this->withSession(['locale' => 'si'])
+            ->get(route('careers.documents.download', [$career, 'application']));
+
+        $response->assertOk()
+            ->assertDownload('application.pdf');
+        $this->assertSame('English Application', $response->streamedContent());
+
+        $tamilResponse = $this->withSession(['locale' => 'ta'])
+            ->get(route('careers.documents.download', [$career, 'application']));
+
+        $tamilResponse->assertOk();
+        $this->assertSame('English Application', $tamilResponse->streamedContent());
     }
 
     public function test_missing_document_redirects_with_the_exact_message(): void
@@ -396,6 +410,48 @@ class CareerDocumentsTest extends TestCase
         Storage::disk('public')->assertDirectoryEmpty('vacancies');
     }
 
+    public function test_expired_vacancies_move_to_the_expired_tab_and_extensions_are_marked(): void
+    {
+        Career::create($this->careerAttributes([
+            'title' => 'Open vacancy',
+            'closing_date' => now()->addMonth()->toDateString(),
+        ]));
+        $expired = Career::create($this->careerAttributes([
+            'title' => 'Expired vacancy',
+            'closing_date' => now()->subDay()->toDateString(),
+        ]));
+
+        $this->get(route('careers'))
+            ->assertOk()
+            ->assertSee('Open vacancy')
+            ->assertDontSee('Expired vacancy')
+            ->assertSee(__('site.careers.expired_vacancies'));
+
+        $this->get(route('careers', ['status' => 'expired']))
+            ->assertOk()
+            ->assertSee('Expired vacancy')
+            ->assertDontSee('Open vacancy');
+
+        $this->actingAs(User::factory()->create())
+            ->patch(route('admin.careers.extend-deadline', $expired), [
+                'new_deadline_date' => now()->addDays(10)->toDateString(),
+            ])
+            ->assertRedirect(route('admin.careers.index', ['status' => 'current']));
+
+        $expired->refresh();
+        $this->assertTrue($expired->isExtended());
+
+        $this->get(route('careers'))
+            ->assertOk()
+            ->assertSee('Expired vacancy')
+            ->assertSee(__('site.careers.extended'));
+
+        $this->get(route('admin.careers.index'))
+            ->assertOk()
+            ->assertSee('Extended')
+            ->assertSee('Expired vacancy');
+    }
+
     private function careerAttributes(array $overrides = []): array
     {
         return array_merge([
@@ -416,5 +472,9 @@ class CareerDocumentsTest extends TestCase
         $this->fakeDiskRoot = storage_path('framework/testing/disks/'.$diskName);
 
         Storage::set('public', Storage::fake($diskName));
+
+        $privateDiskName = $diskName.'-private';
+        $this->fakePrivateDiskRoot = storage_path('framework/testing/disks/'.$privateDiskName);
+        Storage::set('local', Storage::fake($privateDiskName));
     }
 }

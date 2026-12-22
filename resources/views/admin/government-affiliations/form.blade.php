@@ -23,8 +23,8 @@
                 @foreach(['name' => 'Official Name', 'title' => 'Title', 'ministry' => 'Ministry'] as $field => $label)
                     @php($inputName = $field.'_'.$locale)
                     <div>
-                        <label for="{{ $inputName }}" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">{{ $label }} *</label>
-                        <input type="text" name="{{ $inputName }}" id="{{ $inputName }}" value="{{ old($inputName, $governmentAffiliation->{$inputName} ?? '') }}" required maxlength="191" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm focus:border-wbb-600 focus:ring-2 focus:ring-wbb-600">
+                        <label for="{{ $inputName }}" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">{{ $label }}{{ $locale === 'en' ? ' *' : '' }}</label>
+                        <input type="text" name="{{ $inputName }}" id="{{ $inputName }}" value="{{ old($inputName, $governmentAffiliation->{$inputName} ?? '') }}" @required($locale === 'en') maxlength="191" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm focus:border-wbb-600 focus:ring-2 focus:ring-wbb-600">
                         @error($inputName)<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
                     </div>
                 @endforeach

@@ -11,6 +11,17 @@
             <a href="{{ route('admin.careers.index') }}" class="text-xs font-semibold text-slate-500 hover:text-slate-800">&larr; Back to List</a>
         </div>
 
+        @if($career->isExtended())
+            <div class="flex items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900">
+                <i data-lucide="clock-alert" class="h-5 w-5 shrink-0 text-amber-600"></i>
+                <div>
+                    <span class="font-bold">Extended.</span>
+                    Current closing date is <span class="font-bold">{{ $career->closing_date?->format('d/m/Y') }}</span>
+                    (original closing date: <span class="line-through">{{ $career->original_closing_date?->format('d/m/Y') }}</span>).
+                </div>
+            </div>
+        @endif
+
         <form action="{{ route('admin.careers.update', $career->id) }}" method="POST" enctype="multipart/form-data" class="space-y-5">
             @csrf
             @method('PUT')
@@ -49,7 +60,7 @@
 
                 <div>
                     <label for="closing_date" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Application Deadline *</label>
-                    <input type="date" name="closing_date" id="closing_date" value="{{ old('closing_date', $career->closing_date ? $career->closing_date->format('Y-m-d') : date('Y-m-d')) }}" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-wbb-600">
+                    <x-date-input name="closing_date" id="closing_date" :value="old('closing_date', $career->closing_date ?? now())" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-wbb-600" />
                 </div>
             </div>
 
@@ -70,8 +81,8 @@
                                 @endphp
                                 <div>
                                     <label for="{{ $documentType }}_{{ $locale }}_file" class="block text-xs font-medium text-slate-600 mb-1">{{ $language }}</label>
-                                    @if($career->{$documentPathField})
-                                        <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($career->{$documentPathField}) }}" target="_blank" rel="noopener noreferrer" class="mb-1 inline-flex text-xs font-medium text-emerald-700 hover:text-emerald-800 underline">
+                                    @if($career->{$documentPathField} && \App\Support\StoredFileAccess::allows(auth()->user(), $career->{$documentPathField}))
+                                        <a href="{{ route('admin.files.show', ['path' => $career->{$documentPathField}]) }}" target="_blank" rel="noopener noreferrer" class="mb-1 inline-flex text-xs font-medium text-emerald-700 hover:text-emerald-800 underline">
                                             View current {{ $language }} document
                                         </a>
                                     @endif

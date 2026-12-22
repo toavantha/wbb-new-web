@@ -17,10 +17,16 @@ class PublicationDocumentsTest extends TestCase
 
     private ?string $fakeDiskRoot = null;
 
+    private ?string $fakePrivateDiskRoot = null;
+
     protected function tearDown(): void
     {
         if ($this->fakeDiskRoot !== null) {
             File::deleteDirectory($this->fakeDiskRoot);
+        }
+
+        if ($this->fakePrivateDiskRoot !== null) {
+            File::deleteDirectory($this->fakePrivateDiskRoot);
         }
 
         parent::tearDown();
@@ -47,11 +53,12 @@ class PublicationDocumentsTest extends TestCase
         $this->assertDatabaseHas('publications', [
             'id' => $publication->id,
             'title' => 'Welfare Benefits Gazette 2026',
-            'category' => 'Gazette',
+            'category' => 'Gazettes',
             'file_path' => $publication->file_path,
         ]);
 
-        Storage::disk('public')->assertExists($publication->file_path);
+        Storage::disk('local')->assertExists($publication->file_path);
+        Storage::disk('public')->assertMissing($publication->file_path);
     }
 
     public function test_authenticated_admin_can_upload_docx_publication(): void
@@ -62,7 +69,7 @@ class PublicationDocumentsTest extends TestCase
         $response = $this->post(route('admin.publications.store'), [
             ...$this->publicationAttributes([
                 'title' => 'Circular Guidelines 2026',
-                'category' => 'Circular',
+                'category' => 'Circulars',
             ]),
             'file' => UploadedFile::fake()->create('circular.docx', 500, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'),
         ]);
@@ -74,7 +81,8 @@ class PublicationDocumentsTest extends TestCase
 
         $this->assertNotNull($publication->file_path);
         $this->assertEquals('500.0 KB', $publication->file_size);
-        Storage::disk('public')->assertExists($publication->file_path);
+        Storage::disk('local')->assertExists($publication->file_path);
+        Storage::disk('public')->assertMissing($publication->file_path);
     }
 
     public function test_file_is_required_when_creating_publication(): void
@@ -89,6 +97,20 @@ class PublicationDocumentsTest extends TestCase
             ->assertSessionHasErrors(['file']);
 
         $this->assertDatabaseCount('publications', 0);
+    }
+
+    public function test_publication_edit_form_renders_a_native_date_picker(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        $publication = Publication::factory()->create([
+            'published_date' => '2026-03-15',
+        ]);
+
+        $this->get(route('admin.publications.edit', $publication))
+            ->assertOk()
+            ->assertSee('type="date"', false)
+            ->assertSee('value="2026-03-15"', false);
     }
 
     public function test_publication_upload_rejects_unsupported_file_types(): void
@@ -140,7 +162,8 @@ class PublicationDocumentsTest extends TestCase
         $this->assertEquals('300.0 KB', $publication->file_size);
 
         Storage::disk('public')->assertMissing($initialPath);
-        Storage::disk('public')->assertExists($publication->file_path);
+        Storage::disk('local')->assertExists($publication->file_path);
+        Storage::disk('public')->assertMissing($publication->file_path);
     }
 
     public function test_authenticated_admin_can_update_publication_without_reuploading_file(): void
@@ -322,7 +345,7 @@ class PublicationDocumentsTest extends TestCase
 
         $publication = Publication::factory()->create([
             'title' => 'Circular Guidelines 2026',
-            'category' => 'Circular',
+            'category' => 'Circulars',
             'file_path' => $filePath,
             'is_active' => true,
         ]);
@@ -373,7 +396,7 @@ class PublicationDocumentsTest extends TestCase
 
         $gazette = Publication::factory()->create([
             'title' => 'Official Gazette 2026',
-            'category' => 'Gazette',
+            'category' => 'Gazettes',
             'file_path' => $filePath,
             'is_active' => true,
         ]);
@@ -381,11 +404,82 @@ class PublicationDocumentsTest extends TestCase
         $response = $this->get(route('publications'));
 
         $response->assertOk()
+            ->assertSee(__('site.publications.categories.welfare_benefits_act'))
+            ->assertSee(__('site.publications.categories.gazettes'))
+            ->assertSee(__('site.publications.categories.circulars'))
+            ->assertSee(__('site.publications.categories.annual_reports'))
+            ->assertSee(__('site.publications.categories.training_materials'))
+            ->assertSee(__('site.publications.categories.forms_handbooks'))
+            ->assertDontSee('Handbooks & Guidelines')
             ->assertSee(route('publications.download', $gazette->id), false)
             ->assertSee(route('publications.download', [
                 'publication' => $gazette->id,
                 'download' => 1,
             ]), false);
+    }
+
+    public function test_welfare_benefits_act_page_shows_the_document_without_a_table(): void
+    {
+        $this->fakePublicStorage();
+
+        $filePath = UploadedFile::fake()->create('welfare-benefits-act.pdf', 100, 'application/pdf')
+            ->store('publications', 'public');
+
+        $act = Publication::factory()->create([
+            'title' => 'Welfare Benefits Act, No. 24 of 2002',
+            'category' => 'Welfare Benefits Act',
+            'description' => 'The Act establishing the Welfare Benefits Board.',
+            'file_path' => $filePath,
+            'is_active' => true,
+        ]);
+
+        $response = $this->get(route('publications', ['category' => 'Welfare Benefits Act']));
+
+        $response->assertOk()
+            ->assertSee('Welfare Benefits Act, No. 24 of 2002')
+            ->assertSee('The Act establishing the Welfare Benefits Board.')
+            ->assertSee('<iframe', false)
+            ->assertSee('src="'.route('publications.download', $act->id).'"', false)
+            ->assertSee('title="Welfare Benefits Act, No. 24 of 2002"', false)
+            ->assertDontSee('<a href="'.route('publications.download', $act->id).'"', false)
+            ->assertDontSee('<table', false);
+
+        $this->get(route('publications', ['category' => 'Gazettes']))
+            ->assertOk()
+            ->assertSee('<table', false);
+    }
+
+    public function test_forms_and_handbooks_appear_in_all_categories_and_their_own_tab(): void
+    {
+        $this->fakePublicStorage();
+
+        $filePath = UploadedFile::fake()->create('appeal-form.pdf', 100, 'application/pdf')
+            ->store('publications', 'public');
+
+        $form = Publication::factory()->create([
+            'title' => 'Aswesuma Appeals Form',
+            'category' => 'Application Form',
+            'file_path' => $filePath,
+            'is_active' => true,
+        ]);
+
+        $this->get(route('publications'))
+            ->assertOk()
+            ->assertSee('Aswesuma Appeals Form');
+
+        $this->get(route('publications', ['category' => 'All']))
+            ->assertOk()
+            ->assertSee('Aswesuma Appeals Form');
+
+        $this->get(route('publications', ['category' => 'Gazettes']))
+            ->assertOk()
+            ->assertDontSee('Aswesuma Appeals Form');
+
+        $this->get(route('publications', ['category' => Publication::FORMS_TAB]))
+            ->assertOk()
+            ->assertSee('Aswesuma Appeals Form')
+            ->assertSee(route('publications.download', $form->id), false)
+            ->assertDontSee('<table', false);
     }
 
     public function test_home_page_offers_view_and_download_for_circulars_and_gazettes(): void
@@ -397,7 +491,7 @@ class PublicationDocumentsTest extends TestCase
 
         $pub = Publication::factory()->create([
             'title' => 'Welfare Gazette Extraordinary',
-            'category' => 'Gazette',
+            'category' => 'Gazettes',
             'file_path' => $filePath,
             'published_date' => now()->toDateString(),
             'is_active' => true,
@@ -437,7 +531,7 @@ class PublicationDocumentsTest extends TestCase
     {
         return array_merge([
             'title' => 'Welfare Benefits Gazette 2026',
-            'category' => 'Gazette',
+            'category' => 'Gazettes',
             'document_number' => 'WBB/GAZ/2026/01',
             'language' => 'English',
             'description' => 'Official gazette notification.',
@@ -452,5 +546,9 @@ class PublicationDocumentsTest extends TestCase
         $this->fakeDiskRoot = storage_path('framework/testing/disks/'.$diskName);
 
         Storage::set('public', Storage::fake($diskName));
+
+        $privateDiskName = $diskName.'-private';
+        $this->fakePrivateDiskRoot = storage_path('framework/testing/disks/'.$privateDiskName);
+        Storage::set('local', Storage::fake($privateDiskName));
     }
 }

@@ -5,6 +5,8 @@
 
 @section('content')
 <div class="space-y-6">
+    @include('admin.partials.key-document-tabs')
+
     <div class="flex items-center justify-between">
         <p class="text-xs text-slate-500">Manage downloadable PDF forms, guidebooks, and census manuals for the public.</p>
         <a href="{{ route('admin.downloads.create') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-wbb-800 hover:bg-wbb-700 text-white font-bold text-xs transition">
@@ -61,13 +63,19 @@
                                 {{ $item->file_size ?? 'PDF' }}
                             </td>
                             <td class="py-4 px-4 whitespace-nowrap text-slate-500">
-                                {{ $item->published_date ? $item->published_date->format('Y-m-d') : '-' }}
+                                {{ $item->published_date ? $item->published_date->format('d/m/Y') : '-' }}
                             </td>
                             <td class="py-4 px-6 text-right whitespace-nowrap">
                                 <div class="flex items-center justify-end gap-2">
-                                    <a href="{{ $item->file_url ?? '#' }}" target="_blank" class="p-1.5 text-slate-400 hover:text-wbb-700 rounded transition" title="Preview">
-                                        <i data-lucide="external-link" class="w-4 h-4"></i>
-                                    </a>
+                                    @if(is_string($item->file_path) && \App\Support\StoredFileAccess::allows(auth()->user(), $item->file_path))
+                                        <a href="{{ route('admin.files.show', ['path' => $item->file_path]) }}" target="_blank" class="p-1.5 text-slate-400 hover:text-wbb-700 rounded transition" title="Preview">
+                                            <i data-lucide="external-link" class="w-4 h-4"></i>
+                                        </a>
+                                    @elseif(! $item->file_path && $item->file_url)
+                                        <a href="{{ $item->file_url }}" target="_blank" class="p-1.5 text-slate-400 hover:text-wbb-700 rounded transition" title="Preview">
+                                            <i data-lucide="external-link" class="w-4 h-4"></i>
+                                        </a>
+                                    @endif
                                     <a href="{{ route('admin.downloads.edit', $item->id) }}" class="p-1.5 text-slate-400 hover:text-wbb-700 rounded transition" title="Edit">
                                         <i data-lucide="edit-3" class="w-4 h-4"></i>
                                     </a>

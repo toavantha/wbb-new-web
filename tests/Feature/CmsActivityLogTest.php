@@ -76,7 +76,7 @@ class CmsActivityLogTest extends TestCase
             ->assertDontSee('Download log (.txt)')
             ->assertSee('Start date')
             ->assertSee('End date')
-            ->assertSee('2026-10-20 00:00')
+            ->assertSee('20/10/2026 00:00')
             ->assertDontSee('Before range')
             ->assertDontSee('After range');
     }
@@ -130,7 +130,7 @@ class CmsActivityLogTest extends TestCase
         $downloadedLog = $response->streamedContent();
         $response->assertHeader('Content-Type', 'text/plain; charset=UTF-8');
         $this->assertStringContainsString('Included report', $downloadedLog);
-        $this->assertStringContainsString('2026-10-20 16:00:00', $downloadedLog);
+        $this->assertStringContainsString('20/10/2026 16:00:00', $downloadedLog);
         $this->assertStringNotContainsString('Excluded article', $downloadedLog);
     }
 
@@ -159,9 +159,15 @@ class CmsActivityLogTest extends TestCase
             'details' => 'Uploaded file: annual-report.pdf',
         ]);
 
-        $this->get(route('admin.publications.index'))
+        $documents = $this->get(route('admin.publications.index'))
             ->assertOk()
-            ->assertSee('Uploaded by Document Officer');
+            ->assertSee('Uploaded by Document Officer')
+            ->assertSee('Forms & Handbooks', false);
+
+        $this->assertMatchesRegularExpression(
+            '/id="admin-documents-menu".*Documents.*Forms & Handbooks/s',
+            $documents->getContent(),
+        );
     }
 
     public function test_news_and_photo_uploads_are_recorded_for_the_authenticated_user(): void
@@ -172,7 +178,7 @@ class CmsActivityLogTest extends TestCase
 
         $response = $this->post(route('admin.news.store'), [
             'title' => 'Community outreach programme',
-            'category' => 'Announcement',
+            'category' => 'Latest News',
             'content' => 'The Board held an outreach programme.',
             'published_date' => '2026-10-23',
             'main_image' => UploadedFile::fake()->image('main.png'),
@@ -212,12 +218,13 @@ class CmsActivityLogTest extends TestCase
     public function test_publication_document_upload_is_recorded_for_the_authenticated_user(): void
     {
         Storage::fake('public');
+        Storage::fake('local');
         $user = User::factory()->create();
         $this->actingAs($user);
 
         $response = $this->post(route('admin.publications.store'), [
             'title' => 'Annual Report 2026',
-            'category' => 'Circular',
+            'category' => 'Circulars',
             'document_number' => 'WBB/2026/01',
             'language' => 'English',
             'description' => 'Annual report.',
@@ -241,6 +248,7 @@ class CmsActivityLogTest extends TestCase
     public function test_downloadable_document_upload_is_recorded_for_the_authenticated_user(): void
     {
         Storage::fake('public');
+        Storage::fake('local');
         $user = User::factory()->create();
         $this->actingAs($user);
 
@@ -270,6 +278,7 @@ class CmsActivityLogTest extends TestCase
     public function test_vacancy_document_upload_is_recorded_for_the_authenticated_user(): void
     {
         Storage::fake('public');
+        Storage::fake('local');
         $user = User::factory()->create();
         $this->actingAs($user);
 
@@ -307,6 +316,7 @@ class CmsActivityLogTest extends TestCase
             'designation' => 'Programme Officer',
             'designation_si' => 'වැඩසටහන් නිලධාරිනී',
             'designation_ta' => 'நிகழ்ச்சித் திட்ட அலுவலர்',
+            'category' => 'team',
             'email' => 'nadeesha@example.com',
             'image' => UploadedFile::fake()->image('employee.png'),
             'is_active' => '1',

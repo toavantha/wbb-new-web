@@ -50,7 +50,7 @@ class DatabaseSeeder extends Seeder
             [
                 'title' => 'Aswesuma Phase II: List of Eligible Families 2025/2026 Released',
                 'slug' => 'aswesuma-phase-ii-eligible-list-released',
-                'category' => 'Announcement',
+                'category' => 'Latest News',
                 'excerpt' => 'The Welfare Benefits Board has officially published the secondary list of eligible families for the Aswesuma welfare benefit scheme across all 331 Divisional Secretariats.',
                 'content' => 'The Welfare Benefits Board (WBB), functioning under the Ministry of Finance, Planning and Economic Development, has released the comprehensive list of eligible beneficiaries under Phase II of the Aswesuma Welfare Program. Over 1.8 million families island-wide have been selected following rigorous socio-economic scoring criteria based on 22 indicators. The list is accessible via the official IWMS portal (iwms.wbb.gov.lk) and eServices platform (eservices.wbb.gov.lk), as well as through notice boards displayed at respective Divisional Secretariats.',
                 'image_url' => 'http://wbb.gov.lk/assets/img/sliderimgone.jpg',
@@ -62,8 +62,8 @@ class DatabaseSeeder extends Seeder
                 'title' => 'Mandatory Bank Account Verification for Direct Welfare Transfers',
                 'slug' => 'mandatory-bank-account-verification',
                 'category' => 'Notice',
-                'excerpt' => 'All Aswesuma beneficiaries are notified to confirm that their individual bank accounts at Bank of Ceylon, Peoples Bank, or National Savings Bank are actively linked to their NIC.',
-                'content' => 'In accordance with the transparent direct cash transfer mandate of the Welfare Benefits Act No. 24 of 2002, all subsidy payments are deposited directly into individual bank accounts held by the head of the eligible family. Beneficiaries are urged to visit their nearest State Bank branch (BOC, Peoples Bank, or NSB) with their original National Identity Card to ensure seamless receipt of their monthly allowance.',
+                'excerpt' => 'All Aswesuma beneficiaries are notified to confirm that their individual bank accounts at Bank of Ceylon, Peoples Bank, National Savings Bank, or Regional Development Bank are actively linked to their NIC.',
+                'content' => 'In accordance with the transparent direct cash transfer mandate of the Welfare Benefits Act No. 24 of 2002, all subsidy payments are deposited directly into individual bank accounts held by the head of the eligible family. Beneficiaries are urged to visit their nearest State Bank branch (BOC, Peoples Bank, NSB, or RDB) with their original National Identity Card to ensure seamless receipt of their monthly allowance.',
                 'image_url' => 'http://wbb.gov.lk/images/homepage/bank_m2.jpg',
                 'published_date' => '2026-03-02',
                 'is_featured' => true,
@@ -97,41 +97,8 @@ class DatabaseSeeder extends Seeder
             NewsItem::updateOrCreate(['slug' => $n['slug']], $n);
         }
 
-        // 3. Publications, Acts, Circulars & Downloads
+        // 3. Downloads. Key Documents are added from the CMS.
         $publications = [
-            [
-                'title' => 'Welfare Benefits Act, No. 24 of 2002',
-                'category' => 'Act',
-                'document_number' => 'Act No. 24 of 2002',
-                'language' => 'English',
-                'description' => 'An Act to provide for the payment of welfare benefit schemes; the establishment of the Welfare Benefits Board; and for matters connected therewith or incidental thereto.',
-                'file_url' => 'http://wbb.gov.lk/backend/assets/publications/Welfare_Benefits_Act_No_24_of_2002.pdf',
-                'file_size' => '1.8 MB',
-                'published_date' => '2002-09-30',
-                'is_active' => true,
-            ],
-            [
-                'title' => 'Extraordinary Gazette No. 1952/22 (Operationalization of WBB)',
-                'category' => 'Gazette',
-                'document_number' => 'Gazette 1952/22',
-                'language' => 'Trilingual',
-                'description' => 'Gazette notification of the Democratic Socialist Republic of Sri Lanka bringing the Welfare Benefits Act into formal operation.',
-                'file_url' => 'http://wbb.gov.lk/backend/assets/publications/Gazette_1952_22.pdf',
-                'file_size' => '850 KB',
-                'published_date' => '2016-02-02',
-                'is_active' => true,
-            ],
-            [
-                'title' => 'Circular WBB/2026/01: Criteria & Allowances for Low Income Beneficiaries',
-                'category' => 'Circular',
-                'document_number' => 'Circular 01/2026',
-                'language' => 'English',
-                'description' => 'Guidelines issued to District Secretaries and Divisional Secretaries regarding disbursement thresholds and re-enumeration criteria.',
-                'file_url' => 'http://wbb.gov.lk/Circular',
-                'file_size' => '1.2 MB',
-                'published_date' => '2026-01-05',
-                'is_active' => true,
-            ],
             [
                 'title' => 'Aswesuma Phase II - Appeals and Objections Submission Form (Sinhala)',
                 'category' => 'Application Form',

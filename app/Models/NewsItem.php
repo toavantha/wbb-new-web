@@ -2,16 +2,26 @@
 
 namespace App\Models;
 
-use InvalidArgumentException;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Storage;
+use InvalidArgumentException;
 
 class NewsItem extends Model
 {
     use HasFactory;
+
+    public const CATEGORY_LATEST_NEWS = 'Latest News';
+
+    public const CATEGORIES = [
+        self::CATEGORY_LATEST_NEWS,
+        'Press Release',
+        'Notice',
+        'Workshop',
+    ];
 
     protected $fillable = [
         'title',
@@ -32,13 +42,55 @@ class NewsItem extends Model
         'published_date',
         'is_featured',
         'is_published',
+        'is_archived',
     ];
 
     protected $casts = [
         'published_date' => 'date',
         'is_featured' => 'boolean',
         'is_published' => 'boolean',
+        'is_archived' => 'boolean',
     ];
+
+    /**
+     * @param  Builder<NewsItem>  $query
+     * @return Builder<NewsItem>
+     */
+    public function scopeCurrent(Builder $query): Builder
+    {
+        return $query->where('is_archived', false);
+    }
+
+    /**
+     * @param  Builder<NewsItem>  $query
+     * @return Builder<NewsItem>
+     */
+    public function scopeArchived(Builder $query): Builder
+    {
+        return $query->where('is_archived', true);
+    }
+
+    public function categoryLabel(): string
+    {
+        return self::categoryLabelFor($this->category);
+    }
+
+    public static function categoryLabelFor(?string $category): string
+    {
+        $key = match ($category) {
+            self::CATEGORY_LATEST_NEWS, 'Announcement' => 'latest_news',
+            'Press Release' => 'press_release',
+            'Notice' => 'notice',
+            'Workshop' => 'workshop',
+            default => null,
+        };
+
+        if ($key === null) {
+            return (string) $category;
+        }
+
+        return __('site.media.categories.'.$key);
+    }
 
     public function images(): HasMany
     {
@@ -76,7 +128,7 @@ class NewsItem extends Model
             ? $localizedPath
             : $this->main_image_path;
 
-        if ($imagePath) {
+        if (is_string($imagePath) && $imagePath !== '' && Storage::disk('public')->exists($imagePath)) {
             return Storage::disk('public')->url($imagePath);
         }
 

@@ -3,12 +3,13 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>@yield('title', 'Admin Dashboard') | Welfare Benefits Board - Sri Lanka</title>
 
     <!-- Favicon -->
-    <link rel="icon" type="image/webp" href="{{ asset('images/welfare-benefits-board-vacancies.webp') }}">
+    <link rel="icon" type="image/png" href="{{ asset('images/wbb-mark.png') }}">
 
     <!-- Google Fonts -->
 <!-- Local Fontsource fonts enabled; external Google Fonts disabled -->
@@ -16,10 +17,6 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 -->
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-
-    <!-- Tailwind CSS -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('styles')
 </head>
@@ -29,7 +26,7 @@
     <aside id="admin-sidebar" class="w-64 bg-wbb-900 text-slate-300 flex flex-col shrink-0 transition-all duration-300 z-40 fixed inset-y-0 left-0 lg:static lg:translate-x-0 -translate-x-full">
         <!-- Brand Header -->
         <div class="h-20 flex items-center gap-3 px-6 border-b border-slate-800 bg-wbb-900/90">
-            <img src="http://wbb.gov.lk/assets/img/gov.png" alt="Emblem" class="h-9 w-auto">
+            <img src="https://wbb.gov.lk/assets/img/gov.png" alt="Emblem" class="h-9 w-auto">
             <div>
                 <div class="font-bold text-white text-base leading-tight">WBB CMS</div>
                 <div class="text-[10px] text-amber-400 font-semibold tracking-wider uppercase">Website Admin Panel</div>
@@ -52,83 +49,202 @@
 
             <div class="pt-4 text-[10px] font-bold text-slate-400 px-3 py-1 uppercase tracking-wider">Content Modules</div>
 
-            <a href="{{ route('admin.news.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ request()->routeIs('admin.news.*') ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'hover:bg-slate-800 hover:text-white' }}">
-                <i data-lucide="newspaper" class="w-4 h-4"></i>
-                <span>News & Press Releases</span>
-            </a>
+            <details id="admin-home-menu" class="group"{{ request()->routeIs('admin.hero-slides.*', 'admin.important-information.*', 'admin.government-affiliations.*') ? ' open' : '' }}>
+                <summary class="flex cursor-pointer list-none items-center gap-3 rounded-lg px-3 py-2.5 transition hover:bg-slate-800 hover:text-white {{ request()->routeIs('admin.hero-slides.*', 'admin.important-information.*', 'admin.government-affiliations.*') ? 'text-white' : '' }} [&::-webkit-details-marker]:hidden">
+                    <i data-lucide="house" class="h-4 w-4"></i>
+                    <span class="flex-1">Home Page</span>
+                    <i data-lucide="chevron-right" class="h-4 w-4 transition group-open:rotate-90"></i>
+                </summary>
+                <div class="mt-1 space-y-1">
+                    <a href="{{ route('admin.hero-slides.index') }}" class="flex items-center gap-3 rounded-lg py-2.5 pr-3 pl-9 transition {{ request()->routeIs('admin.hero-slides.*') ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'hover:bg-slate-800 hover:text-white' }}">
+                        <span>Homepage Slideshow</span>
+                    </a>
+                    <a href="{{ route('admin.important-information.index') }}" class="flex items-center gap-3 rounded-lg py-2.5 pr-3 pl-9 transition {{ request()->routeIs('admin.important-information.*') ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'hover:bg-slate-800 hover:text-white' }}">
+                        <span>Important Information</span>
+                    </a>
+                    @can('manage-cms-users')
+                        <a href="{{ route('admin.government-affiliations.index') }}" class="flex items-center gap-3 rounded-lg py-2.5 pr-3 pl-9 transition {{ request()->routeIs('admin.government-affiliations.*') ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'hover:bg-slate-800 hover:text-white' }}">
+                            <span>Government Affiliation</span>
+                        </a>
+                    @endcan
+                </div>
+            </details>
 
-            <a href="{{ route('admin.important-information.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ request()->routeIs('admin.important-information.*') ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'hover:bg-slate-800 hover:text-white' }}">
-                <i data-lucide="megaphone" class="w-4 h-4"></i>
-                <span>Important Information</span>
-            </a>
-
-            <a href="{{ route('admin.publications.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ request()->routeIs('admin.publications.*') ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'hover:bg-slate-800 hover:text-white' }}">
-                <i data-lucide="file-text" class="w-4 h-4"></i>
-                <span>Publications & Circulars</span>
-            </a>
-
-            <a href="{{ route('admin.downloads.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ request()->routeIs('admin.downloads.*') ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'hover:bg-slate-800 hover:text-white' }}">
-                <i data-lucide="download" class="w-4 h-4"></i>
-                <span>Forms & Handbooks</span>
-            </a>
+            <details id="admin-about-menu" class="group"{{ request()->routeIs('admin.about.*', 'admin.employees.*', 'admin.board-members.*') ? ' open' : '' }}>
+                <summary class="flex cursor-pointer list-none items-center gap-3 rounded-lg px-3 py-2.5 transition hover:bg-slate-800 hover:text-white {{ request()->routeIs('admin.about.*', 'admin.employees.*', 'admin.board-members.*') ? 'text-white' : '' }} [&::-webkit-details-marker]:hidden">
+                    <i data-lucide="landmark" class="h-4 w-4"></i>
+                    <span class="flex-1">About the Board</span>
+                    <i data-lucide="chevron-right" class="h-4 w-4 transition group-open:rotate-90"></i>
+                </summary>
+                <div class="mt-1 space-y-1">
+                    <a href="{{ route('admin.about.edit', 'vision') }}" class="flex items-center gap-3 rounded-lg py-2.5 pr-3 pl-9 transition {{ request()->routeIs('admin.about.*') && request()->route('page') === 'vision' ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'hover:bg-slate-800 hover:text-white' }}">
+                        <span>Vision, Mission and Objectives</span>
+                    </a>
+                    <a href="{{ route('admin.about.edit', 'history') }}" class="flex items-center gap-3 rounded-lg py-2.5 pr-3 pl-9 transition {{ request()->routeIs('admin.about.*') && request()->route('page') === 'history' ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'hover:bg-slate-800 hover:text-white' }}">
+                        <span>History</span>
+                    </a>
+                    <a href="{{ route('admin.employees.index') }}" class="flex items-center gap-3 rounded-lg py-2.5 pr-3 pl-9 transition {{ request()->routeIs('admin.employees.*') ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'hover:bg-slate-800 hover:text-white' }}">
+                        <span>Employee Directory</span>
+                    </a>
+                    @can('manage-cms-users')
+                        <a href="{{ route('admin.board-members.index') }}" class="flex items-center gap-3 rounded-lg py-2.5 pr-3 pl-9 transition {{ request()->routeIs('admin.board-members.*') ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'hover:bg-slate-800 hover:text-white' }}">
+                            <span>Board of Directors</span>
+                        </a>
+                    @endcan
+                </div>
+            </details>
 
             <a href="{{ route('admin.welfare-schemes.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ request()->routeIs('admin.welfare-schemes.*') ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'hover:bg-slate-800 hover:text-white' }}">
                 <i data-lucide="hand-heart" class="w-4 h-4"></i>
                 <span>Welfare Schemes</span>
             </a>
 
+            <details id="admin-documents-menu" class="group"{{ request()->routeIs('admin.publications.*', 'admin.downloads.*') ? ' open' : '' }}>
+                <summary class="flex cursor-pointer list-none items-center gap-3 rounded-lg px-3 py-2.5 transition hover:bg-slate-800 hover:text-white {{ request()->routeIs('admin.publications.*', 'admin.downloads.*') ? 'text-white' : '' }} [&::-webkit-details-marker]:hidden">
+                    <i data-lucide="file-text" class="h-4 w-4"></i>
+                    <span class="flex-1">Key Documents</span>
+                    <i data-lucide="chevron-right" class="h-4 w-4 transition group-open:rotate-90"></i>
+                </summary>
+                <div class="mt-1 space-y-1">
+                    <a href="{{ route('admin.publications.index') }}" class="flex items-center gap-3 rounded-lg py-2.5 pr-3 pl-9 transition {{ request()->routeIs('admin.publications.*') ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'hover:bg-slate-800 hover:text-white' }}">
+                        <span>Documents</span>
+                    </a>
+                    <a href="{{ route('admin.downloads.index') }}" class="flex items-center gap-3 rounded-lg py-2.5 pr-3 pl-9 transition {{ request()->routeIs('admin.downloads.*') ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'hover:bg-slate-800 hover:text-white' }}">
+                        <span>Forms & Handbooks</span>
+                    </a>
+                </div>
+            </details>
+
+            <a href="{{ route('admin.faqs.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ request()->routeIs('admin.faqs.*') ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'hover:bg-slate-800 hover:text-white' }}">
+                <i data-lucide="circle-help" class="w-4 h-4"></i>
+                <span>FAQs</span>
+            </a>
+
+            <details id="admin-media-menu" class="group"{{ request()->routeIs('admin.news.*', 'admin.newsletters.*', 'admin.videos.*', 'admin.events.*') ? ' open' : '' }}>
+                <summary class="flex cursor-pointer list-none items-center gap-3 rounded-lg px-3 py-2.5 transition hover:bg-slate-800 hover:text-white {{ request()->routeIs('admin.news.*', 'admin.newsletters.*', 'admin.videos.*', 'admin.events.*') ? 'text-white' : '' }} [&::-webkit-details-marker]:hidden">
+                    <i data-lucide="newspaper" class="h-4 w-4"></i>
+                    <span class="flex-1">Media</span>
+                    <i data-lucide="chevron-right" class="h-4 w-4 transition group-open:rotate-90"></i>
+                </summary>
+                <div class="mt-1 space-y-1">
+                    <a href="{{ route('admin.news.index') }}" class="flex items-center gap-3 rounded-lg py-2.5 pr-3 pl-9 transition {{ request()->routeIs('admin.news.*') ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'hover:bg-slate-800 hover:text-white' }}">
+                        <span>News & Press Releases</span>
+                    </a>
+                    <a href="{{ route('admin.newsletters.index') }}" class="flex items-center gap-3 rounded-lg py-2.5 pr-3 pl-9 transition {{ request()->routeIs('admin.newsletters.*') ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'hover:bg-slate-800 hover:text-white' }}">
+                        <span>Newsletters</span>
+                    </a>
+                    <a href="{{ route('admin.videos.index') }}" class="flex items-center gap-3 rounded-lg py-2.5 pr-3 pl-9 transition {{ request()->routeIs('admin.videos.*') ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'hover:bg-slate-800 hover:text-white' }}">
+                        <span>Video Gallery</span>
+                    </a>
+                    <a href="{{ route('admin.events.index') }}" class="flex items-center gap-3 rounded-lg py-2.5 pr-3 pl-9 transition {{ request()->routeIs('admin.events.*') ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'hover:bg-slate-800 hover:text-white' }}">
+                        <span>Events</span>
+                    </a>
+                </div>
+            </details>
+
+            <details id="admin-rti-menu" class="group"{{ request()->routeIs('admin.rti.*') ? ' open' : '' }}>
+                <summary class="flex cursor-pointer list-none items-center gap-3 rounded-lg px-3 py-2.5 transition hover:bg-slate-800 hover:text-white {{ request()->routeIs('admin.rti.*') ? 'text-white' : '' }} [&::-webkit-details-marker]:hidden">
+                    <i data-lucide="scale" class="h-4 w-4"></i>
+                    <span class="flex-1">RTI</span>
+                    <i data-lucide="chevron-right" class="h-4 w-4 transition group-open:rotate-90"></i>
+                </summary>
+                <div class="mt-1 space-y-1">
+                    <a href="{{ route('admin.rti.documents.edit', 'act') }}" class="flex items-center gap-3 rounded-lg py-2.5 pr-3 pl-9 transition {{ request()->routeIs('admin.rti.documents.*') && request()->route('section') === 'act' ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'hover:bg-slate-800 hover:text-white' }}">
+                        <span>RTI Act</span>
+                    </a>
+                    <a href="{{ route('admin.rti.documents.edit', 'regulations') }}" class="flex items-center gap-3 rounded-lg py-2.5 pr-3 pl-9 transition {{ request()->routeIs('admin.rti.documents.*') && request()->route('section') === 'regulations' ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'hover:bg-slate-800 hover:text-white' }}">
+                        <span>RTI Regulations</span>
+                    </a>
+                    <a href="{{ route('admin.rti.documents.edit', 'application-form') }}" class="flex items-center gap-3 rounded-lg py-2.5 pr-3 pl-9 transition {{ request()->routeIs('admin.rti.documents.*') && request()->route('section') === 'application-form' ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'hover:bg-slate-800 hover:text-white' }}">
+                        <span>RTI Application Form</span>
+                    </a>
+                    <a href="{{ route('admin.rti.information-officer.edit') }}" class="flex items-center gap-3 rounded-lg py-2.5 pr-3 pl-9 transition {{ request()->routeIs('admin.rti.information-officer.*') ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'hover:bg-slate-800 hover:text-white' }}">
+                        <span>Information Officer</span>
+                    </a>
+                </div>
+            </details>
+
+            <details id="admin-procurements-menu" class="group"{{ request()->routeIs('admin.procurements.*', 'admin.contract-awards.*') ? ' open' : '' }}>
+                <summary class="flex cursor-pointer list-none items-center gap-3 rounded-lg px-3 py-2.5 transition hover:bg-slate-800 hover:text-white {{ request()->routeIs('admin.procurements.*', 'admin.contract-awards.*') ? 'text-white' : '' }} [&::-webkit-details-marker]:hidden">
+                    <i data-lucide="clipboard-list" class="h-4 w-4"></i>
+                    <span class="flex-1">Procurements & Tenders</span>
+                    <i data-lucide="chevron-right" class="h-4 w-4 transition group-open:rotate-90"></i>
+                </summary>
+                <div class="mt-1 space-y-1">
+                    <a href="{{ route('admin.procurements.index') }}" class="flex items-center gap-3 rounded-lg py-2.5 pr-3 pl-9 transition {{ request()->routeIs('admin.procurements.*') ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'hover:bg-slate-800 hover:text-white' }}">
+                        <span>Procurement Notices</span>
+                    </a>
+                    <a href="{{ route('admin.contract-awards.index') }}" class="flex items-center gap-3 rounded-lg py-2.5 pr-3 pl-9 transition {{ request()->routeIs('admin.contract-awards.*') ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'hover:bg-slate-800 hover:text-white' }}">
+                        <span>Publication of Contract Awards</span>
+                    </a>
+                </div>
+            </details>
+
+            @can('manage-cms-users')
+                <a href="{{ route('admin.contact-information.edit') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ request()->routeIs('admin.contact-information.*') ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'hover:bg-slate-800 hover:text-white' }}">
+                    <i data-lucide="map-pin" class="w-4 h-4"></i>
+                    <span>Contact Information</span>
+                </a>
+            @endcan
+
             <a href="{{ route('admin.careers.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ request()->routeIs('admin.careers.*') ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'hover:bg-slate-800 hover:text-white' }}">
                 <i data-lucide="briefcase" class="w-4 h-4"></i>
                 <span>Vacancies & Careers</span>
             </a>
 
-            <a href="{{ route('admin.procurements.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ request()->routeIs('admin.procurements.*') ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'hover:bg-slate-800 hover:text-white' }}">
-                <i data-lucide="clipboard-list" class="w-4 h-4"></i>
-                <span>Procurements & Tenders</span>
-            </a>
-
-            <a href="{{ route('admin.employees.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ request()->routeIs('admin.employees.*') ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'hover:bg-slate-800 hover:text-white' }}">
-                <i data-lucide="users" class="w-4 h-4"></i>
-                <span>Employee Directory</span>
-            </a>
+            <details id="admin-legal-menu" class="group"{{ request()->routeIs('admin.legal.*') ? ' open' : '' }}>
+                <summary class="flex cursor-pointer list-none items-center gap-3 rounded-lg px-3 py-2.5 transition hover:bg-slate-800 hover:text-white {{ request()->routeIs('admin.legal.*') ? 'text-white' : '' }} [&::-webkit-details-marker]:hidden">
+                    <i data-lucide="shield-check" class="h-4 w-4"></i>
+                    <span class="flex-1">Legal & Trust Factors</span>
+                    <i data-lucide="chevron-right" class="h-4 w-4 transition group-open:rotate-90"></i>
+                </summary>
+                <div class="mt-1 space-y-1">
+                    <a href="{{ route('admin.legal.edit', 'privacy-policy') }}" class="flex items-center gap-3 rounded-lg py-2.5 pr-3 pl-9 transition {{ request()->routeIs('admin.legal.*') && request()->route('slug') === 'privacy-policy' ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'hover:bg-slate-800 hover:text-white' }}">
+                        <span>Privacy Policy</span>
+                    </a>
+                    <a href="{{ route('admin.legal.edit', 'copyright-notice') }}" class="flex items-center gap-3 rounded-lg py-2.5 pr-3 pl-9 transition {{ request()->routeIs('admin.legal.*') && request()->route('slug') === 'copyright-notice' ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'hover:bg-slate-800 hover:text-white' }}">
+                        <span>Copyright Notice</span>
+                    </a>
+                    <a href="{{ route('admin.legal.edit', 'disclaimer') }}" class="flex items-center gap-3 rounded-lg py-2.5 pr-3 pl-9 transition {{ request()->routeIs('admin.legal.*') && request()->route('slug') === 'disclaimer' ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'hover:bg-slate-800 hover:text-white' }}">
+                        <span>Disclaimer</span>
+                    </a>
+                </div>
+            </details>
 
             @can('manage-cms-users')
-                <a href="{{ route('admin.board-members.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ request()->routeIs('admin.board-members.*') ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'hover:bg-slate-800 hover:text-white' }}">
-                    <i data-lucide="contact-round" class="w-4 h-4"></i>
-                    <span>Board of Directors</span>
-                </a>
-                <a href="{{ route('admin.government-affiliations.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ request()->routeIs('admin.government-affiliations.*') ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'hover:bg-slate-800 hover:text-white' }}">
-                    <i data-lucide="landmark" class="w-4 h-4"></i>
-                    <span>Government Affiliation</span>
-                </a>
-                <a href="{{ route('admin.contact-information.edit') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ request()->routeIs('admin.contact-information.*') ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'hover:bg-slate-800 hover:text-white' }}">
-                    <i data-lucide="map-pin" class="w-4 h-4"></i>
-                    <span>Contact Information</span>
-                </a>
-                <a href="{{ route('admin.users.current') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ request()->routeIs('admin.users.current') ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'hover:bg-slate-800 hover:text-white' }}">
-                    <i data-lucide="users" class="w-4 h-4"></i>
-                    <span>Current CMS Users</span>
-                </a>
-                <a href="{{ route('admin.users.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ request()->routeIs('admin.users.index') ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'hover:bg-slate-800 hover:text-white' }}">
-                    <i data-lucide="user-check" class="w-4 h-4"></i>
-                    <span>User Registrations</span>
-                </a>
+                <details id="admin-cms-modules-menu" class="group"{{ request()->routeIs('admin.users.*') ? ' open' : '' }}>
+                    <summary class="flex cursor-pointer list-none items-center gap-3 rounded-lg px-3 py-2.5 transition hover:bg-slate-800 hover:text-white {{ request()->routeIs('admin.users.*') ? 'text-white' : '' }} [&::-webkit-details-marker]:hidden">
+                        <i data-lucide="settings" class="h-4 w-4"></i>
+                        <span class="flex-1">CMS Modules</span>
+                        <i data-lucide="chevron-right" class="h-4 w-4 transition group-open:rotate-90"></i>
+                    </summary>
+                    <div class="mt-1 space-y-1">
+                        <a href="{{ route('admin.users.current') }}" class="flex items-center gap-3 rounded-lg py-2.5 pr-3 pl-9 transition {{ request()->routeIs('admin.users.current', 'admin.users.edit', 'admin.users.update', 'admin.users.temporary-password', 'admin.users.destroy') ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'hover:bg-slate-800 hover:text-white' }}">
+                            <span>Current CMS Users</span>
+                        </a>
+                        <a href="{{ route('admin.users.index') }}" class="flex items-center gap-3 rounded-lg py-2.5 pr-3 pl-9 transition {{ request()->routeIs('admin.users.index') ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'hover:bg-slate-800 hover:text-white' }}">
+                            <span>User Registrations</span>
+                        </a>
+                    </div>
+                </details>
             @endcan
 
-            <a href="{{ route('admin.contacts.index') }}" class="flex items-center justify-between px-3 py-2.5 rounded-lg transition {{ request()->routeIs('admin.contacts.*') ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'hover:bg-slate-800 hover:text-white' }}">
-                <div class="flex items-center gap-3">
-                    <i data-lucide="mail" class="w-4 h-4"></i>
-                    <span>Citizen Inquiries</span>
-                </div>
-                @php
-                    $newMsgCount = \App\Models\ContactMessage::where('status', 'New')->count();
-                @endphp
-                @if($newMsgCount > 0)
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ request()->routeIs('admin.contacts.*') ? 'bg-slate-950 text-white' : 'bg-blue-500 text-white' }}">
-                        {{ $newMsgCount }}
+            @can('view-citizen-inquiries')
+                <a href="{{ route('admin.contacts.index') }}" class="flex items-center justify-between px-3 py-2.5 rounded-lg transition {{ request()->routeIs('admin.contacts.*') ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'hover:bg-slate-800 hover:text-white' }}">
+                    <span class="flex items-center gap-3">
+                        <i data-lucide="mail" class="w-4 h-4"></i>
+                        <span>Citizen Inquiries</span>
                     </span>
-                @endif
-            </a>
+                    @php
+                        $newMsgCount = \App\Models\ContactMessage::where('status', 'New')->count();
+                    @endphp
+                    @if($newMsgCount > 0)
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ request()->routeIs('admin.contacts.*') ? 'bg-slate-950 text-white' : 'bg-blue-500 text-white' }}">
+                            {{ $newMsgCount }}
+                        </span>
+                    @endif
+                </a>
+            @endcan
 
             <div class="pt-4 text-[10px] font-bold text-slate-400 px-3 py-1 uppercase tracking-wider">External Systems</div>
 

@@ -24,7 +24,7 @@
                                 <div class="font-bold text-slate-900">{{ $user->name }}</div>
                                 <div class="mt-0.5 text-slate-500">{{ $user->email }}</div>
                             </td>
-                            <td class="whitespace-nowrap px-4 py-4 text-slate-500">{{ $user->created_at->format('Y-m-d H:i') }}</td>
+                            <td class="whitespace-nowrap px-4 py-4 text-slate-500">{{ $user->created_at->format('d/m/Y H:i') }}</td>
                             <td class="px-6 py-4">
                                 <div class="flex items-center justify-end gap-2">
                                     <form action="{{ route('admin.users.approve', $user) }}" method="POST">

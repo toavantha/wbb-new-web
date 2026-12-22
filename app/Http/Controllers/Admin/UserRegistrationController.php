@@ -59,14 +59,30 @@ class UserRegistrationController extends Controller
 
         abort_if($isChangingOwnAccess || $isApprovingUnverifiedUser || $isRemovingLastApprovedAdmin, 403);
 
-        $user->update([
+        $emailChanged = strcasecmp($user->email, $validated['email']) !== 0;
+        $attributes = [
             'name' => $validated['name'],
             'email' => $validated['email'],
             'role' => $validated['role'],
             'is_approved' => $isApproved,
-        ]);
+        ];
 
-        return redirect()->route('admin.users.current')->with('success', 'CMS user details updated.');
+        if ($emailChanged) {
+            $user->forceFill([
+                ...$attributes,
+                'email_verified_at' => null,
+            ])->save();
+            $user->sendEmailVerificationNotification();
+        } else {
+            $user->update($attributes);
+        }
+
+        return redirect()->route('admin.users.current')->with(
+            'success',
+            $emailChanged
+                ? 'CMS user details updated. A verification message was sent to the new email address. They cannot sign in until it is confirmed.'
+                : 'CMS user details updated.',
+        );
     }
 
     public function setTemporaryPassword(Request $request, User $user): RedirectResponse

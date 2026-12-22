@@ -4,7 +4,7 @@
 
 @section('content')
 <!-- Page Header -->
-<div class="bg-gradient-to-r from-slate-950 via-wbb-900 to-slate-950 text-white py-12 lg:py-16 border-b border-slate-800">
+<div class="bg-gradient-to-r from-wbb-gradient-edge via-wbb-gradient-mid to-wbb-gradient-edge text-white py-12 lg:py-16 border-b border-slate-800">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="max-w-3xl">
             <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold tracking-widest uppercase bg-amber-400/15 text-amber-300 border border-amber-400/30 mb-3">{{ __('site.schemes.national_safety') }}</span>
@@ -35,33 +35,55 @@
                             <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 uppercase tracking-wider">
                                 {{ $scheme['badge'] }}
                             </span>
-                            <span class="text-[11px] text-slate-400 font-medium">{{ $scheme['duration'] }}</span>
+                            @if($scheme['duration'] !== '')
+                                <span class="text-[11px] text-slate-400 font-medium">{{ $scheme['duration'] }}</span>
+                            @endif
                         </div>
 
-                        <h3 class="font-bold text-lg text-slate-900 mb-1">{{ $scheme['name'] }}</h3>
-                        <div class="text-2xl font-extrabold text-wbb-800 mb-3">{{ $scheme['allowance'] }}</div>
+                        <h3 class="font-bold text-lg text-slate-900 mb-1">
+                            <a href="{{ $scheme['url'] }}" class="hover:text-wbb-700">{{ $scheme['name'] }}</a>
+                        </h3>
+                        @if($scheme['allowance'] !== '')
+                            <div class="text-2xl font-extrabold text-wbb-800 mb-3">{{ $scheme['allowance'] }}</div>
+                        @endif
 
                         <p class="text-xs text-slate-600 leading-relaxed mb-4">
                             {{ $scheme['description'] }}
                         </p>
 
-                        <div class="space-y-1.5 pt-3 border-t border-slate-100">
-                            <div class="text-[11px] font-bold text-slate-700 uppercase tracking-wider">{{ __('site.schemes.key_criteria') }}</div>
-                            @foreach($scheme['indicators'] as $ind)
-                                <div class="text-xs text-slate-600 flex items-center gap-1.5">
-                                    <i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
-                                    <span>{{ $ind }}</span>
-                                </div>
-                            @endforeach
-                        </div>
+                        @if(!empty($scheme['tiers']))
+                            <div class="space-y-4">
+                                @foreach($scheme['tiers'] as $tier)
+                                    <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                                        <h4 class="font-bold text-sm text-slate-900">{{ $tier['name'] }}</h4>
+                                        <div class="text-lg font-extrabold text-wbb-800 mt-1">{{ $tier['allowance'] }}</div>
+                                        <p class="text-xs text-slate-600 leading-relaxed mt-2">{{ $tier['description'] }}</p>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @else
+                            <div class="space-y-1.5 pt-3 border-t border-slate-100">
+                                <div class="text-[11px] font-bold text-slate-700 uppercase tracking-wider">{{ __('site.schemes.key_criteria') }}</div>
+                                @foreach($scheme['indicators'] as $ind)
+                                    <div class="text-xs text-slate-600 flex items-center gap-1.5">
+                                        <i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
+                                        <span>{{ $ind }}</span>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @endif
                     </div>
 
-                    <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs">
-                        <span class="text-slate-500 font-medium">{{ __('site.schemes.monthly_credit') }}</span>
-                        <a href="https://iwms.wbb.gov.lk/login" target="_blank" rel="noopener noreferrer" class="font-bold text-wbb-700 hover:text-wbb-900 flex items-center gap-1">
-                            <span>IWMS Portal</span>
-                            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-                        </a>
+                    <div class="mt-6 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs">
+                        @if(empty($scheme['tiers']))
+                            <span class="text-slate-500 font-medium">{{ __('site.schemes.monthly_credit') }}</span>
+                        @endif
+                        <div class="flex items-center gap-4">
+                            <a href="{{ $scheme['url'] }}" class="font-bold text-wbb-700 hover:text-wbb-900 inline-flex items-center gap-1">
+                                <span>{{ __('site.schemes.view_scheme') }}</span>
+                                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                            </a>
+                        </div>
                     </div>
                 </div>
             @endforeach
@@ -148,6 +170,9 @@
             </div>
             <div class="px-6 py-3 rounded-xl bg-white border border-slate-200 font-bold text-wbb-800 text-sm shadow-xs">
                 National Savings Bank (NSB)
+            </div>
+            <div class="px-6 py-3 rounded-xl bg-white border border-slate-200 font-bold text-wbb-800 text-sm shadow-xs">
+                Regional Development Bank (RDB)
             </div>
         </div>
     </div>

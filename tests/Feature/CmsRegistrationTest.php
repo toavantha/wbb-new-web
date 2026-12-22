@@ -4,7 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use App\Notifications\CmsRegistrationAwaitingApproval;
-use Illuminate\Auth\Notifications\VerifyEmail;
+// use Illuminate\Auth\Notifications\VerifyEmail;
+use App\Notifications\WbbVerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
@@ -48,9 +49,13 @@ class CmsRegistrationTest extends TestCase
             'is_approved' => false,
             'email_verified_at' => null,
         ]);
-        Notification::assertSentTo(
+        /*Notification::assertSentTo(
             User::query()->where('email', 'new.editor@example.com')->firstOrFail(),
             VerifyEmail::class,
+        );*/
+        Notification::assertSentTo(
+            User::query()->where('email', 'new.editor@example.com')->firstOrFail(),
+            WbbVerifyEmail::class,
         );
     }
 
@@ -129,7 +134,7 @@ class CmsRegistrationTest extends TestCase
             ->assertRedirect(route('admin.login'))
             ->assertSessionHas('success');
 
-        Notification::assertSentTo($user, VerifyEmail::class);
+        Notification::assertSentTo($user, /* VerifyEmail::class */ WbbVerifyEmail::class);
         Notification::assertCount(1);
     }
 
@@ -231,8 +236,8 @@ class CmsRegistrationTest extends TestCase
             ->assertSee('Logged In Editor')
             ->assertSee('logged-in@example.com')
             ->assertSee('editor')
-            ->assertSee('2026-10-25 10:00')
-            ->assertSee('2026-10-24 09:15')
+            ->assertSee('25/10/2026 10:00')
+            ->assertSee('24/10/2026 09:15')
             ->assertSee('Never logged in')
             ->assertSee('Pending Editor')
             ->assertSee('Not approved');

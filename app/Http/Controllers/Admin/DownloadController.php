@@ -5,9 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Publication;
 use App\Services\CmsActivityLogger;
+use App\Support\ManagedStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class DownloadController extends Controller
@@ -49,12 +49,12 @@ class DownloadController extends Controller
         ]);
 
         $file = $request->file('file');
-        $path = $file->store('downloads', 'public');
+        $path = ManagedStorage::store($file, 'downloads', false);
 
         unset($validated['file']);
         $validated['file_path'] = $path;
         $validated['file_size'] = $this->formatFileSize($file->getSize());
-        $validated['file_url'] = Storage::disk('public')->url($path);
+        $validated['file_url'] = null;
         $validated['is_active'] = $request->boolean('is_active');
 
         $download = Publication::create($validated);
@@ -108,21 +108,25 @@ class DownloadController extends Controller
         $uploadedFile = $request->file('file');
 
         if ($uploadedFile !== null) {
-            $path = $uploadedFile->store('downloads', 'public');
+            $path = ManagedStorage::store($uploadedFile, 'downloads', false);
 
-            if ($download->file_path && Storage::disk('public')->exists($download->file_path)) {
-                Storage::disk('public')->delete($download->file_path);
+            if ($download->file_path) {
+                ManagedStorage::delete($download->file_path);
             }
 
             $validated['file_path'] = $path;
             $validated['file_size'] = $this->formatFileSize($uploadedFile->getSize());
-            $validated['file_url'] = Storage::disk('public')->url($path);
+            $validated['file_url'] = null;
         }
 
         unset($validated['file']);
         $validated['is_active'] = $request->boolean('is_active');
 
         $download->update($validated);
+
+        if (! $download->is_active) {
+            ManagedStorage::takeOffline($download->file_path);
+        }
         $activityLogger->record($request, 'updated', 'document', $download->id, $download->title);
 
         if ($uploadedFile !== null) {
@@ -148,8 +152,8 @@ class DownloadController extends Controller
 
         $fileName = $download->file_path ? basename($download->file_path) : null;
 
-        if ($download->file_path && Storage::disk('public')->exists($download->file_path)) {
-            Storage::disk('public')->delete($download->file_path);
+        if ($download->file_path) {
+            ManagedStorage::delete($download->file_path);
         }
 
         $download->delete();

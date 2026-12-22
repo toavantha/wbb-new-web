@@ -215,6 +215,19 @@ class GlobalSearchTest extends TestCase
             ->assertDontSee('LiteralXUnderscoreXRecord');
     }
 
+    public function test_site_search_tells_crawlers_not_to_index_while_the_homepage_stays_indexable(): void
+    {
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertHeaderMissing('X-Robots-Tag')
+            ->assertDontSee('<meta name="robots" content="noindex, nofollow">', false);
+
+        $this->get(route('search', ['q' => 'aswesuma']))
+            ->assertOk()
+            ->assertHeader('X-Robots-Tag', 'noindex, nofollow')
+            ->assertSee('<meta name="robots" content="noindex, nofollow">', false);
+    }
+
     public function test_search_is_available_in_the_public_navigation(): void
     {
         $this->get(route('home'))

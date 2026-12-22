@@ -40,10 +40,10 @@
                                     {{ $user->is_approved ? 'Approved' : 'Not approved' }}
                                 </span>
                             </td>
-                            <td class="whitespace-nowrap px-4 py-4 text-slate-500">{{ $user->created_at?->format('Y-m-d H:i') ?? '-' }}</td>
+                            <td class="whitespace-nowrap px-4 py-4 text-slate-500">{{ $user->created_at?->format('d/m/Y H:i') ?? '-' }}</td>
                             <td class="whitespace-nowrap px-6 py-4 text-slate-500">
                                 @if($user->last_login_at)
-                                    {{ $user->last_login_at->format('Y-m-d H:i') }}
+                                    {{ $user->last_login_at->format('d/m/Y H:i') }}
                                 @elseif(auth()->id() === $user->id)
                                     Current session; login time unavailable
                                 @else

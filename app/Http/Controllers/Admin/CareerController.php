@@ -5,9 +5,11 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Career;
 use App\Services\CmsActivityLogger;
+use App\Support\DisplayDate;
+use App\Support\ManagedStorage;
+use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use LogicException;
 use RuntimeException;
@@ -17,12 +19,33 @@ class CareerController extends Controller
     /**
      * List all job vacancies.
      */
-    public function index(CmsActivityLogger $activityLogger): View
+    public function index(Request $request, CmsActivityLogger $activityLogger): View
     {
-        $careers = Career::orderBy('closing_date', 'desc')->paginate(10);
+        $status = $request->query('status', 'current');
+
+        if (! in_array($status, ['current', 'expired'], true)) {
+            $status = 'current';
+        }
+
+        $today = Carbon::today();
+        $careers = Career::query()
+            ->when(
+                $status === 'expired',
+                fn ($query) => $query->where('closing_date', '<', $today),
+                fn ($query) => $query->where('closing_date', '>=', $today),
+            )
+            ->orderBy('closing_date', $status === 'expired' ? 'desc' : 'asc')
+            ->paginate(10)
+            ->withQueryString();
         $uploaders = $activityLogger->latestActorsFor('career_document', $careers->pluck('id')->all());
 
-        return view('admin.careers.index', compact('careers', 'uploaders'));
+        return view('admin.careers.index', [
+            'careers' => $careers,
+            'uploaders' => $uploaders,
+            'status' => $status,
+            'currentCount' => Career::query()->where('closing_date', '>=', $today)->count(),
+            'expiredCount' => Career::query()->where('closing_date', '<', $today)->count(),
+        ]);
     }
 
     /**
@@ -52,6 +75,7 @@ class CareerController extends Controller
         $validated['is_active'] = $request->boolean('is_active');
 
         $career = Career::create($validated);
+        $this->retireCareerDocuments($career);
 
         foreach (array_keys($documentPaths) as $field) {
             $activityLogger->record(
@@ -98,8 +122,15 @@ class CareerController extends Controller
         }
 
         $validated['is_active'] = $request->boolean('is_active');
+        $newClosingDate = Carbon::parse($validated['closing_date'])->startOfDay();
+        $previousClosingDate = $career->closing_date?->copy()->startOfDay();
+
+        if ($previousClosingDate && $newClosingDate->gt($previousClosingDate) && $career->original_closing_date === null) {
+            $validated['original_closing_date'] = $career->closing_date;
+        }
 
         $career->update($validated);
+        $this->retireCareerDocuments($career);
 
         $this->deleteDocuments(array_filter($previousDocumentPaths));
 
@@ -162,6 +193,36 @@ class CareerController extends Controller
         }
 
         return redirect()->route('admin.careers.index')->with('success', 'Job vacancy deleted successfully.');
+    }
+
+    public function extendDeadline(Request $request, Career $career, CmsActivityLogger $activityLogger): RedirectResponse
+    {
+        $validated = $request->validate([
+            'new_deadline_date' => ['required', 'date', 'after:'.$career->closing_date?->toDateString()],
+        ]);
+
+        $previousClosingDate = $career->closing_date?->toDateString();
+        $extendedClosingDate = Carbon::parse($validated['new_deadline_date'])->toDateString();
+
+        if ($career->original_closing_date === null) {
+            $career->original_closing_date = $career->closing_date;
+        }
+
+        $career->closing_date = $extendedClosingDate;
+        $career->save();
+
+        $activityLogger->record(
+            $request,
+            'updated',
+            'career',
+            $career->id,
+            $career->title,
+            'Extended closing date from '.DisplayDate::date($previousClosingDate).' to '.DisplayDate::date($extendedClosingDate),
+        );
+
+        return redirect()
+            ->route('admin.careers.index', ['status' => $career->isExpired() ? 'expired' : 'current'])
+            ->with('success', "Closing date for '{$career->title}' extended to ".DisplayDate::date($extendedClosingDate).'.');
     }
 
     /**
@@ -243,7 +304,7 @@ class CareerController extends Controller
                     continue;
                 }
 
-                $path = $request->file($input)->store("vacancies/{$locale}/{$documentType}", 'public');
+                $path = ManagedStorage::store($request->file($input), "vacancies/{$locale}/{$documentType}", false);
 
                 if (! is_string($path)) {
                     $this->deleteDocuments(array_values($storedPaths));
@@ -259,13 +320,26 @@ class CareerController extends Controller
         return $storedPaths;
     }
 
+    private function retireCareerDocuments(Career $career): void
+    {
+        if ($career->is_active) {
+            return;
+        }
+
+        foreach (Career::DOCUMENT_TYPES as $documentType) {
+            foreach (Career::DOCUMENT_LOCALES as $locale) {
+                ManagedStorage::takeOffline($career->{$this->documentPathField($documentType, $locale)});
+            }
+        }
+    }
+
     /**
      * @param  array<int, string>  $paths
      */
     private function deleteDocuments(array $paths): void
     {
         foreach ($paths as $path) {
-            if (! Storage::disk('public')->delete($path)) {
+            if (! ManagedStorage::delete($path)) {
                 throw new RuntimeException('Unable to remove a vacancy document.');
             }
         }

@@ -19,7 +19,7 @@ class NewsLocalizationTest extends TestCase
             'title' => 'English news title',
             'title_si' => 'සිංහල පුවත් මාතෘකාව',
             'title_ta' => 'தமிழ் செய்தித் தலைப்பு',
-            'category' => 'Announcement',
+            'category' => 'Latest News',
             'excerpt' => 'English summary',
             'excerpt_si' => 'සිංහල සාරාංශය',
             'excerpt_ta' => 'தமிழ் சுருக்கம்',
@@ -74,7 +74,7 @@ class NewsLocalizationTest extends TestCase
         $newsItem = NewsItem::create([
             'title' => 'English fallback title',
             'title_si' => 'සිංහල පරිවර්තනය',
-            'category' => 'Announcement',
+            'category' => 'Latest News',
             'excerpt' => 'English fallback summary',
             'content' => 'English fallback body',
             'content_si' => 'සිංහල අන්තර්ගතය',
@@ -103,7 +103,7 @@ class NewsLocalizationTest extends TestCase
         $newsItem = NewsItem::create([
             'title' => 'English title',
             'title_ta' => '<script>alert("xss")</script>',
-            'category' => 'Announcement',
+            'category' => 'Latest News',
             'content' => 'English content',
             'slug' => 'escaped-news-translation',
             'published_date' => '2026-10-25',

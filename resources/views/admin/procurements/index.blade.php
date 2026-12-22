@@ -120,11 +120,11 @@
                                     </span>
                                 </div>
                                 <div class="text-[10px] text-slate-400 mt-1">
-                                    Published: {{ $item->published_date ? $item->published_date->format('Y-m-d') : '-' }}
+                                    Published: {{ $item->published_date ? $item->published_date->format('d/m/Y') : '-' }}
                                 </div>
                             </td>
                             <td class="py-4 px-4 whitespace-nowrap">
-                                <div class="font-bold text-slate-800">{{ $item->deadline_date ? $item->deadline_date->format('Y-m-d') : '-' }}</div>
+                                <div class="font-bold text-slate-800">{{ $item->deadline_date ? $item->deadline_date->format('d/m/Y') : '-' }}</div>
                                 @if($isExtended)
                                     <span class="inline-flex items-center gap-1 text-[10px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded mt-0.5">
                                         <i data-lucide="clock" class="w-3 h-3"></i>
@@ -132,7 +132,7 @@
                                     </span>
                                     @if($item->original_deadline_date)
                                         <div class="text-[10px] text-slate-400 line-through">
-                                            was {{ $item->original_deadline_date->format('Y-m-d') }}
+                                            was {{ $item->original_deadline_date->format('d/m/Y') }}
                                         </div>
                                     @endif
                                 @endif
@@ -235,8 +235,7 @@
                 <label for="new_deadline_date" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
                     New Extended Deadline *
                 </label>
-                <input type="date" name="new_deadline_date" id="new_deadline_date" required
-                       class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-wbb-600">
+                <x-date-input name="new_deadline_date" id="new_deadline_date" required class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-wbb-600" />
                 <p class="text-[11px] text-slate-400 mt-1">
                     Extending the deadline will move this notice up according to the new date and make it active if previously expired.
                 </p>

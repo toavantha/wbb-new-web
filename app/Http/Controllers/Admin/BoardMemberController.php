@@ -5,9 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\BoardMember;
 use App\Services\CmsActivityLogger;
+use App\Support\ManagedStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use RuntimeException;
 
@@ -35,8 +35,8 @@ class BoardMemberController extends Controller
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:191'],
-            'name_si' => ['required', 'string', 'max:191'],
-            'name_ta' => ['required', 'string', 'max:191'],
+            'name_si' => ['nullable', 'string', 'max:191'],
+            'name_ta' => ['nullable', 'string', 'max:191'],
             'position' => ['required', 'in:chairman,member'],
             'email' => ['nullable', 'email', 'max:191'],
             'sort_order' => ['required', 'integer', 'min:0'],
@@ -47,17 +47,16 @@ class BoardMemberController extends Controller
         $uploadedImage = $request->file('image');
 
         if ($uploadedImage !== null) {
-            $imagePath = $uploadedImage->store('board-members', 'public');
-
-            if (! is_string($imagePath)) {
-                throw new RuntimeException('Unable to store the board member photo.');
-            }
-
-            $validated['image_path'] = $imagePath;
+            $validated['image_path'] = ManagedStorage::store(
+                $uploadedImage,
+                'board-members',
+                $request->boolean('is_active'),
+            );
         }
 
         $validated['is_active'] = $request->boolean('is_active');
         $boardMember = BoardMember::create($validated);
+        $this->syncBoardMemberPhoto($boardMember);
         $activityLogger->record($request, 'created', 'board_member', $boardMember->id, $boardMember->name);
 
         if ($uploadedImage !== null) {
@@ -83,8 +82,8 @@ class BoardMemberController extends Controller
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:191'],
-            'name_si' => ['required', 'string', 'max:191'],
-            'name_ta' => ['required', 'string', 'max:191'],
+            'name_si' => ['nullable', 'string', 'max:191'],
+            'name_ta' => ['nullable', 'string', 'max:191'],
             'position' => ['required', 'in:chairman,member'],
             'email' => ['nullable', 'email', 'max:191'],
             'sort_order' => ['required', 'integer', 'min:0'],
@@ -96,17 +95,16 @@ class BoardMemberController extends Controller
         $previousImagePath = $boardMember->image_path;
 
         if ($uploadedImage !== null) {
-            $imagePath = $uploadedImage->store('board-members', 'public');
-
-            if (! is_string($imagePath)) {
-                throw new RuntimeException('Unable to store the board member photo.');
-            }
-
-            $validated['image_path'] = $imagePath;
+            $validated['image_path'] = ManagedStorage::store(
+                $uploadedImage,
+                'board-members',
+                $request->boolean('is_active'),
+            );
         }
 
         $validated['is_active'] = $request->boolean('is_active');
         $boardMember->update($validated);
+        $this->syncBoardMemberPhoto($boardMember);
         $activityLogger->record($request, 'updated', 'board_member', $boardMember->id, $boardMember->name);
 
         if ($uploadedImage !== null) {
@@ -161,13 +159,24 @@ class BoardMemberController extends Controller
         return redirect()->route('admin.board-members.index')->with('success', 'Board member deleted successfully.');
     }
 
+    private function syncBoardMemberPhoto(BoardMember $boardMember): void
+    {
+        if ($boardMember->is_active) {
+            ManagedStorage::publish($boardMember->image_path);
+
+            return;
+        }
+
+        ManagedStorage::takeOffline($boardMember->image_path);
+    }
+
     private function deleteStoredImage(?string $imagePath): void
     {
         if ($imagePath === null || str_starts_with($imagePath, 'http://') || str_starts_with($imagePath, 'https://')) {
             return;
         }
 
-        if (! Storage::disk('public')->delete($imagePath)) {
+        if (! ManagedStorage::delete($imagePath)) {
             throw new RuntimeException('Unable to remove the board member photo.');
         }
     }

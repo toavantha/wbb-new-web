@@ -5,11 +5,12 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\NewsItem;
 use App\Services\CmsActivityLogger;
+use App\Support\ManagedStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use RuntimeException;
 
@@ -18,9 +19,23 @@ class NewsController extends Controller
     /**
      * List all news articles.
      */
-    public function index(CmsActivityLogger $activityLogger): View
+    public function index(Request $request, CmsActivityLogger $activityLogger): View
     {
-        $news = NewsItem::orderBy('published_date', 'desc')->paginate(10);
+        $status = $request->query('status', 'current');
+
+        if (! in_array($status, ['current', 'archived'], true)) {
+            $status = 'current';
+        }
+
+        $news = NewsItem::query()
+            ->when(
+                $status === 'archived',
+                fn ($query) => $query->archived(),
+                fn ($query) => $query->current(),
+            )
+            ->orderByDesc('published_date')
+            ->paginate(10)
+            ->withQueryString();
         $contentUploaders = $activityLogger->latestActorsFor(
             'news',
             $news->pluck('id')->all(),
@@ -28,7 +43,14 @@ class NewsController extends Controller
         );
         $photoUploaders = $activityLogger->latestActorsFor('news_photo', $news->pluck('id')->all());
 
-        return view('admin.news.index', compact('news', 'contentUploaders', 'photoUploaders'));
+        return view('admin.news.index', [
+            'news' => $news,
+            'contentUploaders' => $contentUploaders,
+            'photoUploaders' => $photoUploaders,
+            'status' => $status,
+            'currentCount' => NewsItem::query()->current()->count(),
+            'archivedCount' => NewsItem::query()->archived()->count(),
+        ]);
     }
 
     /**
@@ -48,7 +70,7 @@ class NewsController extends Controller
             'title' => 'required|string|max:191',
             'title_si' => ['nullable', 'string', 'max:191'],
             'title_ta' => ['nullable', 'string', 'max:191'],
-            'category' => 'required|string|max:100',
+            'category' => ['required', 'string', Rule::in(NewsItem::CATEGORIES)],
             'excerpt' => 'nullable|string|max:500',
             'excerpt_si' => ['nullable', 'string', 'max:500'],
             'excerpt_ta' => ['nullable', 'string', 'max:500'],
@@ -78,6 +100,7 @@ class NewsController extends Controller
         $newsItem = NewsItem::create($validated);
         $activityLogger->record($request, 'created', 'news', $newsItem->id, $newsItem->title);
         $this->storeImages($request, $newsItem, $activityLogger);
+        $this->syncNewsImageVisibility($newsItem);
 
         return redirect()->route('admin.news.index')->with('success', 'News announcement created successfully.');
     }
@@ -103,7 +126,7 @@ class NewsController extends Controller
             'title' => 'required|string|max:191',
             'title_si' => ['nullable', 'string', 'max:191'],
             'title_ta' => ['nullable', 'string', 'max:191'],
-            'category' => 'required|string|max:100',
+            'category' => ['required', 'string', Rule::in(NewsItem::CATEGORIES)],
             'excerpt' => 'nullable|string|max:500',
             'excerpt_si' => ['nullable', 'string', 'max:500'],
             'excerpt_ta' => ['nullable', 'string', 'max:500'],
@@ -165,7 +188,7 @@ class NewsController extends Controller
         foreach ($removedImages as $image) {
             $image->delete();
 
-            if (! Storage::disk('public')->delete($image->image_path)) {
+            if (! ManagedStorage::delete($image->image_path)) {
                 throw new RuntimeException('Unable to remove a news gallery image.');
             }
 
@@ -187,7 +210,7 @@ class NewsController extends Controller
                 continue;
             }
 
-            if (! Storage::disk('public')->delete($previousMainImagePath)) {
+            if (! ManagedStorage::delete($previousMainImagePath)) {
                 throw new RuntimeException('Unable to remove the previous news main image.');
             }
 
@@ -201,7 +224,49 @@ class NewsController extends Controller
             );
         }
 
+        $this->syncNewsImageVisibility($newsItem->fresh() ?? $newsItem);
+
         return redirect()->route('admin.news.index')->with('success', 'News announcement updated successfully.');
+    }
+
+    /**
+     * Move a news article to the archived list.
+     */
+    public function archive(Request $request, int $news, CmsActivityLogger $activityLogger): RedirectResponse
+    {
+        return $this->moveArchiveState($request, $news, $activityLogger, true);
+    }
+
+    /**
+     * Return an archived news article to the latest list.
+     */
+    public function restore(Request $request, int $news, CmsActivityLogger $activityLogger): RedirectResponse
+    {
+        return $this->moveArchiveState($request, $news, $activityLogger, false);
+    }
+
+    private function moveArchiveState(
+        Request $request,
+        int $news,
+        CmsActivityLogger $activityLogger,
+        bool $archived,
+    ): RedirectResponse {
+        $newsItem = NewsItem::findOrFail($news);
+        $newsItem->update(['is_archived' => $archived]);
+        $activityLogger->record(
+            $request,
+            'updated',
+            'news',
+            $newsItem->id,
+            $newsItem->title,
+            $archived ? 'Moved news article to Archived News' : 'Restored news article to Latest News',
+        );
+
+        return redirect()
+            ->route('admin.news.index', ['status' => $archived ? 'archived' : 'current'])
+            ->with('success', $archived
+                ? "News article '{$newsItem->title}' moved to Archived News."
+                : "News article '{$newsItem->title}' restored to Latest News.");
     }
 
     /**
@@ -225,7 +290,7 @@ class NewsController extends Controller
         $newsItem->delete();
 
         foreach ($imagePaths as $imagePath) {
-            if (! Storage::disk('public')->delete($imagePath)) {
+            if (! ManagedStorage::delete($imagePath)) {
                 throw new RuntimeException('Unable to remove a news image.');
             }
 
@@ -271,8 +336,7 @@ class NewsController extends Controller
         NewsItem $newsItem,
         CmsActivityLogger $activityLogger,
         string $locale,
-    ): void
-    {
+    ): void {
         $image = $request->file($this->mainImageField($locale));
 
         if ($image !== null) {
@@ -327,6 +391,25 @@ class NewsController extends Controller
     private function subImagesField(string $locale): string
     {
         return 'sub_images'.($locale === 'en' ? '' : '_'.$locale);
+    }
+
+    private function syncNewsImageVisibility(NewsItem $newsItem): void
+    {
+        $newsItem->load('images');
+        $paths = array_filter([
+            $newsItem->main_image_path,
+            $newsItem->main_image_path_si,
+            $newsItem->main_image_path_ta,
+            ...$newsItem->images->pluck('image_path')->all(),
+        ]);
+
+        foreach ($paths as $path) {
+            if ($newsItem->is_published) {
+                ManagedStorage::publish($path);
+            } else {
+                ManagedStorage::takeOffline($path);
+            }
+        }
     }
 
     private function storeImage(UploadedFile $image, string $directory): string

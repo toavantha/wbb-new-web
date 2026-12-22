@@ -38,7 +38,7 @@
                                 <div class="text-[11px] text-slate-400 truncate max-w-sm mt-0.5">{{ $msg->message }}</div>
                             </td>
                             <td class="py-4 px-4 whitespace-nowrap text-slate-500">
-                                {{ $msg->created_at->format('Y-m-d H:i') }}
+                                {{ $msg->created_at->format('d/m/Y H:i') }}
                             </td>
                             <td class="py-4 px-4">
                                 <span class="px-2.5 py-1 rounded-full text-[10px] font-bold {{ $msg->status === 'New' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800' }}">

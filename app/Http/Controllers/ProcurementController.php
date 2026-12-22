@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ContractAward;
 use App\Models\Procurement;
-use Carbon\Carbon;
+use App\Support\ManagedStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -19,7 +19,7 @@ class ProcurementController extends Controller
     public function index(Request $request): View
     {
         $status = $request->query('status', 'current');
-        if (! in_array($status, ['current', 'expired'], true)) {
+        if (! in_array($status, ['current', 'expired', 'awards'], true)) {
             $status = 'current';
         }
 
@@ -27,17 +27,10 @@ class ProcurementController extends Controller
         $search = trim((string) $request->query('search', ''));
         $escapedSearch = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $search);
         $searchPattern = '%'.$escapedSearch.'%';
-        $today = Carbon::today();
 
-        $query = Procurement::query()->where('is_active', true);
-
-        if ($status === 'expired') {
-            $query->where('deadline_date', '<', $today)
-                ->orderBy('deadline_date', 'desc');
-        } else {
-            $query->where('deadline_date', '>=', $today)
-                ->orderBy('deadline_date', 'desc');
-        }
+        $query = Procurement::query()
+            ->when($status === 'expired', fn ($query) => $query->expired(), fn ($query) => $query->current())
+            ->orderByDesc('deadline_date');
 
         if ($category !== 'All' && in_array($category, Procurement::CATEGORIES, true)) {
             $query->where('category', $category);
@@ -60,10 +53,37 @@ class ProcurementController extends Controller
             });
         }
 
-        $procurements = $query->paginate(10)->withQueryString();
+        $procurements = $status === 'awards'
+            ? $query->whereRaw('0 = 1')->paginate(10)->withQueryString()
+            : $query->paginate(10)->withQueryString();
 
-        $currentCount = Procurement::query()->where('is_active', true)->where('deadline_date', '>=', $today)->count();
-        $expiredCount = Procurement::query()->where('is_active', true)->where('deadline_date', '<', $today)->count();
+        $awards = null;
+
+        if ($status === 'awards') {
+            $awards = ContractAward::query()
+                ->published()
+                ->when($search !== '', function ($awardQuery) use ($searchPattern) {
+                    $awardQuery->where(function ($q) use ($searchPattern) {
+                        foreach (['title', 'title_si', 'title_ta'] as $index => $field) {
+                            $condition = $q->getQuery()->getGrammar()->wrap($field)." LIKE ? ESCAPE '!'";
+
+                            if ($index === 0) {
+                                $q->whereRaw($condition, [$searchPattern]);
+                            } else {
+                                $q->orWhereRaw($condition, [$searchPattern]);
+                            }
+                        }
+                    });
+                })
+                ->orderByDesc('published_date')
+                ->orderByDesc('id')
+                ->paginate(10)
+                ->withQueryString();
+        }
+
+        $currentCount = Procurement::query()->current()->count();
+        $expiredCount = Procurement::query()->expired()->count();
+        $awardCount = ContractAward::query()->published()->count();
 
         $categories = [
             'All' => __('site.procurements.all_categories'),
@@ -75,11 +95,13 @@ class ProcurementController extends Controller
 
         return view('frontend.procurements', compact(
             'procurements',
+            'awards',
             'status',
             'category',
             'search',
             'currentCount',
             'expiredCount',
+            'awardCount',
             'categories'
         ));
     }
@@ -89,23 +111,23 @@ class ProcurementController extends Controller
      */
     public function download(Procurement $procurement, ?string $locale = null): StreamedResponse|RedirectResponse
     {
-        abort_unless($procurement->is_active || auth()->check(), 404);
+        abort_unless($procurement->is_active, 404);
 
         $locale ??= app()->getLocale();
         $filePath = $procurement->localizedFilePath($locale);
 
-        if (! $filePath || ! Storage::disk('public')->exists($filePath)) {
+        if (! $filePath || ! ManagedStorage::exists($filePath)) {
             $filePath = $procurement->file_path;
         }
 
-        if (! $filePath || ! Storage::disk('public')->exists($filePath)) {
+        if (! $filePath || ! ManagedStorage::exists($filePath)) {
             return back()->with('error', 'The requested procurement document is not available.');
         }
 
         $extension = pathinfo($filePath, PATHINFO_EXTENSION);
         $filename = ($procurement->reference_no ? Str::slug($procurement->reference_no).'-' : '').Str::slug($procurement->localizedTitle($locale)).'.'.$extension;
 
-        return Storage::disk('public')->download($filePath, $filename);
+        return ManagedStorage::download($filePath, $filename);
     }
 
     /**
@@ -113,28 +135,28 @@ class ProcurementController extends Controller
      */
     public function view(Procurement $procurement, ?string $locale = null): StreamedResponse|RedirectResponse
     {
-        abort_unless($procurement->is_active || auth()->check(), 404);
+        abort_unless($procurement->is_active, 404);
 
         $locale ??= app()->getLocale();
         $filePath = $procurement->localizedFilePath($locale);
 
-        if (! $filePath || ! Storage::disk('public')->exists($filePath)) {
+        if (! $filePath || ! ManagedStorage::exists($filePath)) {
             $filePath = $procurement->file_path;
         }
 
-        if (! $filePath || ! Storage::disk('public')->exists($filePath)) {
+        if (! $filePath || ! ManagedStorage::exists($filePath)) {
             return back()->with('error', 'The requested procurement document is not available.');
         }
 
         $extension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
-        $mimeType = Storage::disk('public')->mimeType($filePath) ?: 'application/pdf';
+        $mimeType = ManagedStorage::mimeType($filePath) ?: 'application/pdf';
         $filename = ($procurement->reference_no ? Str::slug($procurement->reference_no).'-' : '').Str::slug($procurement->localizedTitle($locale)).'.'.$extension;
 
         if (in_array($extension, ['docx', 'doc', 'zip'], true)) {
-            return Storage::disk('public')->download($filePath, $filename);
+            return ManagedStorage::download($filePath, $filename);
         }
 
-        return Storage::disk('public')->response(
+        return ManagedStorage::inline(
             $filePath,
             $filename,
             [

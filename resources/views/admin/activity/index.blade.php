@@ -11,14 +11,14 @@
             <form action="{{ route('admin.activity.index') }}" method="GET" class="flex flex-col gap-3 sm:flex-row sm:items-end">
                 <div>
                     <label for="start_date" class="mb-1 block text-[10px] font-bold uppercase tracking-wider text-slate-600">From</label>
-                    <input type="date" id="start_date" name="start_date" value="{{ $start_date }}" class="rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-xs focus:border-wbb-600 focus:ring-2 focus:ring-wbb-600">
+                    <x-date-input id="start_date" name="start_date" :value="$start_date" class="rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-xs focus:border-wbb-600 focus:ring-2 focus:ring-wbb-600" />
                     @error('start_date')
                         <span class="mt-1 block text-[10px] text-rose-600">{{ $message }}</span>
                     @enderror
                 </div>
                 <div>
                     <label for="end_date" class="mb-1 block text-[10px] font-bold uppercase tracking-wider text-slate-600">To</label>
-                    <input type="date" id="end_date" name="end_date" value="{{ $end_date }}" class="rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-xs focus:border-wbb-600 focus:ring-2 focus:ring-wbb-600">
+                    <x-date-input id="end_date" name="end_date" :value="$end_date" class="rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-xs focus:border-wbb-600 focus:ring-2 focus:ring-wbb-600" />
                     @error('end_date')
                         <span class="mt-1 block text-[10px] text-rose-600">{{ $message }}</span>
                     @enderror
@@ -62,7 +62,7 @@
                                 <div class="text-[10px] text-slate-400 uppercase">{{ $activity->subject_type }}</div>
                             </td>
                             <td class="py-4 px-4">{{ $activity->details ?? '-' }}</td>
-                            <td class="py-4 px-6 whitespace-nowrap text-slate-500">{{ $activity->created_at->timezone(config('cms.timezone'))->format('Y-m-d H:i') }}</td>
+                            <td class="py-4 px-6 whitespace-nowrap text-slate-500">{{ $activity->created_at->timezone(config('cms.timezone'))->format('d/m/Y H:i') }}</td>
                         </tr>
                     @empty
                         <tr>

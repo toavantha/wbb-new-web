@@ -37,7 +37,7 @@ class CmsActivityController extends Controller
         return response()->streamDownload(function () use ($activityQuery): void {
             foreach ($activityQuery->orderBy('created_at')->orderBy('id')->cursor() as $activity) {
                 $fields = [
-                    $activity->created_at->timezone(config('cms.timezone'))->format('Y-m-d H:i:s'),
+                    $activity->created_at->timezone(config('cms.timezone'))->format('d/m/Y H:i:s'),
                     $activity->actor_name,
                     $activity->action,
                     $activity->subject_type,
