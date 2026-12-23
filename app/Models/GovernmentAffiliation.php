@@ -56,6 +56,10 @@ class GovernmentAffiliation extends Model
             return null;
         }
 
+        if (Str::startsWith($this->image_path, 'http://wbb.gov.lk/')) {
+            return 'https://'.substr($this->image_path, strlen('http://'));
+        }
+
         if (Str::startsWith($this->image_path, ['http://', 'https://'])) {
             return $this->image_path;
         }

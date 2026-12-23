@@ -5,10 +5,10 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\EnsureCmsSessionIsActive;
 use App\Models\User;
+use App\Support\CmsPasswordPolicy;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
 class AuthController extends Controller
@@ -71,12 +71,14 @@ class AuthController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:191'],
             'email' => ['required', 'string', 'email', 'max:191', 'unique:users,email'],
-            'password' => ['required', 'confirmed', Password::min(8)],
+            'password' => ['required', 'confirmed', CmsPasswordPolicy::rule()],
         ]);
 
-        $validated['role'] = 'editor';
-        $validated['is_approved'] = false;
-        $user = User::create($validated);
+        $user = new User($validated);
+        $user->forceFill([
+            'role' => 'editor',
+            'is_approved' => false,
+        ])->save();
         $user->sendEmailVerificationNotification();
 
         return redirect()->route('admin.login')->with(

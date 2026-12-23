@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\ContractAward;
 use App\Models\Procurement;
 use App\Support\ManagedStorage;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -109,7 +108,7 @@ class ProcurementController extends Controller
     /**
      * Download the procurement document for requested or current locale, with fallback to English.
      */
-    public function download(Procurement $procurement, ?string $locale = null): StreamedResponse|RedirectResponse
+    public function download(Procurement $procurement, ?string $locale = null): StreamedResponse
     {
         abort_unless($procurement->is_active, 404);
 
@@ -121,7 +120,7 @@ class ProcurementController extends Controller
         }
 
         if (! $filePath || ! ManagedStorage::exists($filePath)) {
-            return back()->with('error', 'The requested procurement document is not available.');
+            abort(404);
         }
 
         $extension = pathinfo($filePath, PATHINFO_EXTENSION);
@@ -133,7 +132,7 @@ class ProcurementController extends Controller
     /**
      * View the procurement document online in browser.
      */
-    public function view(Procurement $procurement, ?string $locale = null): StreamedResponse|RedirectResponse
+    public function view(Procurement $procurement, ?string $locale = null): StreamedResponse
     {
         abort_unless($procurement->is_active, 404);
 
@@ -145,7 +144,7 @@ class ProcurementController extends Controller
         }
 
         if (! $filePath || ! ManagedStorage::exists($filePath)) {
-            return back()->with('error', 'The requested procurement document is not available.');
+            abort(404);
         }
 
         $extension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));

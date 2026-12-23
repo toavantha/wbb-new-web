@@ -23,6 +23,7 @@ class CmsActivityLogTest extends TestCase
 
     public function test_authenticated_cms_user_can_view_activity_history(): void
     {
+        $this->travelTo('2026-11-30 12:00:00');
         $user = User::factory()->create([
             'name' => 'CMS Officer',
             'role' => 'admin',
@@ -40,6 +41,8 @@ class CmsActivityLogTest extends TestCase
 
         $this->get(route('admin.activity.index'))
             ->assertOk()
+            ->assertSee("type=\"date\"\n    value=\"2026-11-30\"\n    id=\"start_date\" name=\"start_date\"", false)
+            ->assertSee("type=\"date\"\n    value=\"2026-11-30\"\n    id=\"end_date\" name=\"end_date\"", false)
             ->assertSee('CMS Officer')
             ->assertSee('Annual Report')
             ->assertSee('Uploaded file: annual-report.pdf')

@@ -7,7 +7,9 @@ use App\Models\ContactMessage;
 use App\Models\NewsItem;
 use App\Models\Publication;
 use App\Models\User;
+use App\Support\CmsPasswordPolicy;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Validator;
 use RuntimeException;
 
 class DatabaseSeeder extends Seeder
@@ -29,20 +31,21 @@ class DatabaseSeeder extends Seeder
                 throw new RuntimeException('CMS_ADMIN_NAME, CMS_ADMIN_EMAIL, and CMS_ADMIN_PASSWORD must all be configured to seed an initial administrator.');
             }
 
-            if (mb_strlen($initialAdmin['password']) < 12) {
-                throw new RuntimeException('CMS_ADMIN_PASSWORD must be at least 12 characters long.');
-            }
+            Validator::make(
+                ['password' => $initialAdmin['password']],
+                ['password' => [CmsPasswordPolicy::rule()]],
+            )->validate();
 
-            $admin = User::updateOrCreate(
-                ['email' => $initialAdmin['email']],
-                [
-                    'name' => $initialAdmin['name'],
-                    'password' => $initialAdmin['password'],
-                    'role' => 'admin',
-                    'is_approved' => true,
-                ]
-            );
-            $admin->forceFill(['email_verified_at' => now()])->save();
+            $admin = User::query()->firstOrNew(['email' => $initialAdmin['email']]);
+            $admin->fill([
+                'name' => $initialAdmin['name'],
+                'password' => $initialAdmin['password'],
+            ]);
+            $admin->forceFill([
+                'role' => 'admin',
+                'is_approved' => true,
+                'email_verified_at' => now(),
+            ])->save();
         }
 
         // 2. News Items & Announcements

@@ -6,7 +6,7 @@
     <!-- Hero Section -->
     @if($heroSlides->isNotEmpty())
         <section class="relative">
-            <div class="hero-slideshow" data-hero-slideshow aria-roledescription="carousel" aria-label="{{ __('site.home.slideshow') }}">
+            <div class="hero-slideshow" data-hero-slideshow role="region" aria-roledescription="carousel" aria-label="{{ __('site.home.slideshow') }}">
                 @foreach ($heroSlides as $index => $slide)
                     <div class="hero-slideshow__slide {{ $index === 0 ? 'is-active' : '' }}" data-hero-slide data-kenburns="{{ $slide->kenBurnsMotion() }}" aria-hidden="{{ $index === 0 ? 'false' : 'true' }}">
                         <img src="{{ $slide->imageUrl() }}" alt="" class="hero-slideshow__image" />
@@ -955,17 +955,17 @@
 
             @php
                 $bankPartners = [
-                    ['name' => 'Bank of Ceylon (BOC)', 'accent' => 'from-amber-400 to-[#cd7213]'],
-                    ['name' => "People's Bank", 'accent' => 'from-rose-400 to-red-600'],
-                    ['name' => 'National Savings Bank (NSB)', 'accent' => 'from-sky-400 to-blue-600'],
-                    ['name' => 'Regional Development Bank (RDB)', 'accent' => 'from-emerald-400 to-teal-600'],
+                    ['name' => 'Bank of Ceylon (BOC)', 'logo' => 'bank-of-ceylon.jpg'],
+                    ['name' => "People's Bank", 'logo' => 'peoples-bank.jpg'],
+                    ['name' => 'National Savings Bank (NSB)', 'logo' => 'national-savings-bank.png'],
+                    ['name' => 'Regional Development Bank (RDB)', 'logo' => 'regional-development-bank.jpg'],
                 ];
             @endphp
 
             <div class="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 @foreach($bankPartners as $bank)
-                    <div class="home-section-card flex items-center justify-center gap-3 rounded-2xl border border-white/15 bg-white/10 px-5 py-4 text-sm font-bold text-white shadow-lg backdrop-blur-md hover:border-amber-300/40 hover:bg-white/15">
-                        <span class="h-2.5 w-2.5 shrink-0 rounded-full bg-gradient-to-br {{ $bank['accent'] }} shadow-sm" aria-hidden="true"></span>
+                    <div class="home-section-card flex min-h-36 flex-col items-center justify-center gap-3 rounded-2xl border border-white/15 bg-white/10 px-5 py-5 text-center text-sm font-bold text-white shadow-lg backdrop-blur-md hover:border-amber-300/40 hover:bg-white/15">
+                        <img src="{{ asset('images/'.$bank['logo']) }}" alt="{{ $bank['name'] }} logo" width="80" height="80" loading="lazy" decoding="async" class="h-20 w-20 rounded-md border border-white/40 bg-white p-0.5 object-contain shadow-sm">
                         <span>{{ $bank['name'] }}</span>
                     </div>
                 @endforeach

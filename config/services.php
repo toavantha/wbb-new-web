@@ -44,6 +44,10 @@ return [
         'secret_key' => env('TURNSTILE_SECRET_KEY'),
     ],
 
+    'pwned_passwords' => [
+        'ca_bundle' => env('CMS_PASSWORD_BREACH_CA_BUNDLE'),
+    ],
+
     'conferbot' => [
         'widget_id' => '6ae1a94e05846cdebc02a07a',
         'script' => 'js/conferbot/widget.min.js',

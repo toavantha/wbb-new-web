@@ -1,6 +1,8 @@
 # Security findings
 
-Static review of the Laravel CMS and public site on 4 Nov 2026. This was a source review, not a live penetration test.
+Static review of the Laravel CMS and public site on 4 Nov 2026, supplemented by targeted production-mode checks on 23 Dec 2026. This was not a full live penetration test.
+
+Local SRI and cross-domain-script scans may flag Vite HMR assets served from `http://127.0.0.1:5173` (`@vite/client` and the app bundle). These development-server URLs are replaced by app-origin compiled assets in production; scan compiled production assets separately.
 
 Fix the three high findings first. Each item has a status checkbox for follow-up.
 
@@ -8,11 +10,11 @@ Fix the three high findings first. Each item has a status checkbox for follow-up
 
 ### 1. Every proxy is trusted
 
-- Status: open, reviewed, not implemented
-- Location: `bootstrap/app.php:18`
+- Status: application code hardened; OpenShift proxy configuration still pending
+- Location: `config/trustedproxy.php`, `bootstrap/app.php`
 - Continuation: `SESSION-HANDOFF.md`
-- Impact: `trustProxies(at: '*')` on Laravel 12.70.2 trusts the direct TCP peer (`REMOTE_ADDR`), then accepts `X-Forwarded-For`, `X-Forwarded-Host`, `X-Forwarded-Port`, and `X-Forwarded-Proto` from that peer. A direct connection to the pod or Service can choose the client IP used by the login, registration, contact, and verification rate limits. `EnforceHttpsAndSecurityHeaders` also treats a raw `X-Forwarded-Proto: https` as secure. Signed URLs follow the request host because `APP_URL` is not forced. Through the OpenShift router’s default `append` policy, Symfony still keeps the client address the router appended; `if-none` and direct access are the cases that honor a client-supplied address.
-- Fix: Proposed and waiting for approval. Remove `at: '*'`, read explicit IPs or CIDRs from `TRUSTED_PROXIES` via `config('trustedproxy.proxies')`, reject `*`, use `$request->isSecure()` only, and force production URLs to `APP_URL`. Do not invent router addresses. Set the OpenShift forwarded-header policy to `Replace` and confirm it in the generated HAProxy config before deploying.
+- Impact: Wildcard trust accepts forwarded headers from any connecting peer. A peer can spoof the client IP used by IP-keyed rate limits or claim HTTPS with `X-Forwarded-Proto`. The application now trusts no proxies when `TRUSTED_PROXIES` is empty and rejects `*`/`**`; until the actual router source IP/CIDR is configured, edge-terminated HTTPS may redirect repeatedly and IP rate limits may group visitors under the router IP.
+- Fix: The app now accepts only explicit proxy IPs or CIDRs from `TRUSTED_PROXIES`, and the HTTPS middleware uses `$request->isSecure()`. Production URL generation is already forced to `APP_URL`. Before deployment, set the OpenShift forwarded-header policy to `Replace`, confirm it in the generated HAProxy config, and populate `TRUSTED_PROXIES` with the router source IP/CIDRs observed by the app. Do not guess addresses.
 
 ### 2. Unpinned third-party scripts on the CMS login page
 
@@ -22,13 +24,13 @@ Fix the three high findings first. Each item has a status checkbox for follow-up
 - Impact: Public pages, the admin layout, and the login and registration pages load `https://unpkg.com/lucide@latest` with no version pin and no integrity check. Public pages also inject `https://cdn.conferbot.com/dist/v1/widget.min.js`. The content security policy allows the whole `unpkg.com` origin, plus Conferbot, and it allows inline event handlers. A compromise or substitution of either script runs in the origin of the CMS, including on the sign-in page.
 - Fix: Ship Lucide from the Vite build, the same way fonts are already local. Pin Conferbot to a reviewed file and add an integrity attribute, or drop it if it is unused. Remove `script-src-attr 'unsafe-inline'` and drop unused script hosts from the policy in `EnforceHttpsAndSecurityHeaders`.
 
-### 3. Unpublishing a document does not take the file offline
+### 3. Public-disk files can bypass publication checks
 
-- Status: open
+- Status: open; direct access to files remaining on the public disk is still possible
 - Location: `config/filesystems.php:41`
-- Also: publication, download, procurement, and career upload controllers store files with `store(..., 'public')`. Public download checks are in `app/Http/Controllers/PublicationController.php` and `app/Http/Controllers/ProcurementController.php` (`is_active || auth()->check()`).
-- Impact: Publications, downloads, procurements, careers, news photos, and staff photos are stored on the public disk, which is exposed at `/storage` when the storage link exists. Download controllers return 404 for inactive records, but that check never runs for a direct `/storage` URL. Deactivating a circular, tender, or vacancy leaves the file readable by anyone who already has the path. Inactive publications and procurements are also served to any browser that still holds a CMS session, and those public routes do not apply the 10-minute CMS idle timeout.
-- Fix: Store non-public and not-yet-published files on the local disk and serve them only through the download controllers. Delete or move the file when a record is deactivated. Drop the `auth()->check()` exception on public download routes, or put those routes behind the same session timeout as the CMS.
+- Also: the `public` disk is exposed at `/storage` when the storage link exists. Publication and procurement endpoints reject inactive records and return 404 for unavailable files; career document downloads reject inactive careers and return 404 when a requested document is unavailable.
+- Impact: Controller-level `is_active`/publication checks return 404, but cannot protect files that remain on the public disk and are requested directly through a known `/storage` URL. Legacy or still-public files may remain accessible after their records are deactivated.
+- Fix: Keep non-public and unpublished files off the public disk, migrate any legacy files that should not be public, and serve them only through the checked endpoints. Use the public disk only for assets intended to be public.
 
 ## Medium
 
@@ -46,13 +48,13 @@ Fix the three high findings first. Each item has a status checkbox for follow-up
 - Impact: News, documents, careers, procurements, and the contact inbox sit behind `auth` only. The `manage-cms-users` gate covers user administration and a few settings pages, not citizen messages. Those messages store name, email, phone, and free text. Registration is public, so one approval turns a self-registered editor into someone who can read that inbox and delete the records.
 - Fix: Put citizen inquiries behind an explicit permission, separate from content editing. Keep self-registration if you need it, and treat approval as granting only the content role you intend.
 
-### 6. CMS passwords are short, and lockout is only an IP limit
+### 6. CMS login lockout is only an IP limit
 
-- Status: open
-- Location: `app/Http/Controllers/Admin/AuthController.php:74`
+- Status: password policy implemented; per-account lockout still open
+- Location: `app/Http/Controllers/Admin/AuthController.php`
 - Also: `app/Http/Controllers/Admin/PasswordController.php`, `app/Http/Controllers/Admin/UserRegistrationController.php`
-- Impact: Registration, password change, and temporary passwords accept any 8-character string. There is no breach check, and no per-account lockout. The seed admin requires 12 characters, but later passwords do not. With the proxy trust issue above, the 5-per-minute login limit is not a reliable backstop.
-- Fix: Use a longer password rule with mixed characters and an uncompromised-password check for CMS accounts. Add a per-account lockout that does not depend on the client IP.
+- Impact: The 5-per-minute login limit is IP-keyed and is not a reliable backstop if client IP forwarding is misconfigured. Password creation and reset now require at least 12 characters, mixed case, a number, and a symbol, and reject passwords found in known breaches. There is still no per-account lockout.
+- Fix: Add a per-account lockout that does not depend on the client IP.
 
 ### 7. Contact captcha is the Cloudflare test key that always passes
 
@@ -73,17 +75,17 @@ Fix the three high findings first. Each item has a status checkbox for follow-up
 
 ### 9. Role and approval are mass-assignable
 
-- Status: open
-- Location: `app/Models/User.php:22`
-- Impact: `role`, `is_approved`, and `must_change_password` are fillable. The registration action overwrites `role` and `is_approved` after validation, so a registration request cannot set them today. A later `create()` or `update()` that passes request data through would be able to.
-- Fix: Remove `role`, `is_approved`, and `must_change_password` from `$fillable` and set them only with `forceFill` in the admin actions that are allowed to change them.
+- Status: implemented
+- Location: `app/Models/User.php`
+- Impact: None known. Privileged account attributes are excluded from mass assignment and are set explicitly by trusted registration, admin-management, password, and seeding flows.
+- Fix: Keep privileged account assignments explicit and restricted to validated, authorized code paths.
 
 ### 10. Database sessions are stored unencrypted
 
-- Status: open
-- Location: `config/session.php:50`
-- Impact: `SESSION_ENCRYPT` is false, and the session driver is the database. Anyone who can read the `sessions` table can read the session payload, including the authenticated user id. The cookie itself is HttpOnly, and it is marked Secure when `APP_ENV` is production.
-- Fix: Set `SESSION_ENCRYPT` to true in deployed environments. Keep the cookie Secure there.
+- Status: application defaults hardened; deployment overrides still need verification
+- Location: `.env`, `.env.example`, `config/session.php`
+- Impact: If a deployment explicitly sets `SESSION_ENCRYPT=false`, database session payloads, including authenticated user ids, remain readable to anyone who can read the `sessions` table. The cookie itself is HttpOnly and is marked Secure when `APP_ENV` is production.
+- Fix: Keep `SESSION_ENCRYPT=true` in deployed environments and verify no deployment-level override disables it. Enabling encryption may invalidate existing unencrypted sessions, requiring users to sign in again.
 
 ## Controls that already hold
 
@@ -91,10 +93,14 @@ Fix the three high findings first. Each item has a status checkbox for follow-up
 - CMS routes use a 10-minute idle timeout.
 - Email verification links are signed, and the hash is compared with `hash_equals`.
 - Forms include CSRF tokens, and Blade escapes CMS and contact text.
-- Search uses bound parameters and escapes `LIKE` wildcards.
+- Search `whereRaw` clauses use fixed, grammar-wrapped column names and bound values; `LIKE` wildcards are escaped. The remaining raw `whereRaw` condition is the constant `0 = 1`.
+- The sole raw Blade echo applies `e()` before `nl2br`; video playlist JSON uses `JSON_HEX_*` flags in an escaped data attribute.
 - Uploads are limited by MIME type and extension, and SVG is not accepted.
 - Legacy publication redirects stay on `https://wbb.gov.lk` and `https://www.wbb.gov.lk`.
 - The contact map URL must be an https Google Maps place link.
 - Password changes require the current password.
 - The last approved administrator cannot be removed or demoted, and a user cannot remove their own access.
-- Outside the local environment the response also sets Content-Security-Policy, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, and HSTS on HTTPS.
+- Unauthenticated requests to `/admin` and `/admin/files/<traversal>` redirect to login; admin file streaming validates safe paths and database ownership/active status. This does not address direct public `/storage` URLs in Finding 3.
+- Laravel responses remove PHP's `X-Powered-By` header and set `X-Content-Type-Options: nosniff`; Apache's public-directory configuration also applies `nosniff` to directly served static files. The PHP development server bypasses `.htaccess` for existing files, so local static-asset scans do not verify this Apache setting.
+- CSP is enabled in local development by default with the fixed Vite origin allowed; CSP source and port wildcards have been removed. In production-mode checks, `Host: evil.example` is rejected with 400, and the generic 404 page exposes no stack trace with `APP_DEBUG=false`. HTTPS responses include Content-Security-Policy, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, and HSTS; the session cookie is `Secure`, `HttpOnly`, and `SameSite=Lax`. Admin and search responses also include `X-Robots-Tag: noindex, nofollow`.
+- Frontend accessibility preferences run from the Vite bundle, and video playlist data is provided through an escaped data attribute rather than an inline script.

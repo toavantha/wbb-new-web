@@ -4,36 +4,6 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <script>
-        (function () {
-            try {
-                var saved = JSON.parse(localStorage.getItem('wbb-accessibility') || '{}');
-                var root = document.documentElement;
-                var scale = Number(saved.textScale);
-
-                if (!Number.isFinite(scale)) {
-                    scale = 0;
-                }
-
-                scale = Math.min(4, Math.max(-2, Math.round(scale)));
-
-                if (scale !== 0) {
-                    root.style.fontSize = (100 + (scale * 12.5)) + '%';
-                }
-
-                if (saved.contrast && saved.light) {
-                    saved.light = false;
-                }
-
-                ['grayscale', 'contrast', 'negative', 'light', 'links', 'readable'].forEach(function (key) {
-                    if (saved[key] === true) {
-                        root.classList.add('a11y-' + key);
-                    }
-                });
-            } catch (error) {
-            }
-        })();
-    </script>
     <meta name="csrf-token" content="{{ csrf_token() }}">
     @if (request()->routeIs('search'))
         <meta name="robots" content="noindex, nofollow">
@@ -273,7 +243,7 @@
                 </nav>
 
                 <!-- Mobile Hamburger Menu Toggle -->
-                <button id="mobile-menu-btn"
+                <button id="mobile-menu-btn" aria-label="{{ __('site.nav.open_menu') }}"
                     class="lg:hidden p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus:outline-hidden">
                     <i data-lucide="menu" class="w-6 h-6"></i>
                 </button>
@@ -322,7 +292,7 @@
             <a href="{{ route('social-registry') }}#scope-and-coverage"
                 class="block px-3 py-2 pl-14 rounded-md text-xs font-normal text-slate-700 hover:bg-blue-50 hover:text-wbb-700">{{ __('site.nav.scope_and_coverage') }}</a>
             <a href="{{ route('social-registry') }}#inclusion-criteria"
-                class="block px-3 py-2 pl-14 rounded-md text-xs font-normal text-slate-700 hover:bg-blue-50 hover:text-wbb-700">{{ __('site.nav.inclusion_criteria') }}</a>
+                class="block px-3 py-2 pl-10 rounded-md text-sm font-normal text-slate-700 hover:bg-blue-50 hover:text-wbb-700">{{ __('site.nav.inclusion_criteria') }}</a>
             <a href="{{ route('faq') }}"
                 class="block px-3 py-2 pl-6 rounded-md text-sm font-medium text-slate-700 hover:bg-blue-50 hover:text-wbb-700">{{ __('site.nav.faq') }}</a>
             <a href="{{ route('contact.index') }}"
@@ -527,7 +497,7 @@
                                 <span class="flex items-center gap-1.5"><i data-lucide="external-link"
                                         class="w-3.5 h-3.5 text-amber-400"></i>
                                     {{ __('site.footer.external_appeals') }}</span>
-                                <span class="text-[10px] text-slate-500">eservices.wbb.gov.lk</span>
+                                <span class="text-[10px] text-slate-300">eservices.wbb.gov.lk</span>
                             </a>
                         </li>
                         <li>
@@ -536,7 +506,7 @@
                                 <span class="flex items-center gap-1.5"><i data-lucide="external-link"
                                         class="w-3.5 h-3.5 text-amber-400"></i>
                                     {{ __('site.nav.social_registry') }}</span>
-                                <span class="text-[10px] text-slate-500">eservices.wbb.gov.lk</span>
+                                <span class="text-[10px] text-slate-300">eservices.wbb.gov.lk</span>
                             </a>
                         </li>
                         <li>
@@ -545,7 +515,7 @@
                                 <span class="flex items-center gap-1.5"><i data-lucide="external-link"
                                         class="w-3.5 h-3.5 text-amber-400"></i>
                                     {{ __('site.footer.finance_ministry') }}</span>
-                                <span class="text-[10px] text-slate-500">treasury.gov.lk</span>
+                                <span class="text-[10px] text-slate-300">treasury.gov.lk</span>
                             </a>
                         </li>
                     </ul>

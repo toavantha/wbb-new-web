@@ -49,6 +49,28 @@ class CmsUserManagementTest extends TestCase
         ]);
     }
 
+    public function test_privileged_account_fields_are_not_mass_assignable(): void
+    {
+        $user = User::factory()->create([
+            'role' => 'editor',
+            'is_approved' => false,
+            'must_change_password' => false,
+        ]);
+
+        $user->fill([
+            'role' => 'admin',
+            'is_approved' => true,
+            'must_change_password' => true,
+        ])->save();
+
+        $this->assertDatabaseHas('users', [
+            'id' => $user->id,
+            'role' => 'editor',
+            'is_approved' => false,
+            'must_change_password' => false,
+        ]);
+    }
+
     public function test_changing_a_cms_email_requires_the_new_address_to_be_confirmed(): void
     {
         Notification::fake();
@@ -139,6 +161,7 @@ class CmsUserManagementTest extends TestCase
 
     public function test_admin_can_set_a_temporary_password_that_must_be_changed(): void
     {
+        $this->fakeUncompromisedPasswordLookup();
         $this->actingAs(User::factory()->create(['role' => 'admin']));
         $user = User::factory()->create([
             'password' => 'old-password-123',
@@ -146,13 +169,13 @@ class CmsUserManagementTest extends TestCase
         ]);
 
         $response = $this->post(route('admin.users.temporary-password', $user), [
-            'temporary_password' => 'temporary-password-456',
-            'temporary_password_confirmation' => 'temporary-password-456',
+            'temporary_password' => 'Temporary-Password-456!',
+            'temporary_password_confirmation' => 'Temporary-Password-456!',
         ]);
 
         $response->assertRedirect(route('admin.users.edit', $user));
         $response->assertSessionHas('success');
-        $this->assertTrue(Hash::check('temporary-password-456', $user->fresh()->password));
+        $this->assertTrue(Hash::check('Temporary-Password-456!', $user->fresh()->password));
         $this->assertDatabaseHas('users', [
             'id' => $user->id,
             'must_change_password' => true,

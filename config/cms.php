@@ -9,5 +9,5 @@ return [
         'password' => env('CMS_ADMIN_PASSWORD'),
     ],
 
-    'enable_csp_in_local' => (bool) env('CMS_ENABLE_CSP_LOCAL', false),
+    'enable_csp_in_local' => (bool) env('CMS_ENABLE_CSP_LOCAL', true),
 ];

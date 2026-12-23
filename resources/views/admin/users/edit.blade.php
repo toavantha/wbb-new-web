@@ -61,13 +61,14 @@
 
                 <div>
                     <label for="temporary_password" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">Temporary Password</label>
-                    <input type="password" name="temporary_password" id="temporary_password" required minlength="8" autocomplete="new-password" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm focus:border-wbb-600 focus:ring-2 focus:ring-wbb-600">
+                    <input type="password" name="temporary_password" id="temporary_password" required minlength="12" autocomplete="new-password" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm focus:border-wbb-600 focus:ring-2 focus:ring-wbb-600">
                     @error('temporary_password')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
                 </div>
 
                 <div>
                     <label for="temporary_password_confirmation" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">Confirm Temporary Password</label>
-                    <input type="password" name="temporary_password_confirmation" id="temporary_password_confirmation" required minlength="8" autocomplete="new-password" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm focus:border-wbb-600 focus:ring-2 focus:ring-wbb-600">
+                    <input type="password" name="temporary_password_confirmation" id="temporary_password_confirmation" required minlength="12" autocomplete="new-password" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm focus:border-wbb-600 focus:ring-2 focus:ring-wbb-600">
+                    <p class="mt-1 text-xs text-slate-500">At least 12 characters with upper- and lowercase letters, a number, and a symbol. Passwords found in known breaches are rejected.</p>
                 </div>
 
                 <div class="flex justify-end">

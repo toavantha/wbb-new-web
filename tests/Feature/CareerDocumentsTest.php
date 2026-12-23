@@ -106,6 +106,16 @@ class CareerDocumentsTest extends TestCase
         $this->assertDatabaseCount('careers', 0);
     }
 
+    public function test_career_create_form_defaults_closing_date_to_today(): void
+    {
+        $this->travelTo('2026-11-30 12:00:00');
+        $this->actingAs(User::factory()->create());
+
+        $this->get(route('admin.careers.create'))
+            ->assertOk()
+            ->assertSee("type=\"date\"\n    value=\"2026-11-30\"\n    name=\"closing_date\" id=\"closing_date\"", false);
+    }
+
     public function test_admin_career_forms_include_optional_document_uploads(): void
     {
         $this->fakePublicStorage();
@@ -318,31 +328,24 @@ class CareerDocumentsTest extends TestCase
         $this->assertSame('English Application', $tamilResponse->streamedContent());
     }
 
-    public function test_missing_document_redirects_with_the_exact_message(): void
+    public function test_missing_document_returns_not_found(): void
     {
         $career = Career::create($this->careerAttributes());
 
-        $this->from(route('careers'))
-            ->get(route('careers.documents.download', [$career, 'tor']))
-            ->assertRedirect(route('careers'))
-            ->assertSessionHas('error', 'There are no documents uploaded');
-
-        $this->get(route('careers'))
-            ->assertOk()
-            ->assertSee('There are no documents uploaded');
+        $this->get(route('careers.documents.download', [$career, 'tor']))
+            ->assertNotFound();
     }
 
-    public function test_document_missing_from_storage_redirects_with_the_exact_message(): void
+    public function test_document_missing_from_storage_returns_not_found(): void
     {
         $this->fakePublicStorage();
         $career = Career::create($this->careerAttributes([
             'details_si_file_path' => 'vacancies/si/details/missing.pdf',
         ]));
 
-        $this->from(route('careers'))
+        $this->withSession(['locale' => 'si'])
             ->get(route('careers.documents.download', [$career, 'details']))
-            ->assertRedirect(route('careers'))
-            ->assertSessionHas('error', 'There are no documents uploaded');
+            ->assertNotFound();
     }
 
     public function test_careers_page_links_to_each_document_without_legacy_attachment_button(): void

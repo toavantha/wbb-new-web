@@ -39,6 +39,8 @@ class VideoGalleryTest extends TestCase
             ->assertSee(__('site.videos.player.mute'))
             ->assertSee(__('site.videos.player.volume'))
             ->assertSee('id="video-player"', false)
+            ->assertSee('data-playlist=', false)
+            ->assertDontSee('<script type="application/json" id="video-gallery-data">', false)
             ->assertDontSee('Hidden briefing');
 
         $this->get(route('home'))
@@ -75,6 +77,16 @@ class VideoGalleryTest extends TestCase
             ->get(route('videos'))
             ->assertOk()
             ->assertSee('English only briefing');
+    }
+
+    public function test_video_create_form_defaults_upload_date_to_today(): void
+    {
+        $this->travelTo('2026-11-30 12:00:00');
+        $this->actingAs(User::factory()->create());
+
+        $this->get(route('admin.videos.create'))
+            ->assertOk()
+            ->assertSee("type=\"date\"\n    value=\"2026-11-30\"\n    name=\"uploaded_at\" id=\"uploaded_at\"", false);
     }
 
     public function test_video_management_requires_authentication_and_a_supported_link(): void

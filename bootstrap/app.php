@@ -21,8 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
             at: ['^www\.wbb\.gov\.lk$'],
             subdomains: false
         );
-        // The proxy list is TRUSTED_PROXIES, read from config/trustedproxy.php.
-        // * trusts every connecting proxy until the hosting addresses are set.
+        // TRUSTED_PROXIES lists proxy source IPs/CIDRs; an empty list trusts none.
         $middleware->trustProxies(
             headers: Request::HEADER_X_FORWARDED_FOR |
                      Request::HEADER_X_FORWARDED_HOST |

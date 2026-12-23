@@ -4,6 +4,7 @@ namespace Tests;
 
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -16,6 +17,17 @@ abstract class TestCase extends BaseTestCase
         } finally {
             Request::setTrustedHosts([]);
         }
+    }
+
+    protected function fakeUncompromisedPasswordLookup(?string $responseBody = null): void
+    {
+        Http::preventStrayRequests();
+        Http::fake([
+            'https://api.pwnedpasswords.com/range/*' => Http::response(
+                $responseBody ?? str_repeat('0', 35).":0\n",
+                200,
+            ),
+        ]);
     }
 
     /**

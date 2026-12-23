@@ -6,7 +6,11 @@ use App\Models\User;
 use App\Notifications\CmsRegistrationAwaitingApproval;
 // use Illuminate\Auth\Notifications\VerifyEmail;
 use App\Notifications\WbbVerifyEmail;
+use App\Support\CmsUncompromisedVerifier;
+use Illuminate\Contracts\Validation\UncompromisedVerifier;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request as ClientRequest;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
@@ -29,12 +33,13 @@ class CmsRegistrationTest extends TestCase
     public function test_registration_creates_a_pending_editor_without_signing_them_in(): void
     {
         Notification::fake();
+        $this->fakeUncompromisedPasswordLookup();
 
         $response = $this->post(route('admin.register.submit'), [
             'name' => 'New CMS User',
             'email' => 'new.editor@example.com',
-            'password' => 'strong-password-123',
-            'password_confirmation' => 'strong-password-123',
+            'password' => 'Strong-CMS-Password-123!',
+            'password_confirmation' => 'Strong-CMS-Password-123!',
             'role' => 'admin',
             'is_approved' => true,
         ]);
@@ -57,6 +62,57 @@ class CmsRegistrationTest extends TestCase
             User::query()->where('email', 'new.editor@example.com')->firstOrFail(),
             WbbVerifyEmail::class,
         );
+    }
+
+    public function test_registration_rejects_a_password_found_in_the_breach_database(): void
+    {
+        $password = 'Password123!';
+        $hash = strtoupper(sha1($password));
+        $prefix = substr($hash, 0, 5);
+        $suffix = substr($hash, 5);
+
+        Http::preventStrayRequests();
+        Http::fake([
+            'https://api.pwnedpasswords.com/range/'.$prefix => Http::response($suffix.":42\n", 200),
+        ]);
+
+        $this->from(route('admin.register'))
+            ->post(route('admin.register.submit'), [
+                'name' => 'New CMS User',
+                'email' => 'new.editor@example.com',
+                'password' => $password,
+                'password_confirmation' => $password,
+            ])
+            ->assertRedirect(route('admin.register'))
+            ->assertSessionHasErrors([
+                'password' => 'The given password has appeared in a data leak. Please choose a different password.',
+            ]);
+
+        $this->assertDatabaseCount('users', 0);
+        Http::assertSent(fn (ClientRequest $request): bool => $request->url() === 'https://api.pwnedpasswords.com/range/'.$prefix
+            && $request->hasHeader('Add-Padding', 'true')
+            && ! str_contains($request->url(), $password));
+    }
+
+    public function test_registration_fails_if_the_breach_service_returns_an_error(): void
+    {
+        $this->assertInstanceOf(CmsUncompromisedVerifier::class, app(UncompromisedVerifier::class));
+        $password = 'New-Password-456!';
+        $prefix = substr(strtoupper(sha1($password)), 0, 5);
+
+        Http::preventStrayRequests();
+        Http::fake([
+            'https://api.pwnedpasswords.com/range/'.$prefix => Http::response('', 503),
+        ]);
+
+        $this->post(route('admin.register.submit'), [
+            'name' => 'New CMS User',
+            'email' => 'new.editor@example.com',
+            'password' => $password,
+            'password_confirmation' => $password,
+        ])->assertInternalServerError();
+
+        $this->assertDatabaseCount('users', 0);
     }
 
     public function test_verified_registration_is_added_to_approval_queue_and_notifies_approved_admins(): void
@@ -336,13 +392,14 @@ class CmsRegistrationTest extends TestCase
 
     public function test_registration_rejects_duplicate_email_and_unconfirmed_password(): void
     {
+        $this->fakeUncompromisedPasswordLookup();
         User::factory()->create(['email' => 'existing@example.com']);
 
         $response = $this->from(route('admin.register'))->post(route('admin.register.submit'), [
             'name' => 'New CMS User',
             'email' => 'existing@example.com',
-            'password' => 'strong-password-123',
-            'password_confirmation' => 'different-password-123',
+            'password' => 'Strong-CMS-Password-123!',
+            'password_confirmation' => 'Different-CMS-Password-456!',
         ]);
 
         $response->assertRedirect(route('admin.register'));

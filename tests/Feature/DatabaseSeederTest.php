@@ -13,10 +13,11 @@ class DatabaseSeederTest extends TestCase
 
     public function test_configured_initial_admin_is_email_verified_when_seeded(): void
     {
+        $this->fakeUncompromisedPasswordLookup();
         config([
             'cms.initial_admin.name' => 'Initial Administrator',
             'cms.initial_admin.email' => 'initial.admin@example.com',
-            'cms.initial_admin.password' => 'secure-password-123',
+            'cms.initial_admin.password' => 'Secure-Password-123!',
         ]);
 
         app(DatabaseSeeder::class)->run();
@@ -29,6 +30,7 @@ class DatabaseSeederTest extends TestCase
 
     public function test_seeding_verifies_an_existing_unverified_initial_admin(): void
     {
+        $this->fakeUncompromisedPasswordLookup();
         $admin = User::factory()->unverified()->create([
             'email' => 'initial.admin@example.com',
             'role' => 'editor',
@@ -37,7 +39,7 @@ class DatabaseSeederTest extends TestCase
         config([
             'cms.initial_admin.name' => 'Initial Administrator',
             'cms.initial_admin.email' => 'initial.admin@example.com',
-            'cms.initial_admin.password' => 'secure-password-123',
+            'cms.initial_admin.password' => 'Secure-Password-123!',
         ]);
 
         app(DatabaseSeeder::class)->run();

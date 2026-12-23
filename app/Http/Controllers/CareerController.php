@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Career;
 use App\Support\ManagedStorage;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -35,7 +34,7 @@ class CareerController extends Controller
         ]);
     }
 
-    public function downloadDocument(Career $career, string $documentType): StreamedResponse|RedirectResponse
+    public function downloadDocument(Career $career, string $documentType): StreamedResponse
     {
         abort_unless($career->is_active, 404);
         abort_unless(in_array($documentType, Career::DOCUMENT_TYPES, true), 404);
@@ -48,7 +47,7 @@ class CareerController extends Controller
         }
 
         if ($path === null) {
-            return back()->with('error', 'There are no documents uploaded');
+            abort(404);
         }
 
         return ManagedStorage::download($path);

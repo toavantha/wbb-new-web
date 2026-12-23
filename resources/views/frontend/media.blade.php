@@ -61,11 +61,11 @@
                 </div>
                 <div class="flex flex-col gap-1 lg:col-span-3">
                     <label for="news-date-from" class="text-xs font-bold text-slate-600">{{ __('site.media.date_from') }}</label>
-                    <x-date-input id="news-date-from" name="date_from" :value="old('date_from', $dateFrom)" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-800 transition focus:border-wbb-600 focus:bg-white focus:ring-2 focus:ring-wbb-600" />
+                    <x-date-input id="news-date-from" name="date_from" :value="old('date_from', $dateFrom)" :default-today="false" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-800 transition focus:border-wbb-600 focus:bg-white focus:ring-2 focus:ring-wbb-600" />
                 </div>
                 <div class="flex flex-col gap-1 lg:col-span-3">
                     <label for="news-date-to" class="text-xs font-bold text-slate-600">{{ __('site.media.date_to') }}</label>
-                    <x-date-input id="news-date-to" name="date_to" :value="old('date_to', $dateTo)" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-800 transition focus:border-wbb-600 focus:bg-white focus:ring-2 focus:ring-wbb-600" />
+                    <x-date-input id="news-date-to" name="date_to" :value="old('date_to', $dateTo)" :default-today="false" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-800 transition focus:border-wbb-600 focus:bg-white focus:ring-2 focus:ring-wbb-600" />
                 </div>
                 <div class="flex gap-2 lg:col-span-2">
                     <button type="submit" class="inline-flex flex-1 items-center justify-center rounded-xl bg-gradient-to-r from-wbb-900 to-wbb-700 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:brightness-110">

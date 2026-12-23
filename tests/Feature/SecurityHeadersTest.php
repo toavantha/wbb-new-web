@@ -147,13 +147,14 @@ class SecurityHeadersTest extends TestCase
             );
     }
 
-    public function test_wildcard_trusted_proxies_accepts_forwarded_https_from_any_address(): void
+    public function test_untrusted_forwarded_https_is_ignored_when_no_proxies_are_configured(): void
     {
         $this->app->detectEnvironment(fn (): string => 'production');
+        $this->assertNull(config('trustedproxy.proxies'));
 
         config([
-            'app.url' => 'https://www.wbb.gov.lk',
-            'trustedproxy.proxies' => '*',
+            'app.url' => 'http://www.wbb.gov.lk',
+            'trustedproxy.proxies' => null,
         ]);
 
         $this->withServerVariables([
@@ -162,12 +163,50 @@ class SecurityHeadersTest extends TestCase
             'HTTP_X_FORWARDED_PROTO' => 'https',
             'HTTP_X_FORWARDED_FOR' => '203.0.113.99',
         ])
-            ->get('https://www.wbb.gov.lk/up')
-            ->assertOk()
-            ->assertHeader(
-                'Strict-Transport-Security',
-                'max-age=31536000; includeSubDomains'
+            ->get('http://www.wbb.gov.lk/up')
+            ->assertMovedPermanently()
+            ->assertRedirect('https://www.wbb.gov.lk/up')
+            ->assertHeaderMissing('Strict-Transport-Security');
+    }
+
+    public function test_wildcard_trusted_proxy_configuration_is_rejected(): void
+    {
+        $environmentValue = getenv('TRUSTED_PROXIES');
+        $hadEnvironmentValue = array_key_exists('TRUSTED_PROXIES', $_ENV);
+        $previousEnvironmentValue = $_ENV['TRUSTED_PROXIES'] ?? null;
+        $hadServerValue = array_key_exists('TRUSTED_PROXIES', $_SERVER);
+        $previousServerValue = $_SERVER['TRUSTED_PROXIES'] ?? null;
+
+        putenv('TRUSTED_PROXIES=*');
+        $_ENV['TRUSTED_PROXIES'] = '*';
+        $_SERVER['TRUSTED_PROXIES'] = '*';
+
+        try {
+            $this->expectException(\RuntimeException::class);
+            $this->expectExceptionMessage(
+                'TRUSTED_PROXIES must contain explicit proxy IP addresses or CIDR ranges.'
             );
+
+            require config_path('trustedproxy.php');
+        } finally {
+            if ($environmentValue === false) {
+                putenv('TRUSTED_PROXIES');
+            } else {
+                putenv('TRUSTED_PROXIES='.$environmentValue);
+            }
+
+            if ($hadEnvironmentValue) {
+                $_ENV['TRUSTED_PROXIES'] = $previousEnvironmentValue;
+            } else {
+                unset($_ENV['TRUSTED_PROXIES']);
+            }
+
+            if ($hadServerValue) {
+                $_SERVER['TRUSTED_PROXIES'] = $previousServerValue;
+            } else {
+                unset($_SERVER['TRUSTED_PROXIES']);
+            }
+        }
     }
 
     /*public function test_untrusted_client_cannot_spoof_client_ip(): void
@@ -303,10 +342,11 @@ class SecurityHeadersTest extends TestCase
             ->assertHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains')
             ->assertHeaderContains(
                 'Content-Security-Policy',
-                "img-src 'self' data: blob: https://wbb.gov.lk https://www.wbb.gov.lk https://maps.googleapis.com https://*.google.com https://*.gstatic.com https://challenges.cloudflare.com"
+                "img-src 'self' data: blob: https://wbb.gov.lk https://www.wbb.gov.lk https://maps.googleapis.com https://maps.google.com https://www.google.com https://maps.gstatic.com https://challenges.cloudflare.com"
             );
 
         $csp = $response->headers->get('Content-Security-Policy');
+        $this->assertStringNotContainsString('*', $csp);
 
         $this->assertStringContainsString(
             "script-src 'self' https://challenges.cloudflare.com",
@@ -384,9 +424,10 @@ class SecurityHeadersTest extends TestCase
             ->assertHeader('Content-Security-Policy');
 
         $csp = (string) $response->headers->get('Content-Security-Policy');
-        $this->assertStringContainsString('http://localhost:*', $csp);
-        $this->assertStringContainsString("style-src 'self' 'unsafe-inline' http://localhost:* http://127.0.0.1:*", $csp);
-        $this->assertStringContainsString("style-src-elem 'self' 'unsafe-inline' http://localhost:* http://127.0.0.1:*", $csp);
+        $this->assertStringContainsString('http://127.0.0.1:5173', $csp);
+        $this->assertStringContainsString("style-src 'self' 'unsafe-inline' http://127.0.0.1:5173", $csp);
+        $this->assertStringContainsString("style-src-elem 'self' 'unsafe-inline' http://127.0.0.1:5173", $csp);
+        $this->assertStringNotContainsString('*', $csp);
         $this->assertStringContainsString("frame-ancestors 'none'", $csp);
         $this->assertStringNotContainsString('upgrade-insecure-requests', $csp);
     }
@@ -394,23 +435,24 @@ class SecurityHeadersTest extends TestCase
     public function test_local_public_csp_keeps_chatbot_inline_allowances_and_vite_sources(): void
     {
         $this->app->detectEnvironment(fn (): string => 'local');
-        config(['cms.enable_csp_in_local' => true]);
 
         $csp = (string) $this->get('/up')->assertOk()->headers->get('Content-Security-Policy');
 
         $this->assertStringNotContainsString("script-src-attr 'unsafe-inline'", $csp);
         $this->assertStringContainsString("style-src-elem 'self' 'unsafe-inline'", $csp);
         $this->assertStringContainsString("style-src-attr 'unsafe-inline'", $csp);
-        $this->assertStringContainsString('https://*.conferbot.com', $csp);
+        $this->assertStringContainsString('https://wdt.conferbot.com', $csp);
+        $this->assertStringContainsString('https://api-v2.conferbot.com', $csp);
         $this->assertStringNotContainsString('unpkg.com', $csp);
         $this->assertStringNotContainsString('https://cdn.conferbot.com', $csp);
-        $this->assertStringContainsString('http://localhost:*', $csp);
-        $this->assertStringContainsString('ws://localhost:*', $csp);
+        $this->assertStringContainsString('http://127.0.0.1:5173', $csp);
+        $this->assertStringContainsString('ws://127.0.0.1:5173', $csp);
+        $this->assertStringNotContainsString('*', $csp);
         $this->assertStringNotContainsString('upgrade-insecure-requests', $csp);
         $this->assertStringNotContainsString("script-src 'self' 'unsafe-inline'", $csp);
     }
 
-    public function test_admin_responses_omit_csp_in_local_environment_by_default(): void
+    public function test_admin_responses_omit_csp_in_local_environment_when_disabled(): void
     {
         $this->app->detectEnvironment(fn (): string => 'local');
         config(['cms.enable_csp_in_local' => false]);

@@ -4,10 +4,10 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\CmsPasswordPolicy;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
 class UserRegistrationController extends Controller
@@ -74,7 +74,7 @@ class UserRegistrationController extends Controller
             ])->save();
             $user->sendEmailVerificationNotification();
         } else {
-            $user->update($attributes);
+            $user->forceFill($attributes)->save();
         }
 
         return redirect()->route('admin.users.current')->with(
@@ -88,13 +88,13 @@ class UserRegistrationController extends Controller
     public function setTemporaryPassword(Request $request, User $user): RedirectResponse
     {
         $validated = $request->validate([
-            'temporary_password' => ['required', 'confirmed', Password::min(8)],
+            'temporary_password' => ['required', 'confirmed', CmsPasswordPolicy::rule()],
         ]);
 
-        $user->update([
+        $user->forceFill([
             'password' => $validated['temporary_password'],
             'must_change_password' => true,
-        ]);
+        ])->save();
 
         return redirect()->route('admin.users.edit', $user)
             ->with('success', 'Temporary password set. The user must change it the next time they access the CMS.');
@@ -119,7 +119,7 @@ class UserRegistrationController extends Controller
     {
         abort_unless(! $user->is_approved && $user->hasVerifiedEmail(), 404);
 
-        $user->update(['is_approved' => true]);
+        $user->forceFill(['is_approved' => true])->save();
 
         return redirect()->route('admin.users.index')->with('success', 'User registration approved.');
     }

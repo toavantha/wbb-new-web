@@ -17,8 +17,11 @@
     </div>
 </div>
 
-<section id="video-gallery" class="wbb-page-canvas min-h-[600px] py-14">
-    <script type="application/json" id="video-gallery-data">@json($playlist)</script>
+<section
+    id="video-gallery"
+    data-playlist="{{ json_encode($playlist, JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_HEX_TAG) }}"
+    class="wbb-page-canvas min-h-[600px] py-14"
+>
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         @if($videos->isNotEmpty())
             <div class="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">

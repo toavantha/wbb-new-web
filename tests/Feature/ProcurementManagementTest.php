@@ -33,6 +33,17 @@ class ProcurementManagementTest extends TestCase
         parent::tearDown();
     }
 
+    public function test_procurement_create_form_defaults_dates_to_today(): void
+    {
+        $this->travelTo('2026-11-30 12:00:00');
+        $this->actingAs(User::factory()->create());
+
+        $this->get(route('admin.procurements.create'))
+            ->assertOk()
+            ->assertSee("type=\"date\"\n    value=\"2026-11-30\"\n    name=\"published_date\" id=\"published_date\"", false)
+            ->assertSee("type=\"date\"\n    value=\"2026-11-30\"\n    name=\"deadline_date\" id=\"deadline_date\"", false);
+    }
+
     public function test_public_can_view_procurements_page_in_all_three_languages(): void
     {
         $today = Carbon::today();
@@ -376,6 +387,30 @@ class ProcurementManagementTest extends TestCase
             ->assertHeader('Content-Type', 'application/pdf');
 
         $this->assertStringContainsString('inline', $response->headers->get('Content-Disposition'));
+    }
+
+    public function test_missing_procurement_download_returns_404_instead_of_redirecting(): void
+    {
+        $this->fakePublicStorage();
+        $procurement = Procurement::factory()->create([
+            'file_path' => 'procurements/en/missing.pdf',
+        ]);
+
+        $this->from(route('procurements'))
+            ->get(route('procurements.download', [$procurement, 'en']))
+            ->assertNotFound();
+    }
+
+    public function test_missing_procurement_view_returns_404_instead_of_redirecting(): void
+    {
+        $this->fakePublicStorage();
+        $procurement = Procurement::factory()->create([
+            'file_path' => 'procurements/en/missing.pdf',
+        ]);
+
+        $this->from(route('procurements'))
+            ->get(route('procurements.view', [$procurement, 'en']))
+            ->assertNotFound();
     }
 
     public function test_home_page_displays_latest_procurements_in_all_three_languages(): void

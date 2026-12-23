@@ -44,13 +44,13 @@
 
                 <div>
                     <label for="password" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">Password</label>
-                    <input type="password" name="password" id="password" required minlength="8" autocomplete="new-password" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm focus:border-wbb-600 focus:ring-2 focus:ring-wbb-600">
-                    <p class="mt-1 text-xs text-slate-500">At least 8 characters.</p>
+                    <input type="password" name="password" id="password" required minlength="12" autocomplete="new-password" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm focus:border-wbb-600 focus:ring-2 focus:ring-wbb-600">
+                    <p class="mt-1 text-xs text-slate-500">At least 12 characters, with upper- and lowercase letters, a number, and a symbol. Passwords found in known breaches are rejected.</p>
                 </div>
 
                 <div>
                     <label for="password_confirmation" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">Confirm Password</label>
-                    <input type="password" name="password_confirmation" id="password_confirmation" required minlength="8" autocomplete="new-password" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm focus:border-wbb-600 focus:ring-2 focus:ring-wbb-600">
+                    <input type="password" name="password_confirmation" id="password_confirmation" required minlength="12" autocomplete="new-password" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm focus:border-wbb-600 focus:ring-2 focus:ring-wbb-600">
                 </div>
 
                 <button type="submit" class="mt-2 w-full rounded-xl bg-wbb-800 px-4 py-3 text-sm font-bold text-white shadow-md transition hover:bg-wbb-700">

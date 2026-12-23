@@ -155,7 +155,9 @@ class NewsArchiveTest extends TestCase
             ->assertOk()
             ->assertSee(__('site.media.search_name'))
             ->assertSee(__('site.media.date_from'))
-            ->assertSee(__('site.media.date_to'));
+            ->assertSee(__('site.media.date_to'))
+            ->assertSee("type=\"date\"\n    value=\"\"\n    id=\"news-date-from\" name=\"date_from\"", false)
+            ->assertSee("type=\"date\"\n    value=\"\"\n    id=\"news-date-to\" name=\"date_to\"", false);
 
         $this->get(route('media', ['name' => 'October']))
             ->assertOk()

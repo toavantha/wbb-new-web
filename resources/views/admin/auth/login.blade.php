@@ -67,7 +67,7 @@
                             <i data-lucide="lock" class="w-4 h-4"></i>
                         </div>
                         <input type="password" name="password" id="password" required autocomplete="current-password" class="w-full pl-9 pr-16 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-wbb-600 focus:border-wbb-600 transition">
-                        <button type="button" id="toggle-password-visibility" aria-label="Show password" aria-pressed="false" class="absolute inset-y-0 right-3 flex items-center text-xs font-semibold text-wbb-700 hover:text-wbb-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-wbb-600 rounded">
+                        <button type="button" id="toggle-password-visibility" aria-controls="password" aria-label="Show password" aria-pressed="false" data-password-visibility-toggle data-password-label="password" class="absolute inset-y-0 right-3 flex items-center text-xs font-semibold text-wbb-700 hover:text-wbb-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-wbb-600 rounded">
                             Show
                         </button>
                     </div>

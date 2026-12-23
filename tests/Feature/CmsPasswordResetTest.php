@@ -52,6 +52,7 @@ class CmsPasswordResetTest extends TestCase
 
     public function test_reset_link_sets_a_new_password_and_can_be_used_to_sign_in(): void
     {
+        $this->fakeUncompromisedPasswordLookup();
         Notification::fake();
         $user = User::factory()->create([
             'email' => 'officer@example.com',
@@ -69,25 +70,26 @@ class CmsPasswordResetTest extends TestCase
         $response = $this->post(route('admin.password.reset.submit'), [
             'token' => $token,
             'email' => $user->email,
-            'password' => 'new-password-456',
-            'password_confirmation' => 'new-password-456',
+            'password' => 'New-Password-456!',
+            'password_confirmation' => 'New-Password-456!',
         ]);
 
         $response->assertRedirect(route('admin.login'));
         $response->assertSessionHas('success', 'Your password has been reset. Sign in with your new password.');
         $this->assertGuest();
-        $this->assertTrue(Hash::check('new-password-456', $user->fresh()->password));
+        $this->assertTrue(Hash::check('New-Password-456!', $user->fresh()->password));
         $this->assertFalse($user->fresh()->must_change_password);
         $this->assertDatabaseMissing('password_reset_tokens', ['email' => $user->email]);
 
         $this->post(route('admin.login.submit'), [
             'email' => $user->email,
-            'password' => 'new-password-456',
+            'password' => 'New-Password-456!',
         ])->assertRedirect(route('admin.dashboard'));
     }
 
     public function test_invalid_or_expired_reset_link_does_not_change_the_password(): void
     {
+        $this->fakeUncompromisedPasswordLookup();
         Notification::fake();
         $user = User::factory()->create([
             'email' => 'officer@example.com',
@@ -99,8 +101,8 @@ class CmsPasswordResetTest extends TestCase
             ->post(route('admin.password.reset.submit'), [
                 'token' => 'not-a-real-token',
                 'email' => $user->email,
-                'password' => 'new-password-456',
-                'password_confirmation' => 'new-password-456',
+                'password' => 'New-Password-456!',
+                'password_confirmation' => 'New-Password-456!',
             ]);
 
         $invalid->assertRedirect(route('admin.password.reset', ['token' => 'not-a-real-token', 'email' => $user->email]));
@@ -117,8 +119,8 @@ class CmsPasswordResetTest extends TestCase
         ]))->post(route('admin.password.reset.submit'), [
             'token' => $this->sentResetToken($user),
             'email' => $user->email,
-            'password' => 'new-password-456',
-            'password_confirmation' => 'new-password-456',
+            'password' => 'New-Password-456!',
+            'password_confirmation' => 'New-Password-456!',
         ]);
 
         $expired->assertSessionHasErrors([
@@ -143,7 +145,7 @@ class CmsPasswordResetTest extends TestCase
                 'password' => 'short',
                 'password_confirmation' => 'short',
             ])
-            ->assertSessionHasErrors(['password' => 'The password field must be at least 8 characters.']);
+            ->assertSessionHasErrors(['password' => 'The password field must be at least 12 characters.']);
     }
 
     public function test_reset_email_contains_the_cms_reset_link(): void

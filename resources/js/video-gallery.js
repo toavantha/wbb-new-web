@@ -2,15 +2,9 @@ import { refreshIcons } from './icons';
 
 const rewindSeconds = 10;
 
-const readPlaylist = () => {
-    const data = document.getElementById('video-gallery-data');
-
-    if (!data) {
-        return [];
-    }
-
+const readPlaylist = (gallery) => {
     try {
-        const playlist = JSON.parse(data.textContent || '[]');
+        const playlist = JSON.parse(gallery.dataset.playlist || '[]');
 
         return Array.isArray(playlist) ? playlist : [];
     } catch {
@@ -46,7 +40,7 @@ export function startVideoGallery() {
         return;
     }
 
-    const playlist = readPlaylist().filter(isSafeSource);
+    const playlist = readPlaylist(gallery).filter(isSafeSource);
 
     if (playlist.length === 0) {
         return;

@@ -8,7 +8,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 class EnforceHttpsAndSecurityHeaders
 {
-    public const CONTENT_SECURITY_POLICY = "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; script-src 'self' https://challenges.cloudflare.com https://maps.googleapis.com; style-src 'self' https://fonts.googleapis.com https://maps.googleapis.com; style-src-elem 'self' 'unsafe-inline' https://fonts.googleapis.com https://maps.googleapis.com; style-src-attr 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://wbb.gov.lk https://www.wbb.gov.lk https://maps.googleapis.com https://*.google.com https://*.gstatic.com https://challenges.cloudflare.com https://*.conferbot.com https://i.ytimg.com; connect-src 'self' https://challenges.cloudflare.com https://maps.googleapis.com https://*.googleapis.com https://*.gstatic.com https://*.conferbot.com wss://*.conferbot.com; frame-src 'self' https://challenges.cloudflare.com https://*.google.com https://*.openstreetmap.org https://*.conferbot.com https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://www.dailymotion.com https://geo.dailymotion.com; media-src 'self' blob: https:; worker-src 'self' blob:; upgrade-insecure-requests";
+    public const CONTENT_SECURITY_POLICY = "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; script-src 'self' https://challenges.cloudflare.com https://maps.googleapis.com; style-src 'self' https://fonts.googleapis.com https://maps.googleapis.com; style-src-elem 'self' 'unsafe-inline' https://fonts.googleapis.com https://maps.googleapis.com; style-src-attr 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://wbb.gov.lk https://www.wbb.gov.lk https://maps.googleapis.com https://maps.google.com https://www.google.com https://maps.gstatic.com https://challenges.cloudflare.com https://api-v2.conferbot.com https://www.conferbot.com https://prd.media.cdn.conferbot.com https://i.ytimg.com; connect-src 'self' https://challenges.cloudflare.com https://maps.googleapis.com https://maps.gstatic.com https://wdt.conferbot.com https://prd.media.cdn.conferbot.com wss://wdt.conferbot.com; frame-src 'self' https://challenges.cloudflare.com https://www.google.com https://www.openstreetmap.org https://www.conferbot.com https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://www.dailymotion.com https://geo.dailymotion.com; media-src 'self' blob: https:; worker-src 'self' blob:; upgrade-insecure-requests";
 
     public const ADMIN_CONTENT_SECURITY_POLICY = "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; style-src-elem 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://wbb.gov.lk https://www.wbb.gov.lk; connect-src 'self'; frame-src 'none'; worker-src 'self' blob:; upgrade-insecure-requests";
 
@@ -24,6 +24,8 @@ class EnforceHttpsAndSecurityHeaders
      */
     public function handle(Request $request, Closure $next): Response
     {
+        header_remove('X-Powered-By');
+
         if (app()->isLocal() && $request->getHost() === 'localhost') {
             // This Turnstile site key accepts 127.0.0.1 and rejects localhost.
             $port = $request->getPort();
@@ -123,8 +125,8 @@ class EnforceHttpsAndSecurityHeaders
     private function withLocalDevelopmentSources(string $policy): string
     {
         $policy = str_replace(' upgrade-insecure-requests', '', $policy);
-        $httpOrigins = 'http://localhost:* http://127.0.0.1:*';
-        $webSocketOrigins = 'ws://localhost:* ws://127.0.0.1:*';
+        $httpOrigins = 'http://127.0.0.1:5173';
+        $webSocketOrigins = 'ws://127.0.0.1:5173';
 
         foreach ([
             'script-src' => $httpOrigins,

@@ -4,6 +4,8 @@ namespace App\Providers;
 
 use App\Models\User;
 use App\Models\WelfareScheme;
+use App\Support\CmsUncompromisedVerifier;
+use Illuminate\Contracts\Validation\UncompromisedVerifier;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\URL;
@@ -14,18 +16,13 @@ use Illuminate\View\View as ViewContract;
 class AppServiceProvider extends ServiceProvider
 {
     /**
-     * Register any application services.
-     */
-    public function register(): void
-    {
-        //
-    }
-
-    /**
      * Bootstrap any application services.
      */
     public function boot(): void
     {
+        $this->app->loadDeferredProvider(UncompromisedVerifier::class);
+        $this->app->bind(UncompromisedVerifier::class, CmsUncompromisedVerifier::class);
+
         Schema::defaultStringLength(191);
         URL::defaults(['language' => config('app.locale', 'en')]);
 

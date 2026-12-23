@@ -1,9 +1,11 @@
 import { startAccessibilityTools } from './accessibility';
 import { refreshIcons } from './icons';
+import { startImageUploadPreviews } from './image-upload-preview';
 import { startVideoGallery } from './video-gallery';
 
 refreshIcons();
 startAccessibilityTools();
+startImageUploadPreviews();
 
 document.getElementById('mobile-menu-btn')?.addEventListener('click', () => {
     document.getElementById('mobile-menu')?.classList.toggle('hidden');
@@ -34,19 +36,29 @@ document.querySelectorAll('[data-important-information-toggle]').forEach((button
     });
 });
 
-const passwordInput = document.getElementById('password');
-const passwordVisibilityButton = document.getElementById('toggle-password-visibility');
-
-passwordVisibilityButton?.addEventListener('click', () => {
-    if (!passwordInput) {
+document.querySelectorAll('[data-password-visibility-toggle]').forEach((button) => {
+    if (!(button instanceof HTMLButtonElement)) {
         return;
     }
 
-    const isPasswordVisible = passwordInput.type === 'password';
-    passwordInput.type = isPasswordVisible ? 'text' : 'password';
-    passwordVisibilityButton.textContent = isPasswordVisible ? 'Hide' : 'Show';
-    passwordVisibilityButton.setAttribute('aria-label', isPasswordVisible ? 'Hide password' : 'Show password');
-    passwordVisibilityButton.setAttribute('aria-pressed', String(isPasswordVisible));
+    const passwordInputId = button.getAttribute('aria-controls');
+    const passwordInput = passwordInputId ? document.getElementById(passwordInputId) : null;
+
+    if (!(passwordInput instanceof HTMLInputElement)) {
+        return;
+    }
+
+    const passwordLabel = button.dataset.passwordLabel ?? 'password';
+
+    button.addEventListener('click', () => {
+        const isPasswordVisible = passwordInput.type === 'password';
+        const action = isPasswordVisible ? 'Hide' : 'Show';
+
+        passwordInput.type = isPasswordVisible ? 'text' : 'password';
+        button.textContent = isPasswordVisible ? 'Hide' : 'Show';
+        button.setAttribute('aria-label', `${action} ${passwordLabel}`);
+        button.setAttribute('aria-pressed', String(isPasswordVisible));
+    });
 });
 
 document.querySelectorAll('form[data-confirm]').forEach((form) => {
@@ -94,7 +106,7 @@ document.querySelectorAll('[data-open-extend-modal]').forEach((button) => {
         form.action = extendUrl;
         title.textContent = button.dataset.title ?? '';
         currentDeadline.textContent = displayDeadline || 'None';
-        deadlineInput.value = deadline;
+        deadlineInput.value = deadline || deadlineInput.defaultValue;
         modal.classList.remove('hidden');
     });
 });

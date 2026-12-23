@@ -22,6 +22,9 @@ class GovernmentAffiliationManagementTest extends TestCase
             ->assertSee('President of Sri Lanka')
             ->assertSee('Prof. Anil Jayantha Fernando')
             ->assertSee('Dr. Harshana Suriyapperuma')
+            ->assertSee('https://wbb.gov.lk/backend/assets/publications/web/DepMin2.jpg', false)
+            ->assertSee('https://wbb.gov.lk/backend/assets/publications/web/DepMin1.jpg', false)
+            ->assertDontSee('http://wbb.gov.lk/backend/assets/publications/web/DepMin', false)
             ->assertSee('Ministry of Finance, Planning and Economic Development');
         $this->assertDatabaseCount('government_affiliations', 3);
     }

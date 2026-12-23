@@ -23,9 +23,24 @@ class WbbPortalTest extends TestCase
         $response->assertSee('images/hero-bg.jpg', false);
         $response->assertSee('images/hero/sliderimgone.jpg', false);
         $response->assertSee('images/hero/sliderimgseven.jpg', false);
+        $response->assertSee('role="region" aria-roledescription="carousel"', false);
         $response->assertSee('data-conferbot-widget="6ae1a94e05846cdebc02a07a"', false);
-        $response->assertSee('Developed by WBB IT Team');
-        $response->assertSee('Developer - Avantha Jayathunga');
+    }
+
+    public function test_home_page_displays_each_disbursement_bank_logo(): void
+    {
+        $response = $this->get('/');
+
+        $response->assertOk();
+
+        foreach ([
+            'images/bank-of-ceylon.jpg',
+            'images/peoples-bank.jpg',
+            'images/national-savings-bank.png',
+            'images/regional-development-bank.jpg',
+        ] as $logoPath) {
+            $response->assertSee($logoPath, false);
+        }
     }
 
     public function test_social_media_links_appear_in_the_top_bar_and_footer(): void
@@ -60,6 +75,13 @@ class WbbPortalTest extends TestCase
         $this->assertGreaterThan($footerPosition, $loginLinkPosition);
     }
 
+    public function test_mobile_menu_button_has_an_accessible_name(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('id="mobile-menu-btn" aria-label="'.__('site.nav.open_menu').'"', false);
+    }
+
     public function test_homepage_displays_key_documents_before_upcoming_events(): void
     {
         $this->get('/')
@@ -87,7 +109,19 @@ class WbbPortalTest extends TestCase
         $response->assertSee(__('site.nav.what_is_social_registry'));
         $response->assertSee(__('site.nav.scope_and_coverage'));
         $response->assertSee(__('site.nav.inclusion_criteria'));
-        $response->assertDontSee('https://eservices.wbb.gov.lk/aswesuma/2025', false);
+        $inclusionCriteriaLink = route('social-registry').'#inclusion-criteria';
+        $mobileMenuStart = strpos($response->getContent(), 'id="mobile-menu"');
+        $this->assertNotFalse($mobileMenuStart);
+        $mobileMenu = substr($response->getContent(), $mobileMenuStart);
+        $inclusionCriteriaPosition = strpos($mobileMenu, 'href="'.$inclusionCriteriaLink.'"');
+        $this->assertNotFalse($inclusionCriteriaPosition);
+        $inclusionCriteriaTagEnd = strpos($mobileMenu, '>', $inclusionCriteriaPosition);
+        $this->assertNotFalse($inclusionCriteriaTagEnd);
+        $this->assertStringContainsString(
+            'pl-10',
+            substr($mobileMenu, $inclusionCriteriaPosition, $inclusionCriteriaTagEnd - $inclusionCriteriaPosition)
+        );
+        $response->assertSee('https://eservices.wbb.gov.lk/aswesuma/2025', false);
         $response->assertSee('https://eservices.wbb.gov.lk/"', false);
         $response->assertSee('https://iwms.wbb.gov.lk/household/search', false);
         $response->assertSee(route('faq'), false);
@@ -388,11 +422,9 @@ class WbbPortalTest extends TestCase
     {
         $this->get('/')
             ->assertOk()
-            ->assertSee('Accessibility Tools')
-            ->assertSee('Increase Text')
-            ->assertSee('Read Page')
-            ->assertSee('id="accessibility-tools"', false)
-            ->assertSee('wbb-accessibility', false);
+            ->assertSee(__('site.accessibility.title'))
+            ->assertSee(__('site.accessibility.increase_text'))
+            ->assertSee('id="accessibility-tools"', false);
 
         $this->withSession(['locale' => 'si'])->get('/')
             ->assertOk()
@@ -407,6 +439,13 @@ class WbbPortalTest extends TestCase
         $this->get('/admin/login')
             ->assertOk()
             ->assertDontSee('id="accessibility-tools"', false);
+    }
+
+    public function test_frontend_accessibility_bootstrap_is_not_rendered_inline(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertDontSee('var saved = JSON.parse(localStorage.getItem', false);
     }
 
     public function test_admin_login_and_dashboard_access(): void

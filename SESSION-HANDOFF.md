@@ -4,55 +4,45 @@ Saved 4 Nov 2026. No application code has been changed for these findings. Conti
 
 ## Where things stand
 
-1. A source review of the Laravel CMS and public site is recorded in `SECURITY-FINDINGS.md`. Ten findings: 3 high, 5 medium, 2 low. None are fixed.
-2. Finding 1 was reviewed in detail against Laravel 12.70.2 and the OpenShift HAProxy router. The proposal below is waiting for approval before implementation.
+1. A source review of the Laravel CMS and public site is recorded in `SECURITY-FINDINGS.md`. Ten findings: 3 high, 5 medium, 2 low.
+2. Finding 1 has application-level fail-closed changes and regression tests. OpenShift proxy configuration and trusted source ranges still need to be verified before deployment.
 3. The repository has no Route, IngressController, or NetworkPolicy. Do not guess OpenShift router IP addresses or CIDR ranges.
 4. Do not change database, session, EFS, or deployment settings as part of finding 1.
 
 ## Next step
 
-Implement finding 1 only after the proposal in this file is accepted. Leave findings 2–10 unchanged until asked.
+Identify the internal router source IP/CIDR seen by the application, set `TRUSTED_PROXIES` to that explicit value, and verify the OpenShift forwarded-header policy before deployment. Leave findings 2–10 unchanged until asked.
 
-## Finding 1 proposal
+## Finding 1: proxy trust
 
-`trustProxies(at: '*')` in `bootstrap/app.php` marks `REMOTE_ADDR` as the trusted proxy. Forwarded headers are accepted from whoever opens that connection. Symfony drops trusted proxies from the right of `X-Forwarded-For`, so the OpenShift router’s default `append` mode still yields the address the router added. Direct access to the pod or Service, and the router `if-none` mode, honor a client-supplied address. `EnforceHttpsAndSecurityHeaders` also reads the raw `X-Forwarded-Proto` header. Signed URLs use the request root; `URL::forceRootUrl()` is not set. The production session cookie is already `Secure` because `APP_ENV` is `production`.
+Wildcard proxy trust previously accepted forwarded headers from any connecting peer. The app now rejects wildcard trust and defaults to trusting no proxies. `EnforceHttpsAndSecurityHeaders` uses `$request->isSecure()`, and `AppServiceProvider` already forces production URL generation to `APP_URL`. The remaining deployment risk is that OpenShift edge TLS may cause redirect loops, and IP rate limits may group visitors under the router IP, until the app trusts the correct internal router source IP/CIDR. The public ingress IP is not needed; use the router address as seen by the application.
 
-### Application changes to make
-
-Add `config/trustedproxy.php`:
+### Application changes implemented
 
 ```php
 <?php
 
 $proxies = env('TRUSTED_PROXIES');
 
-if ($proxies === '*' || $proxies === '**') {
-    throw new RuntimeException('TRUSTED_PROXIES must list explicit IP addresses or CIDR ranges.');
+if (is_string($proxies) && trim($proxies) !== '') {
+    $proxies = array_values(array_filter(
+        array_map('trim', explode(',', $proxies)),
+        static fn (string $proxy): bool => $proxy !== '',
+    ));
+
+    if (in_array('*', $proxies, true) || in_array('**', $proxies, true)) {
+        throw new RuntimeException('TRUSTED_PROXIES must contain explicit proxy IP addresses or CIDR ranges.');
+    }
+} else {
+    $proxies = null;
 }
 
 return [
-    'proxies' => filled($proxies) ? $proxies : null,
+    'proxies' => $proxies ?: null,
 ];
 ```
 
-In `bootstrap/app.php`, remove `at: '*'` and keep these headers:
-
-```php
-$middleware->trustProxies(
-    headers: Request::HEADER_X_FORWARDED_FOR
-        | Request::HEADER_X_FORWARDED_HOST
-        | Request::HEADER_X_FORWARDED_PORT
-        | Request::HEADER_X_FORWARDED_PROTO,
-);
-```
-
-Laravel already uses `config('trustedproxy.proxies')` when no `at` list is passed. An empty `TRUSTED_PROXIES` trusts nobody.
-
-In `EnforceHttpsAndSecurityHeaders`, set `$isReallySecure` from `$request->isSecure()` only. Keep redirecting to `config('app.url')` when that value is set.
-
-In production, `AppServiceProvider` should call `URL::forceRootUrl(config('app.url'))` and, when `APP_URL` is https, `URL::forceScheme('https')`.
-
-Add `TRUSTED_PROXIES=` to `.env.example`. The value is a comma-separated list of observed router source addresses or CIDRs. Leave it empty until those addresses are observed on the cluster.
+The config rejects `*`/`**` and treats an empty `TRUSTED_PROXIES` as trusting no proxies. `bootstrap/app.php` reads the config without hard-coding a proxy address. `EnforceHttpsAndSecurityHeaders` uses `$request->isSecure()`, and `AppServiceProvider` already forces production URL generation to `APP_URL`. `.env.example` documents the empty fail-closed default.
 
 ### OpenShift checks before deploy
 
@@ -73,16 +63,9 @@ Cluster settings, not repo files:
 
 An empty `TRUSTED_PROXIES` behind edge TLS redirects forever, because the pod sees HTTP and the router connects over HTTP again.
 
-### Tests to add
+### Regression tests implemented
 
-Extend `tests/Feature/SecurityHeadersTest.php`:
-
-- Production HTTP with no forwarded headers still returns 301 to the `APP_URL` host.
-- `X-Forwarded-Proto: https` from an address outside `TRUSTED_PROXIES` still returns 301 and does not set HSTS.
-- The same header from an address inside `TRUSTED_PROXIES` returns 200 and sets HSTS.
-- `X-Forwarded-For: 203.0.113.50` from an untrusted peer leaves the rate-limit key as `REMOTE_ADDR`.
-- A signed verification URL generated with `X-Forwarded-Host: evil.example` uses the `APP_URL` host.
-- `TRUSTED_PROXIES=*` fails while the config file loads.
+`tests/Feature/SecurityHeadersTest.php` covers the no-proxy default ignoring spoofed forwarded HTTPS, trusted-proxy HTTPS recognition, untrusted forwarded client IP/host, and rejection of wildcard proxy configuration. The suite also retains production HTTP redirect and URL host checks.
 
 After deploy, with the router on `replace` and `TRUSTED_PROXIES` set to the observed router source: the public HTTPS route loads, the session cookie is `Secure`, and a canary `X-Forwarded-For` plus `X-Forwarded-Proto: http` does not change the scheme or client IP.
 
@@ -90,7 +73,7 @@ After deploy, with the router on `replace` and `TRUSTED_PROXIES` set to the obse
 
 | Item | Severity | Status |
 |---|---|---|
-| 1. Trusted proxies | High | Reviewed. Proposal in this file. Not implemented. |
+| 1. Trusted proxies | High | App hardened; trusted OpenShift router range and forwarded-header policy still need deployment verification. |
 | 2. Unpinned unpkg and Conferbot scripts | High | Open |
 | 3. Public disk leaves unpublished files online | High | Open |
 | 4. Locale switch follows an external Referer | Medium | Open |

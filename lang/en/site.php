@@ -102,6 +102,7 @@ return [
         'media_press' => 'Media & Press',
         'contact_us' => 'Contact Us',
         'search' => 'Search',
+        'open_menu' => 'Open navigation menu',
     ],
     'cookies' => [
         'title' => 'Cookie notice',

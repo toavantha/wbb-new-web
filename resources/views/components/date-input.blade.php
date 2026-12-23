@@ -1,4 +1,11 @@
-@props(['value' => null])
+@props([
+    'value' => null,
+    'defaultToday' => true,
+])
+
+@php
+    $value = $value ?? ($defaultToday ? now() : null);
+@endphp
 
 <input
     type="date"

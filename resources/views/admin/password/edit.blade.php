@@ -23,20 +23,29 @@
 
             <div>
                 <label for="current_password" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">Current Password</label>
-                <input type="password" name="current_password" id="current_password" required autocomplete="current-password" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm focus:border-wbb-600 focus:ring-2 focus:ring-wbb-600">
+                <div class="relative">
+                    <input type="password" name="current_password" id="current_password" required autocomplete="current-password" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 pr-16 text-sm focus:border-wbb-600 focus:ring-2 focus:ring-wbb-600">
+                    <button type="button" aria-controls="current_password" aria-label="Show current password" aria-pressed="false" data-password-visibility-toggle data-password-label="current password" class="absolute inset-y-0 right-3 flex items-center text-xs font-semibold text-wbb-700 hover:text-wbb-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-wbb-600 rounded">Show</button>
+                </div>
                 @error('current_password')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
             </div>
 
             <div>
                 <label for="password" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">New Password</label>
-                <input type="password" name="password" id="password" required minlength="8" autocomplete="new-password" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm focus:border-wbb-600 focus:ring-2 focus:ring-wbb-600">
-                <p class="mt-1 text-xs text-slate-500">Must be at least 8 characters and different from your current password.</p>
+                <div class="relative">
+                    <input type="password" name="password" id="password" required minlength="12" autocomplete="new-password" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 pr-16 text-sm focus:border-wbb-600 focus:ring-2 focus:ring-wbb-600">
+                    <button type="button" aria-controls="password" aria-label="Show new password" aria-pressed="false" data-password-visibility-toggle data-password-label="new password" class="absolute inset-y-0 right-3 flex items-center text-xs font-semibold text-wbb-700 hover:text-wbb-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-wbb-600 rounded">Show</button>
+                </div>
+                <p class="mt-1 text-xs text-slate-500">At least 12 characters with upper- and lowercase letters, a number, and a symbol. It must differ from your current password and must not appear in known breaches.</p>
                 @error('password')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
             </div>
 
             <div>
                 <label for="password_confirmation" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">Confirm New Password</label>
-                <input type="password" name="password_confirmation" id="password_confirmation" required minlength="8" autocomplete="new-password" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm focus:border-wbb-600 focus:ring-2 focus:ring-wbb-600">
+                <div class="relative">
+                    <input type="password" name="password_confirmation" id="password_confirmation" required minlength="12" autocomplete="new-password" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 pr-16 text-sm focus:border-wbb-600 focus:ring-2 focus:ring-wbb-600">
+                    <button type="button" aria-controls="password_confirmation" aria-label="Show password confirmation" aria-pressed="false" data-password-visibility-toggle data-password-label="password confirmation" class="absolute inset-y-0 right-3 flex items-center text-xs font-semibold text-wbb-700 hover:text-wbb-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-wbb-600 rounded">Show</button>
+                </div>
             </div>
 
             <div class="flex justify-end border-t border-slate-100 pt-4">
