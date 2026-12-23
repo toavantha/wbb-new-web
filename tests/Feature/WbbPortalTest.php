@@ -28,6 +28,22 @@ class WbbPortalTest extends TestCase
         $response->assertSee('Developer - Avantha Jayathunga');
     }
 
+    public function test_social_media_links_appear_in_the_top_bar_and_footer(): void
+    {
+        $response = $this->get('/');
+        $response->assertOk();
+
+        $html = $response->getContent();
+
+        foreach ([
+            'facebook' => 'https://www.facebook.com/p/Welfare-Benefits-Board-100086129425425/',
+            'youtube' => 'https://www.youtube.com/@welfarebenefitboardlk8935',
+        ] as $icon => $url) {
+            $this->assertSame(2, substr_count($html, 'href="'.$url.'"'));
+            $this->assertSame(2, substr_count($html, 'data-lucide="'.$icon.'"'));
+        }
+    }
+
     public function test_cms_login_link_is_only_in_the_footer(): void
     {
         $response = $this->get('/');

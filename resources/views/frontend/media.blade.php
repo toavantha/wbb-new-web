@@ -4,20 +4,24 @@
 
 @section('content')
 <!-- Page Header -->
-<div class="bg-gradient-to-r from-wbb-gradient-edge via-wbb-gradient-mid to-wbb-gradient-edge text-white py-12 lg:py-14 border-b border-slate-800">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="wbb-page-hero relative overflow-hidden py-14 text-white lg:py-16">
+    @include('frontend.partials.page-hero-bg')
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="max-w-3xl">
-            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold tracking-widest uppercase bg-amber-400/15 text-amber-300 border border-amber-400/30 mb-3">{{ __('site.media.public_information') }}</span>
-            <h1 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">{{ __('site.media.heading') }}</h1>
-            <p class="text-sm sm:text-base text-slate-200 mt-2 leading-relaxed">
+            <span class="mb-4 inline-flex items-center gap-2 rounded-full border border-amber-300/35 bg-amber-400/15 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-amber-200 backdrop-blur-xs">
+                <i data-lucide="newspaper" class="h-3.5 w-3.5 text-amber-300" aria-hidden="true"></i>
+                <span>{{ __('site.media.public_information') }}</span>
+            </span>
+            <h1 class="text-3xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-5xl">{{ __('site.media.heading') }}</h1>
+            <p class="mt-3 text-sm leading-relaxed text-sky-100/90 sm:text-base">
                 {{ __('site.media.summary') }}
             </p>
         </div>
     </div>
 </div>
 
-<section class="py-12 bg-slate-50 min-h-[600px]">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<section class="wbb-page-canvas min-h-[600px] py-14">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         @php
             $searchQuery = array_filter([
                 'name' => $name !== '' ? $name : null,
@@ -28,23 +32,23 @@
         @endphp
 
         <!-- Category Filter -->
-        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs mb-8 flex flex-col gap-4">
+        <div class="mb-8 flex flex-col gap-5 rounded-3xl border border-blue-200/70 bg-white/95 p-6 shadow-md backdrop-blur-xs">
             <div class="flex flex-wrap items-center gap-2">
-                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider mr-2">{{ __('site.media.filter') }}</span>
-                <a href="{{ route('media', $searchQuery) }}" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition {{ $status !== 'archived' && (! $category || $category === 'All') ? 'bg-wbb-800 text-white shadow-xs' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' }}">
+                <span class="mr-2 text-xs font-extrabold uppercase tracking-wider text-wbb-800">{{ __('site.media.filter') }}</span>
+                <a href="{{ route('media', $searchQuery) }}" class="rounded-full px-4 py-1.5 text-xs font-bold transition {{ $status !== 'archived' && (! $category || $category === 'All') ? 'bg-gradient-to-r from-wbb-900 to-teal-700 text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-blue-50 hover:text-wbb-800' }}">
                     {{ __('site.media.categories.all') }}
                 </a>
                 @foreach($categories as $cat)
-                    <a href="{{ route('media', [...$searchQuery, 'category' => $cat]) }}" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition {{ $status !== 'archived' && $category === $cat ? 'bg-wbb-800 text-white shadow-xs' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' }}">
+                    <a href="{{ route('media', [...$searchQuery, 'category' => $cat]) }}" class="rounded-full px-4 py-1.5 text-xs font-bold transition {{ $status !== 'archived' && $category === $cat ? 'bg-gradient-to-r from-wbb-900 to-teal-700 text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-blue-50 hover:text-wbb-800' }}">
                         {{ \App\Models\NewsItem::categoryLabelFor($cat) }}
                     </a>
                 @endforeach
-                <a href="{{ route('media', [...$searchQuery, 'status' => 'archived']) }}" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition {{ $status === 'archived' ? 'bg-wbb-800 text-white shadow-xs' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' }}">
+                <a href="{{ route('media', [...$searchQuery, 'status' => 'archived']) }}" class="rounded-full px-4 py-1.5 text-xs font-bold transition {{ $status === 'archived' ? 'bg-gradient-to-r from-amber-500 to-[#cd7213] text-wbb-950 shadow-sm' : 'bg-amber-50 text-[#7c3b06] ring-1 ring-amber-200 hover:bg-amber-100' }}">
                     {{ __('site.media.categories.archived_news') }}
                 </a>
             </div>
 
-            <form action="{{ route('media') }}" method="GET" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12 lg:items-end">
+            <form action="{{ route('media') }}" method="GET" class="grid grid-cols-1 gap-3 border-t border-slate-100 pt-4 sm:grid-cols-2 lg:grid-cols-12 lg:items-end">
                 @if($status === 'archived')
                     <input type="hidden" name="status" value="archived">
                 @elseif(is_string($category) && $category !== '' && $category !== 'All')
@@ -52,23 +56,23 @@
                 @endif
 
                 <div class="flex flex-col gap-1 lg:col-span-4">
-                    <label for="news-name" class="text-xs font-bold text-slate-500">{{ __('site.media.search_name') }}</label>
-                    <input id="news-name" type="search" name="name" value="{{ old('name', $name) }}" maxlength="200" placeholder="{{ __('site.media.search_name_placeholder') }}" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:border-wbb-600 focus:ring-2 focus:ring-wbb-600">
+                    <label for="news-name" class="text-xs font-bold text-slate-600">{{ __('site.media.search_name') }}</label>
+                    <input id="news-name" type="search" name="name" value="{{ old('name', $name) }}" maxlength="200" placeholder="{{ __('site.media.search_name_placeholder') }}" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-800 transition focus:border-wbb-600 focus:bg-white focus:ring-2 focus:ring-wbb-600">
                 </div>
                 <div class="flex flex-col gap-1 lg:col-span-3">
-                    <label for="news-date-from" class="text-xs font-bold text-slate-500">{{ __('site.media.date_from') }}</label>
-                    <x-date-input id="news-date-from" name="date_from" :value="old('date_from', $dateFrom)" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:border-wbb-600 focus:ring-2 focus:ring-wbb-600" />
+                    <label for="news-date-from" class="text-xs font-bold text-slate-600">{{ __('site.media.date_from') }}</label>
+                    <x-date-input id="news-date-from" name="date_from" :value="old('date_from', $dateFrom)" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-800 transition focus:border-wbb-600 focus:bg-white focus:ring-2 focus:ring-wbb-600" />
                 </div>
                 <div class="flex flex-col gap-1 lg:col-span-3">
-                    <label for="news-date-to" class="text-xs font-bold text-slate-500">{{ __('site.media.date_to') }}</label>
-                    <x-date-input id="news-date-to" name="date_to" :value="old('date_to', $dateTo)" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:border-wbb-600 focus:ring-2 focus:ring-wbb-600" />
+                    <label for="news-date-to" class="text-xs font-bold text-slate-600">{{ __('site.media.date_to') }}</label>
+                    <x-date-input id="news-date-to" name="date_to" :value="old('date_to', $dateTo)" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-800 transition focus:border-wbb-600 focus:bg-white focus:ring-2 focus:ring-wbb-600" />
                 </div>
                 <div class="flex gap-2 lg:col-span-2">
-                    <button type="submit" class="inline-flex flex-1 items-center justify-center rounded-xl bg-wbb-800 px-4 py-2 text-xs font-bold text-white transition hover:bg-wbb-700">
+                    <button type="submit" class="inline-flex flex-1 items-center justify-center rounded-xl bg-gradient-to-r from-wbb-900 to-wbb-700 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:brightness-110">
                         {{ __('site.media.search') }}
                     </button>
                     @if($hasSearch)
-                        <a href="{{ route('media', array_filter(['status' => $status === 'archived' ? 'archived' : null, 'category' => $status !== 'archived' && is_string($category) && $category !== '' && $category !== 'All' ? $category : null])) }}" class="inline-flex flex-1 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-100">
+                        <a href="{{ route('media', array_filter(['status' => $status === 'archived' ? 'archived' : null, 'category' => $status !== 'archived' && is_string($category) && $category !== '' && $category !== 'All' ? $category : null])) }}" class="inline-flex flex-1 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 transition hover:bg-slate-100">
                             {{ __('site.media.clear') }}
                         </a>
                     @endif
@@ -76,7 +80,7 @@
             </form>
 
             @if($errors->any())
-                <div class="flex flex-col gap-1 text-xs font-semibold text-rose-700">
+                <div class="flex flex-col gap-1 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-semibold text-rose-700">
                     @foreach($errors->all() as $error)
                         <p>{{ $error }}</p>
                     @endforeach
@@ -85,39 +89,60 @@
         </div>
 
         <!-- News Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             @forelse($news as $item)
-                <article class="bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-xs hover:shadow-md transition flex flex-col justify-between group">
+                @php
+                    $newsBadgeClass = match ($item->category) {
+                        'Press Release' => 'bg-indigo-600 text-white',
+                        'Notice' => 'bg-amber-400 text-wbb-950',
+                        'Workshop' => 'bg-teal-600 text-white',
+                        default => 'bg-wbb-900 text-amber-300',
+                    };
+                    $newsAccentBar = match ($item->category) {
+                        'Press Release' => 'from-indigo-500 to-purple-500',
+                        'Notice' => 'from-amber-400 to-[#cd7213]',
+                        'Workshop' => 'from-teal-500 to-emerald-500',
+                        default => 'from-wbb-800 to-blue-500',
+                    };
+                @endphp
+                <article class="home-section-card group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-sm hover:border-blue-200 hover:shadow-xl">
+                    <div class="absolute inset-x-0 top-0 z-10 h-1 bg-gradient-to-r {{ $newsAccentBar }}" aria-hidden="true"></div>
                     <div>
-                        <div class="h-48 bg-slate-200 overflow-hidden relative">
-                            <img src="{{ $item->localizedMainImageUrl() ?? 'http://wbb.gov.lk/assets/img/sliderimgone.jpg' }}" alt="{{ $item->localized('title') }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
-                            <span class="absolute top-3 left-3 bg-wbb-900/90 text-amber-300 text-[10px] font-bold px-2.5 py-1 rounded-md backdrop-blur-xs">
+                        <div class="relative h-52 overflow-hidden bg-slate-200">
+                            <img src="{{ $item->localizedMainImageUrl() ?? asset('images/hero/sliderimgone.jpg') }}" alt="{{ $item->localized('title') }}" class="h-full w-full object-cover transition duration-500 group-hover:scale-105">
+                            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/50 via-transparent to-transparent" aria-hidden="true"></div>
+                            <span class="absolute top-4 left-4 rounded-full px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider shadow-md {{ $newsBadgeClass }}">
                                 {{ $item->categoryLabel() }}
+                            </span>
+                            <span class="absolute right-4 bottom-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-bold text-slate-800 shadow-md backdrop-blur-xs">
+                                <i data-lucide="calendar" class="h-3.5 w-3.5 text-wbb-700" aria-hidden="true"></i>
+                                <span>{{ $item->published_date ? $item->published_date->format('d/m/Y') : __('site.media.recent') }}</span>
                             </span>
                         </div>
                         <div class="p-6">
-                            <div class="text-[11px] text-slate-400 font-medium mb-1.5 flex items-center gap-1">
-                                <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
-                                <span>{{ $item->published_date ? $item->published_date->format('d/m/Y') : __('site.media.recent') }}</span>
-                            </div>
-                            <h3 class="font-bold text-base text-slate-900 mb-2 line-clamp-2 group-hover:text-wbb-700 transition">
+                            <h3 class="mb-2.5 line-clamp-2 text-base font-extrabold leading-snug text-slate-900 transition group-hover:text-wbb-700 sm:text-lg">
                                 <a href="{{ route('media.detail', $item->slug) }}">{{ $item->localized('title') }}</a>
                             </h3>
-                            <p class="text-xs text-slate-600 line-clamp-3 leading-relaxed">
+                            <p class="line-clamp-3 text-sm leading-relaxed text-slate-600">
                                 {{ $item->localized('excerpt') }}
                             </p>
                         </div>
                     </div>
-                    <div class="p-6 pt-0">
-                        <a href="{{ route('media.detail', $item->slug) }}" class="inline-flex items-center gap-1.5 text-xs font-bold text-wbb-700 hover:text-wbb-900">
+                    <div class="border-t border-slate-100 px-6 py-4">
+                        <a href="{{ route('media.detail', $item->slug) }}" class="inline-flex items-center gap-1.5 text-xs font-extrabold text-wbb-700 transition group-hover:text-teal-700">
                             <span>{{ __('site.media.read_full') }}</span>
-                            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                            <i data-lucide="arrow-right" class="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"></i>
                         </a>
                     </div>
                 </article>
             @empty
-                <div class="col-span-3 text-center py-12 text-slate-500 text-sm">
-                    {{ $hasSearch ? __('site.media.empty_search') : ($status === 'archived' ? __('site.media.empty_archived') : __('site.media.empty')) }}
+                <div class="col-span-full rounded-3xl border border-dashed border-slate-300 bg-white/90 px-6 py-14 text-center shadow-xs">
+                    <span class="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-100 text-wbb-700">
+                        <i data-lucide="newspaper" class="h-7 w-7" aria-hidden="true"></i>
+                    </span>
+                    <p class="text-sm font-semibold text-slate-600">
+                        {{ $hasSearch ? __('site.media.empty_search') : ($status === 'archived' ? __('site.media.empty_archived') : __('site.media.empty')) }}
+                    </p>
                 </div>
             @endforelse
         </div>

@@ -80,6 +80,19 @@
 
                 <span class="text-slate-600">|</span>
 
+                <div class="flex items-center gap-1">
+                    <a href="https://www.facebook.com/p/Welfare-Benefits-Board-100086129425425/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook"
+                        class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-300 transition hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400">
+                        <i data-lucide="facebook" class="h-4 w-4" aria-hidden="true"></i>
+                    </a>
+                    <a href="https://www.youtube.com/@welfarebenefitboardlk8935" target="_blank" rel="noopener noreferrer" aria-label="YouTube" title="YouTube"
+                        class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-300 transition hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400">
+                        <i data-lucide="youtube" class="h-4 w-4" aria-hidden="true"></i>
+                    </a>
+                </div>
+
+                <span class="text-slate-600">|</span>
+
                 <!-- Trilingual Switcher -->
                 <div class="flex items-center gap-1 text-[11px] font-medium">
                     <span class="text-slate-400 mr-1">{{ __('site.language') }}:</span>
@@ -98,6 +111,7 @@
     <!-- Main Navigation Header -->
     @php
         $isTamilNav = app()->getLocale() === 'ta';
+        $isSinhalaNav = app()->getLocale() === 'si';
         $schemeNavChildren = $navigationSchemeLinks ?? [];
         $schemesNavLink = [
             'href' => route('schemes'),
@@ -151,9 +165,9 @@
                                 'label' => __('site.nav.what_is_social_registry'),
                                 'children' => [
                                     ['href' => route('social-registry').'#scope-and-coverage', 'active' => false, 'label' => __('site.nav.scope_and_coverage')],
-                                    ['href' => route('social-registry').'#inclusion-criteria', 'active' => false, 'label' => __('site.nav.inclusion_criteria')],
                                 ],
                             ],
+                            ['href' => route('social-registry').'#inclusion-criteria', 'active' => false, 'label' => __('site.nav.inclusion_criteria')],
                         ],
                     ],
                     ['href' => route('faq'), 'active' => request()->routeIs('faq'), 'label' => __('site.nav.faq')],
@@ -177,7 +191,7 @@
                 ],
             ],
             [
-                'label' => __('site.nav.rti'),
+                'label' => __('site.nav.rti_short'),
                 'active' => request()->routeIs('rti.*'),
                 'align' => 'left',
                 'children' => [
@@ -202,7 +216,7 @@
                 </a>
 
                 <!-- Desktop Navigation Menu -->
-                <nav class="hidden font-semibold text-slate-700 lg:ml-auto lg:flex lg:flex-nowrap lg:items-center lg:justify-end {{ $isTamilNav ? 'min-w-0 gap-0.5 text-center text-[11px] leading-tight xl:text-xs' : 'gap-0 whitespace-nowrap text-xs xl:text-[13px]' }}">
+                <nav class="hidden font-semibold text-slate-700 lg:ml-auto lg:flex lg:flex-nowrap lg:items-center lg:justify-end {{ $isTamilNav ? 'min-w-0 gap-0.5 text-center text-[11px] leading-tight xl:text-xs' : ($isSinhalaNav ? 'min-w-0 gap-0.5 text-center text-[10px] leading-tight xl:text-[11px]' : 'gap-0 whitespace-nowrap text-xs xl:text-[13px]') }}">
                     @foreach($desktopNavLinks as $navLink)
                         @if(isset($navLink['children']))
                             <div class="group relative">
@@ -334,7 +348,7 @@
                 class="block px-3 py-2 pl-6 rounded-md text-sm font-medium text-slate-700 hover:bg-blue-50 hover:text-wbb-700">{{ __('site.nav.newsletter') }}</a>
             <a href="{{ route('videos') }}"
                 class="block px-3 py-2 pl-6 rounded-md text-sm font-medium text-slate-700 hover:bg-blue-50 hover:text-wbb-700">{{ __('site.nav.video_gallery') }}</a>
-            <div class="px-3 py-2 font-bold text-slate-700">{{ __('site.nav.rti') }}</div>
+            <div class="px-3 py-2 font-bold text-slate-700">{{ __('site.nav.rti_short') }}</div>
             <a href="{{ route('rti.act') }}"
                 class="block px-3 py-2 pl-6 rounded-md text-sm font-medium text-slate-700 hover:bg-blue-50 hover:text-wbb-700">{{ __('site.nav.rti_act') }}</a>
             <a href="{{ route('rti.regulations') }}"
@@ -441,6 +455,16 @@
                     <p class="text-xs leading-relaxed text-slate-400">
                         {{ __('site.footer.established') }}
                     </p>
+                    <nav aria-label="Social media" class="flex items-center gap-2 pt-1">
+                        <a href="https://www.facebook.com/p/Welfare-Benefits-Board-100086129425425/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook"
+                            class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-700 bg-slate-800 text-slate-300 transition hover:border-amber-400 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400">
+                            <i data-lucide="facebook" class="h-4 w-4" aria-hidden="true"></i>
+                        </a>
+                        <a href="https://www.youtube.com/@welfarebenefitboardlk8935" target="_blank" rel="noopener noreferrer" aria-label="YouTube" title="YouTube"
+                            class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-700 bg-slate-800 text-slate-300 transition hover:border-amber-400 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400">
+                            <i data-lucide="youtube" class="h-4 w-4" aria-hidden="true"></i>
+                        </a>
+                    </nav>
                     <div class="pt-2 text-xs text-slate-300">
                         <div class="font-semibold text-white mb-1">{{ __('site.footer.bank_partners') }}</div>
                         <div class="flex flex-wrap gap-2 text-[11px]">

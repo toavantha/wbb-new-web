@@ -61,20 +61,10 @@
                 <span>{{ __('site.accessibility.readable_font') }}</span>
             </button>
 
-            <div class="grid grid-cols-3 gap-2">
-                <button type="button" data-a11y-action="read" aria-pressed="false" class="flex flex-col items-center justify-center gap-1 rounded-xl bg-wbb-800 px-2 py-3 text-center text-xs font-semibold leading-tight transition hover:bg-wbb-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400 aria-pressed:bg-amber-400 aria-pressed:text-wbb-950">
-                    <i data-lucide="volume-2" class="h-4 w-4" aria-hidden="true"></i>
-                    <span>{{ __('site.accessibility.read_page') }}</span>
-                </button>
-                <button type="button" data-a11y-action="stop" class="flex flex-col items-center justify-center gap-1 rounded-xl bg-wbb-800 px-2 py-3 text-center text-xs font-semibold leading-tight transition hover:bg-wbb-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400">
-                    <i data-lucide="circle-stop" class="h-4 w-4" aria-hidden="true"></i>
-                    <span>{{ __('site.accessibility.stop') }}</span>
-                </button>
-                <button type="button" data-a11y-action="reset" class="flex flex-col items-center justify-center gap-1 rounded-xl bg-wbb-800 px-2 py-3 text-center text-xs font-semibold leading-tight transition hover:bg-wbb-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400">
-                    <i data-lucide="rotate-ccw" class="h-4 w-4" aria-hidden="true"></i>
-                    <span>{{ __('site.accessibility.reset') }}</span>
-                </button>
-            </div>
+            <button type="button" data-a11y-action="reset" class="flex w-full flex-col items-center justify-center gap-1 rounded-xl bg-wbb-800 px-2 py-3 text-center text-xs font-semibold leading-tight transition hover:bg-wbb-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400">
+                <i data-lucide="rotate-ccw" class="h-4 w-4" aria-hidden="true"></i>
+                <span>{{ __('site.accessibility.reset') }}</span>
+            </button>
         </div>
     </div>
 
