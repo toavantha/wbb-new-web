@@ -85,7 +85,7 @@
                     <i data-lucide="calendar" class="h-7 w-7"></i>
                 </span>
                 <h2 class="text-lg font-extrabold text-slate-900">{{ __('site.events.'.($activeTab === 'past' ? 'past_empty' : 'current_empty')) }}</h2>
-                <p class="mx-auto mt-1 max-w-md text-xs text-slate-500">{{ __('site.events.'.($activeTab === 'past' ? 'past_empty_text' : 'current_empty_text')) }}</p>
+                <p class="mx-auto mt-1 max-w-md text-sm text-slate-600">{{ __('site.events.'.($activeTab === 'past' ? 'past_empty_text' : 'current_empty_text')) }}</p>
             </div>
         @endif
     </div>

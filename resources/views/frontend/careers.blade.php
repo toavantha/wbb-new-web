@@ -107,7 +107,7 @@
                     <i data-lucide="briefcase" class="h-7 w-7"></i>
                 </span>
                 <h2 class="text-lg font-extrabold text-slate-900">{{ $status === 'expired' ? __('site.careers.none_expired') : __('site.careers.none') }}</h2>
-                <p class="mx-auto mt-1 max-w-md text-xs text-slate-500">
+                <p class="mx-auto mt-1 max-w-md text-sm text-slate-600">
                     {{ $status === 'expired' ? __('site.careers.none_expired_text') : __('site.careers.none_text') }}
                 </p>
             </div>

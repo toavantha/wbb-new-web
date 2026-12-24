@@ -285,7 +285,7 @@
                 <h2 class="text-lg font-extrabold text-slate-900">
                     {{ $status === 'current' ? __('site.procurements.no_current') : __('site.procurements.no_expired') }}
                 </h2>
-                <p class="mx-auto mt-1 max-w-md text-xs text-slate-500">
+                <p class="mx-auto mt-1 max-w-md text-sm text-slate-600">
                     {{ __('site.procurements.summary') }}
                 </p>
             </div>

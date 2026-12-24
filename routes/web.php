@@ -35,6 +35,7 @@ use App\Http\Controllers\Admin\WelfareSchemeController as AdminWelfareSchemeCont
 use App\Http\Controllers\CareerController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\ContractAwardController;
+use App\Http\Controllers\CspReportController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\FaqController;
 use App\Http\Controllers\HomeController;
@@ -116,6 +117,9 @@ Route::prefix('{language}')
     });
 
 Route::get('/', [LocaleController::class, 'root']);
+Route::post('/csp-reports', CspReportController::class)
+    ->middleware('throttle:60,1')
+    ->name('csp-reports');
 Route::get('/sitemap.xml', [SitemapController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
 Route::get('/locale/{lang}', [LocaleController::class, 'switch'])

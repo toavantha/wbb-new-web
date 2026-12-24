@@ -63,7 +63,7 @@
                                 {{ $item->title }}
                             </h2>
                             @if($item->description)
-                                <p class="mb-4 text-xs leading-relaxed text-slate-600">{{ $item->description }}</p>
+                                <p class="mb-4 text-sm leading-relaxed text-slate-600">{{ $item->description }}</p>
                             @endif
                         </div>
                         <div class="flex items-center justify-between border-t border-slate-100 pt-4">

@@ -16,9 +16,11 @@ class CookieConsentTest extends TestCase
             ->assertSee('id="cookie-banner"', false)
             ->assertSee(__('site.cookies.message'))
             ->assertSee(__('site.cookies.accept'))
+            ->assertSee(__('site.cookies.essential'))
             ->assertSee(__('site.cookies.reject'))
             ->assertSee('data-cookie-choice="all"', false)
             ->assertSee('data-cookie-choice="essential"', false)
+            ->assertSee('data-cookie-choice="none"', false)
             ->assertSee('data-cookie-settings', false)
             ->assertSee(route('legal.privacy'), false);
 
@@ -26,12 +28,14 @@ class CookieConsentTest extends TestCase
             ->get(route('home'))
             ->assertOk()
             ->assertSee('සියල්ල පිළිගන්න')
+            ->assertSee('අත්‍යවශ්‍ය පමණි')
             ->assertSee('සියල්ල ප්‍රතික්ෂේප කරන්න');
 
         $this->withSession(['locale' => 'ta'])
             ->get(route('home'))
             ->assertOk()
             ->assertSee('அனைத்தையும் ஏற்கவும்')
+            ->assertSee('இன்றியமையாதவை மட்டும்')
             ->assertSee('அனைத்தையும் நிராகரிக்கவும்');
     }
 

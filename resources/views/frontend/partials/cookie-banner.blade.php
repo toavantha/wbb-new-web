@@ -14,9 +14,14 @@
         <div class="flex shrink-0 flex-col gap-2 sm:flex-row">
             <button
                 type="button"
-                data-cookie-choice="essential"
+                data-cookie-choice="none"
                 class="rounded-xl border border-white/30 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400"
             >{{ __('site.cookies.reject') }}</button>
+            <button
+                type="button"
+                data-cookie-choice="essential"
+                class="rounded-xl border border-amber-400/50 bg-wbb-800 px-4 py-2.5 text-sm font-bold text-amber-200 transition hover:bg-wbb-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400"
+            >{{ __('site.cookies.essential') }}</button>
             <button
                 type="button"
                 data-cookie-choice="all"

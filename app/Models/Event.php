@@ -6,6 +6,7 @@ use Database\Factories\EventFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use InvalidArgumentException;
 
 class Event extends Model
@@ -70,7 +71,9 @@ class Event extends Model
             return null;
         }
 
-        return Storage::disk('public')->url($imagePath);
+        return Str::startsWith($imagePath, 'images/')
+            ? asset($imagePath)
+            : Storage::disk('public')->url($imagePath);
     }
 
     public function imagePath(?string $locale = null): ?string
@@ -99,6 +102,8 @@ class Event extends Model
             return null;
         }
 
-        return Storage::disk('public')->url($imagePath);
+        return Str::startsWith($imagePath, 'images/')
+            ? asset($imagePath)
+            : Storage::disk('public')->url($imagePath);
     }
 }

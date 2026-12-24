@@ -32,10 +32,11 @@
 
 </head>
 
-<body class="bg-slate-50 text-slate-800 font-sans antialiased flex flex-col min-h-screen" data-conferbot-widget="{{ config('services.conferbot.widget_id') }}" data-conferbot-src="{{ asset(config('services.conferbot.script')) }}" data-conferbot-integrity="{{ config('services.conferbot.integrity') }}">
+<body class="bg-slate-50 text-slate-800 font-sans text-[13px] leading-relaxed antialiased flex flex-col min-h-screen" data-conferbot-widget="{{ config('services.conferbot.widget_id') }}" data-conferbot-src="{{ asset(config('services.conferbot.script')) }}" data-conferbot-integrity="{{ config('services.conferbot.integrity') }}">
 
     @include('frontend.partials.cookie-banner')
 
+    <header class="relative z-50 sticky top-0">
     <!-- Top Government Utility Bar -->
     <div class="relative z-30 bg-wbb-900 text-slate-200 text-xs border-b border-wbb-800">
         <div
@@ -43,12 +44,12 @@
             <!-- Utility Controls & Hotline -->
             <div class="flex items-center gap-4">
                 <a href="tel:1924"
-                    class="flex items-center gap-1.5 text-sm text-amber-400 hover:text-amber-300 font-bold tracking-wide transition">
+                    class="hidden items-center gap-1.5 text-sm text-amber-400 transition hover:text-amber-300 md:flex">
                     <i data-lucide="phone-call" class="w-4 h-4"></i>
                     <span>{{ __('site.hotline') }}</span>
                 </a>
 
-                <span class="text-slate-600">|</span>
+                <span class="hidden text-slate-600 md:inline">|</span>
 
                 <div class="flex items-center gap-1">
                     <a href="https://www.facebook.com/p/Welfare-Benefits-Board-100086129425425/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook"
@@ -171,7 +172,7 @@
             ['href' => route('contact.index'), 'active' => request()->routeIs('contact.index'), 'label' => __('site.nav.contact')],
         ];
     @endphp
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-xs">
+    <div class="bg-white border-b border-slate-200 shadow-xs">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between gap-3 py-2 min-h-[5.5rem]">
                 <!-- Brand Logo -->
@@ -247,7 +248,7 @@
         </div>
 
         <!-- Mobile Navigation Drawer -->
-        <div id="mobile-menu" class="hidden lg:hidden border-t border-slate-200 bg-white px-4 pt-3 pb-6 space-y-1">
+        <nav id="mobile-menu" aria-label="{{ __('site.nav.navigation') }}" class="hidden lg:hidden border-t border-slate-200 bg-white px-4 pt-3 pb-6 space-y-1">
             <a href="{{ route('home') }}"
                 class="block px-3 py-2 rounded-md font-bold text-slate-700 hover:bg-blue-50 hover:text-wbb-700">{{ __('site.nav.home') }}</a>
             <a href="{{ route('about.vision') }}"
@@ -342,43 +343,40 @@
                     {{ __('site.hotline') }}
                 </a>
             </div>
-        </div>
+        </nav>
+    </div>
     </header>
-
-    <!-- Flash Notifications -->
-    @if(session('success'))
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
-            <div
-                class="bg-emerald-50 border border-emerald-300 text-emerald-800 px-4 py-3 rounded-lg flex items-start gap-3 shadow-sm">
-                <i data-lucide="check-circle" class="w-5 h-5 text-emerald-600 shrink-0 mt-0.5"></i>
-                <div>
-                    <div class="font-semibold text-sm">{{ __('site.success') }}</div>
-                    <div class="text-xs sm:text-sm">{{ session('success') }}</div>
-                </div>
-            </div>
-        </div>
-    @endif
-
-    @if(session('error'))
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
-            <div
-                class="bg-rose-50 border border-rose-300 text-rose-800 px-4 py-3 rounded-lg flex items-start gap-3 shadow-sm">
-                <i data-lucide="alert-triangle" class="w-5 h-5 text-rose-600 shrink-0 mt-0.5"></i>
-                <div>
-                    <div class="font-semibold text-sm">{{ __('site.notice') }}</div>
-                    <div class="text-xs sm:text-sm">{{ session('error') }}</div>
-                </div>
-            </div>
-        </div>
-    @endif
 
     <!-- Main Content Container -->
     <main class="grow">
+        @if(session('success'))
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
+                <div class="bg-emerald-50 border border-emerald-300 text-emerald-800 px-4 py-3 rounded-lg flex items-start gap-3 shadow-sm">
+                    <i data-lucide="check-circle" class="w-5 h-5 text-emerald-600 shrink-0 mt-0.5"></i>
+                    <div>
+                        <div class="font-semibold text-sm">{{ __('site.success') }}</div>
+                        <div class="text-xs sm:text-sm">{{ session('success') }}</div>
+                    </div>
+                </div>
+            </div>
+        @endif
+
+        @if(session('error'))
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
+                <div class="bg-rose-50 border border-rose-300 text-rose-800 px-4 py-3 rounded-lg flex items-start gap-3 shadow-sm">
+                    <i data-lucide="alert-triangle" class="w-5 h-5 text-rose-600 shrink-0 mt-0.5"></i>
+                    <div>
+                        <div class="font-semibold text-sm">{{ __('site.notice') }}</div>
+                        <div class="text-xs sm:text-sm">{{ session('error') }}</div>
+                    </div>
+                </div>
+            </div>
+        @endif
         @yield('content')
     </main>
 
     <!-- Pre-Footer Hotline Banner -->
-    <section class="relative z-20 bg-slate-100 py-8 border-t border-slate-200">
+    <section class="relative z-20 bg-slate-100 py-8 border-t border-slate-200" aria-labelledby="footer-assistance-heading">
         <div
             class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
             <div class="flex items-center gap-4 text-center md:text-left">
@@ -387,7 +385,7 @@
                     <i data-lucide="headphones" class="w-7 h-7 text-amber-700"></i>
                 </div>
                 <div>
-                    <h3 class="text-lg font-bold text-black">{{ __('site.footer.need_assistance') }}</h3>
+                    <h3 id="footer-assistance-heading" class="text-lg font-bold text-black">{{ __('site.footer.need_assistance') }}</h3>
                     <p class="text-black text-sm font-medium">{{ __('site.footer.hotline_hours') }}</p>
                 </div>
             </div>
@@ -417,7 +415,7 @@
                             alt="{{ __('site.home.board_name') }}"
                             class="h-16 w-auto max-w-full object-contain object-left sm:h-20">
                     </div>
-                    <p class="text-xs leading-relaxed text-slate-400">
+                    <p class="text-sm leading-relaxed text-slate-300">
                         {{ __('site.footer.established') }}
                     </p>
                     <nav aria-label="Social media" class="flex items-center gap-2 pt-1">
@@ -448,7 +446,7 @@
                     <h4 class="text-white font-bold text-sm uppercase tracking-wider border-b border-slate-800 pb-2">
                         {{ __('site.footer.organization') }}
                     </h4>
-                    <ul class="space-y-2 text-xs">
+                    <ul class="space-y-2 text-sm">
                         <li><a href="{{ route('about.vision') }}"
                                 class="hover:text-amber-400 transition flex items-center gap-1.5"><i
                                     data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
@@ -481,7 +479,7 @@
                     <h4 class="text-white font-bold text-sm uppercase tracking-wider border-b border-slate-800 pb-2">
                         {{ __('site.footer.external_portals') }}
                     </h4>
-                    <ul class="space-y-2 text-xs">
+                    <ul class="space-y-2 text-sm">
                         <li>
                             <a href="https://eservices.wbb.gov.lk" target="_blank"
                                 class="hover:text-amber-400 transition flex items-center justify-between">
@@ -517,7 +515,7 @@
                     <h4 class="text-white font-bold text-sm uppercase tracking-wider border-b border-slate-800 pb-2">
                         {{ __('site.footer.headquarters') }}
                     </h4>
-                    <div class="space-y-2 text-xs">
+                    <div class="space-y-2 text-sm">
                         <div class="flex items-start gap-2">
                             <i data-lucide="map-pin" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i>
                             <div>
@@ -562,6 +560,26 @@
     </footer>
 
     @include('frontend.partials.accessibility-tools')
+
+    <!-- Fixed Left-Edge Language Switcher -->
+    <nav
+        id="side-language-switcher"
+        aria-label="{{ __('site.language') }}"
+        class="fixed left-0 top-1/2 z-40 hidden -translate-y-1/2 flex-col overflow-hidden rounded-r-xl border border-l-0 border-white/15 bg-wbb-900/95 shadow-xl shadow-wbb-950/30 backdrop-blur-sm md:flex"
+    >
+        @foreach ([
+            'en' => 'English',
+            'si' => 'සිංහල',
+            'ta' => 'தமிழ்',
+        ] as $code => $label)
+            <a
+                href="{{ \App\Support\LocalizedUrl::current($code, true) }}"
+                lang="{{ $code }}"
+                @if (app()->getLocale() === $code) aria-current="true" @endif
+                class="px-2.5 py-2 text-center text-[11px] leading-tight transition focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-amber-400 sm:px-3 sm:py-2.5 sm:text-xs {{ $loop->first ? '' : 'border-t border-white/10' }} {{ app()->getLocale() === $code ? 'bg-amber-500 font-bold text-slate-950' : 'font-medium text-slate-100 hover:bg-wbb-800 hover:text-amber-300' }}"
+            >{{ $label }}</a>
+        @endforeach
+    </nav>
 
     <button
         type="button"

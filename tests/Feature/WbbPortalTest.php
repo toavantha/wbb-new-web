@@ -27,6 +27,46 @@ class WbbPortalTest extends TestCase
         $response->assertSee('data-conferbot-widget="6ae1a94e05846cdebc02a07a"', false);
     }
 
+    public function test_side_language_switcher_renders_all_three_languages(): void
+    {
+        $response = $this->get('/en');
+
+        $response->assertOk()
+            ->assertSee('id="side-language-switcher"', false)
+            ->assertSee('English')
+            ->assertSee('සිංහල')
+            ->assertSee('தமிழ்')
+            ->assertSee('lang="en"', false)
+            ->assertSee('lang="si"', false)
+            ->assertSee('lang="ta"', false)
+            ->assertDontSee('aria-label="Sinhala"', false)
+            ->assertDontSee('aria-label="Tamil"', false)
+            ->assertSee('aria-current="true"', false);
+    }
+
+    public function test_home_hero_displays_localized_heading_and_subheading_without_cta_buttons(): void
+    {
+        $this->rewritePublicLanguageUrls = false;
+
+        $this->get('/en')
+            ->assertOk()
+            ->assertSee('Welfare Benefits Board')
+            ->assertSee('Relief Where It Is Needed')
+            ->assertDontSee('hero-slideshow__actions', false);
+
+        $this->get('/si')
+            ->assertOk()
+            ->assertSee('සුභසාධක ප්‍රතිලාභ මණ්ඩලය')
+            ->assertSee('අවැසි තැන අස්වැසුම')
+            ->assertDontSee('hero-slideshow__actions', false);
+
+        $this->get('/ta')
+            ->assertOk()
+            ->assertSee('நலன்புரி நன்மைகள் சபை')
+            ->assertSee('தேவைப்படும் இடத்தில் நிவாரணம்')
+            ->assertDontSee('hero-slideshow__actions', false);
+    }
+
     public function test_home_page_displays_each_disbursement_bank_logo(): void
     {
         $response = $this->get('/');

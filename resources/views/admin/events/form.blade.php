@@ -47,15 +47,15 @@
             </div>
 
             <div>
-                <label for="image{{ $suffix }}" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">Image {{ $locale === 'en' && ! $isEditing ? '*' : '' }}</label>
+                <label for="image{{ $suffix }}" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">Image{{ $locale === 'en' ? ' (optional)' : '' }}</label>
                 @if($isEditing && $event->storedImageUrl($locale))
                     <img src="{{ $event->storedImageUrl($locale) }}" alt="" class="mb-3 h-36 w-full rounded-xl object-cover">
                 @endif
-                <input type="file" name="image{{ $suffix }}" id="image{{ $suffix }}" accept="image/jpeg,image/png,image/webp" @required($locale === 'en' && ! $isEditing) class="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-wbb-800 file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-white">
+                <input type="file" name="image{{ $suffix }}" id="image{{ $suffix }}" accept="image/jpeg,image/png,image/webp" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-wbb-800 file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-white">
                 <p class="mt-1 text-[11px] text-slate-500">
                     JPG, PNG, or WebP up to 4 MB.
                     @if($locale === 'en')
-                        {{ $isEditing ? 'Leave this empty to keep the current English image.' : 'This image is shown when a language does not have its own image.' }}
+                        {{ $isEditing ? 'Leave this empty to keep the current English image.' : 'Optional. If you do not upload an image, the WBB default event image will be used.' }}
                     @else
                         Optional. Leave empty to show the English image on the {{ $language }} page.
                     @endif

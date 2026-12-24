@@ -6,8 +6,6 @@
 
         <title>{{ config('app.name', 'Laravel') }}</title>
 
-        @fonts
-
         <!-- Styles / Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>

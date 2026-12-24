@@ -104,7 +104,7 @@
                     <div class="pointer-events-none absolute -top-10 -right-10 h-28 w-28 rounded-full bg-amber-400/20 blur-2xl" aria-hidden="true"></div>
                     <div class="relative space-y-3">
                         <div class="text-sm font-extrabold text-amber-300">{{ __('site.media_detail.looking_for') }}</div>
-                        <p class="text-xs leading-relaxed text-sky-100/85">
+                        <p class="text-sm leading-relaxed text-sky-100/85">
                             {{ __('site.media_detail.portal_description') }}
                         </p>
                         <a href="https://eservices.wbb.gov.lk" target="_blank" class="inline-flex items-center gap-1.5 rounded-full bg-amber-400 px-4 py-2 text-xs font-extrabold text-wbb-950 shadow-md transition hover:bg-amber-300">

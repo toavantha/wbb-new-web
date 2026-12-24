@@ -1,7 +1,7 @@
 import { defineConfig } from "vite";
 import laravel from "laravel-vite-plugin";
-import { bunny } from "laravel-vite-plugin/fonts";
 import tailwindcss from "@tailwindcss/vite";
+import mkcert from "vite-plugin-mkcert";
 
 export default defineConfig({
   base: "/build/",
@@ -9,13 +9,11 @@ export default defineConfig({
     laravel({
       input: ["resources/css/app.css", "resources/js/app.js"],
       refresh: true,
-      fonts: [
-        bunny("Instrument Sans", {
-          weights: [400, 500, 600],
-        }),
-      ],
     }),
     tailwindcss(),
+    mkcert({
+      hosts: ["localhost", "127.0.0.1"],
+    }),
   ],
   server: {
     host: "127.0.0.1",

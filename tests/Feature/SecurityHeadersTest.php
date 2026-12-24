@@ -340,13 +340,19 @@ class SecurityHeadersTest extends TestCase
         $response
             ->assertOk()
             ->assertHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains')
+            ->assertHeader('Reporting-Endpoints', 'csp="https://www.wbb.gov.lk/csp-reports"')
             ->assertHeaderContains(
                 'Content-Security-Policy',
                 "img-src 'self' data: blob: https://wbb.gov.lk https://www.wbb.gov.lk https://maps.googleapis.com https://maps.google.com https://www.google.com https://maps.gstatic.com https://challenges.cloudflare.com"
             );
 
         $csp = $response->headers->get('Content-Security-Policy');
+        $reportOnlyCsp = (string) $response->headers->get('Content-Security-Policy-Report-Only');
         $this->assertStringNotContainsString('*', $csp);
+        $this->assertStringContainsString('report-to csp', $csp);
+        $this->assertStringContainsString('report-uri https://www.wbb.gov.lk/csp-reports', $csp);
+        $this->assertStringContainsString('report-to csp', $reportOnlyCsp);
+        $this->assertStringContainsString('report-uri https://www.wbb.gov.lk/csp-reports', $reportOnlyCsp);
 
         $this->assertStringContainsString(
             "script-src 'self' https://challenges.cloudflare.com",
@@ -377,6 +383,10 @@ class SecurityHeadersTest extends TestCase
             "style-src-attr 'unsafe-inline'",
             (string) $response->headers->get('Content-Security-Policy-Report-Only')
         );
+        $this->assertStringContainsString(
+            "require-trusted-types-for 'script'",
+            (string) $response->headers->get('Content-Security-Policy-Report-Only')
+        );
         $this->assertStringNotContainsString(
             'img-src \'self\' data: blob: https: http:',
             $response->headers->get('Content-Security-Policy')
@@ -394,9 +404,11 @@ class SecurityHeadersTest extends TestCase
             ->assertHeader('X-Content-Type-Options', 'nosniff')
             ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
             ->assertHeader('Content-Security-Policy')
-            ->assertHeaderMissing('Content-Security-Policy-Report-Only');
+            ->assertHeader('Content-Security-Policy-Report-Only')
+            ->assertHeader('Reporting-Endpoints');
 
         $csp = (string) $response->headers->get('Content-Security-Policy');
+        $reportOnlyCsp = (string) $response->headers->get('Content-Security-Policy-Report-Only');
 
         $this->assertStringContainsString("frame-ancestors 'none'", $csp);
         $this->assertStringContainsString("frame-src 'none'", $csp);
@@ -410,6 +422,9 @@ class SecurityHeadersTest extends TestCase
         $this->assertStringNotContainsString('challenges.cloudflare.com', $csp);
         $this->assertStringNotContainsString('maps.googleapis.com', $csp);
         $this->assertStringNotContainsString("script-src-attr 'unsafe-inline'", $csp);
+        $this->assertStringContainsString("require-trusted-types-for 'script'", $reportOnlyCsp);
+        $this->assertStringContainsString('report-to csp', $reportOnlyCsp);
+        $this->assertStringContainsString('report-uri', $csp);
     }
 
     public function test_admin_responses_include_csp_in_local_environment_when_configured(): void
@@ -421,15 +436,18 @@ class SecurityHeadersTest extends TestCase
 
         $response
             ->assertOk()
-            ->assertHeader('Content-Security-Policy');
+            ->assertHeader('Content-Security-Policy')
+            ->assertHeader('Content-Security-Policy-Report-Only');
 
         $csp = (string) $response->headers->get('Content-Security-Policy');
+        $reportOnlyCsp = (string) $response->headers->get('Content-Security-Policy-Report-Only');
         $this->assertStringContainsString('http://127.0.0.1:5173', $csp);
         $this->assertStringContainsString("style-src 'self' 'unsafe-inline' http://127.0.0.1:5173", $csp);
         $this->assertStringContainsString("style-src-elem 'self' 'unsafe-inline' http://127.0.0.1:5173", $csp);
         $this->assertStringNotContainsString('*', $csp);
         $this->assertStringContainsString("frame-ancestors 'none'", $csp);
         $this->assertStringNotContainsString('upgrade-insecure-requests', $csp);
+        $this->assertStringContainsString("require-trusted-types-for 'script'", $reportOnlyCsp);
     }
 
     public function test_local_public_csp_keeps_chatbot_inline_allowances_and_vite_sources(): void

@@ -9,12 +9,12 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-slate-900 text-slate-800 font-sans antialiased flex items-center justify-center min-h-screen p-4">
-    <div class="w-full max-w-md">
+    <main class="w-full max-w-md">
         <div class="text-center mb-8">
             <img src="https://wbb.gov.lk/assets/img/gov.png" alt="Emblem" class="h-16 w-auto mx-auto mb-3">
             <h1 class="text-xl font-extrabold text-white">WELFARE BENEFITS BOARD</h1>
             <p class="text-xs text-amber-400 font-medium tracking-wider uppercase mt-1">Website Content Management System</p>
-        </div>
+        </main>
 
         <div class="bg-white rounded-2xl shadow-2xl p-8 border border-slate-700">
             <h2 class="text-lg font-bold text-slate-900 mb-1">Choose a new password</h2>

@@ -18,7 +18,7 @@
 </head>
 <body class="bg-slate-900 text-slate-800 font-sans antialiased flex items-center justify-center min-h-screen p-4">
 
-    <div class="w-full max-w-md">
+    <main class="w-full max-w-md">
         <!-- Logo & Title -->
         <div class="text-center mb-8">
             <img src="{{ asset('images/wbb-mark.png') }}" alt="Welfare Benefits Board logo" class="h-16 w-16 object-contain mx-auto mb-3">
@@ -28,8 +28,10 @@
 
         <!-- Login Card -->
         <div class="bg-white rounded-2xl shadow-2xl p-8 border border-slate-700">
-            <h2 class="text-lg font-bold text-slate-900 mb-1">Administrative Sign In</h2>
-            <p class="text-xs text-slate-500 mb-6">Restricted to authorized WBB IT and Communications personnel.</p>
+            <div class="text-center">
+                <h2 class="text-lg font-bold text-slate-900 mb-1">Administrative Sign In</h2>
+                <p class="text-xs text-slate-500 mb-6">Restricted to authorized WBB IT and Communications personnel.</p>
+            </div>
 
             @if(session('success'))
                 <div class="mb-4 bg-emerald-50 border border-emerald-300 text-emerald-800 px-3 py-2 rounded-lg text-xs">
@@ -108,7 +110,7 @@
         <div class="text-center text-[11px] text-slate-500 mt-6">
             &copy; {{ date('Y') }} Welfare Benefits Board, Sri Lanka.
         </div>
-    </div>
+    </main>
 
 </body>
 </html>

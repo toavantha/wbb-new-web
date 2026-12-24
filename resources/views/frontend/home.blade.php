@@ -133,7 +133,7 @@
                             $accentBar = $affiliationAccents[$loop->index % count($affiliationAccents)];
                         @endphp
                         <article class="home-section-card group relative flex flex-col items-center overflow-hidden rounded-3xl border border-white/15 bg-white/[0.07] p-8 text-center shadow-2xl backdrop-blur-md hover:border-amber-300/40 hover:bg-white/[0.11]">
-                            <div class="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r {{ $accentBar }}" aria-hidden="true"></div>
+                            <div class="absolute inset-x-0 bottom-0 h-1.5 bg-gradient-to-r from-teal-400 via-cyan-300 to-sky-500" aria-hidden="true"></div>
                             <div class="pointer-events-none absolute -top-12 right-0 h-32 w-32 rounded-full bg-white/10 blur-2xl transition duration-300 group-hover:bg-amber-300/15" aria-hidden="true"></div>
 
                             <div class="relative rounded-3xl bg-gradient-to-br {{ $accentBar }} p-1 shadow-xl">
@@ -161,15 +161,15 @@
         <div class="pointer-events-none absolute -right-20 bottom-0 h-56 w-56 rounded-full bg-amber-300/20 blur-3xl" aria-hidden="true"></div>
 
         <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4">
                 <div class="home-section-card relative overflow-hidden rounded-2xl border border-blue-200/70 bg-white/95 p-6 shadow-md shadow-blue-900/5">
-                    <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-wbb-800 via-blue-600 to-indigo-500" aria-hidden="true"></div>
+                    <div class="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-wbb-800 via-blue-600 to-indigo-500" aria-hidden="true"></div>
                     <div class="flex items-start justify-between gap-4">
                         <div class="min-w-0">
-                            <div class="bg-gradient-to-r from-wbb-900 to-blue-600 bg-clip-text text-3xl font-extrabold tracking-tight text-transparent tabular-nums sm:text-[2rem]">
+                            <div class="text-3xl font-extrabold tracking-tight text-blue-700 tabular-nums sm:text-[2rem]">
                                 {{ $stats['screened_families'] }}
                             </div>
-                            <div class="mt-1.5 text-xs font-bold uppercase tracking-wider text-slate-600">{{ __('site.home.families') }}</div>
+                            <div class="mt-1.5 text-xs font-bold uppercase tracking-wider text-blue-700">{{ __('site.home.families') }}</div>
                         </div>
                         <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-wbb-800 to-blue-600 text-white shadow-lg shadow-blue-600/25">
                             <i data-lucide="users" class="h-6 w-6" aria-hidden="true"></i>
@@ -178,13 +178,13 @@
                 </div>
 
                 <div class="home-section-card relative overflow-hidden rounded-2xl border border-emerald-200/70 bg-white/95 p-6 shadow-md shadow-emerald-900/5">
-                    <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-600 via-teal-500 to-cyan-500" aria-hidden="true"></div>
+                    <div class="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-emerald-600 via-teal-500 to-cyan-500" aria-hidden="true"></div>
                     <div class="flex items-start justify-between gap-4">
                         <div class="min-w-0">
-                            <div class="bg-gradient-to-r from-emerald-700 to-teal-500 bg-clip-text text-3xl font-extrabold tracking-tight text-transparent tabular-nums sm:text-[2rem]">
+                            <div class="text-3xl font-extrabold tracking-tight text-teal-700 tabular-nums sm:text-[2rem]">
                                 {{ $stats['active_beneficiaries'] }}
                             </div>
-                            <div class="mt-1.5 text-xs font-bold uppercase tracking-wider text-slate-600">{{ __('site.home.households') }}</div>
+                            <div class="mt-1.5 text-xs font-bold uppercase tracking-wider text-teal-700">{{ __('site.home.households') }}</div>
                         </div>
                         <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-500 text-white shadow-lg shadow-emerald-600/25">
                             <i data-lucide="shield-check" class="h-6 w-6" aria-hidden="true"></i>
@@ -193,13 +193,13 @@
                 </div>
 
                 <div class="home-section-card relative overflow-hidden rounded-2xl border border-cyan-200/70 bg-white/95 p-6 shadow-md shadow-cyan-900/5">
-                    <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-cyan-600 via-sky-500 to-blue-500" aria-hidden="true"></div>
+                    <div class="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-cyan-600 via-sky-500 to-blue-500" aria-hidden="true"></div>
                     <div class="flex items-start justify-between gap-4">
                         <div class="min-w-0">
-                            <div class="bg-gradient-to-r from-cyan-700 to-sky-500 bg-clip-text text-3xl font-extrabold tracking-tight text-transparent tabular-nums sm:text-[2rem]">
+                            <div class="text-3xl font-extrabold tracking-tight text-sky-700 tabular-nums sm:text-[2rem]">
                                 {{ $stats['divisions'] }}
                             </div>
-                            <div class="mt-1.5 text-xs font-bold uppercase tracking-wider text-slate-600">{{ __('site.home.divisions') }}</div>
+                            <div class="mt-1.5 text-xs font-bold uppercase tracking-wider text-sky-700">{{ __('site.home.divisions') }}</div>
                         </div>
                         <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-600 to-sky-500 text-white shadow-lg shadow-cyan-600/25">
                             <i data-lucide="map" class="h-6 w-6" aria-hidden="true"></i>
@@ -208,13 +208,13 @@
                 </div>
 
                 <div class="home-section-card relative overflow-hidden rounded-2xl border border-amber-200 bg-white/95 p-6 shadow-md shadow-amber-900/5">
-                    <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#b85e0e] via-amber-500 to-[#f3d56a]" aria-hidden="true"></div>
+                    <div class="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-[#b85e0e] via-amber-500 to-[#f3d56a]" aria-hidden="true"></div>
                     <div class="flex items-start justify-between gap-4">
                         <div class="min-w-0">
-                            <div class="bg-gradient-to-r from-[#9a4b06] to-[#cd7213] bg-clip-text text-3xl font-extrabold tracking-tight text-transparent tabular-nums sm:text-[2rem]">
+                            <div class="text-3xl font-extrabold tracking-tight text-[#8a4508] tabular-nums sm:text-[2rem]">
                                 {{ $stats['state_banks'] }}
                             </div>
-                            <div class="mt-1.5 text-xs font-bold uppercase tracking-wider text-slate-600">{{ __('site.home.bank_transfers') }}</div>
+                            <div class="mt-1.5 text-xs font-bold uppercase tracking-wider text-[#8a4508]">{{ __('site.home.bank_transfers') }}</div>
                         </div>
                         <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#b85e0e] to-amber-500 text-white shadow-lg shadow-amber-600/25">
                             <i data-lucide="landmark" class="h-6 w-6" aria-hidden="true"></i>
@@ -245,7 +245,7 @@
                     </p>
                 </div>
                 <a href="https://eservices.wbb.gov.lk/" target="_blank" rel="noopener noreferrer"
-                    class="inline-flex shrink-0 items-center gap-2 rounded-full bg-gradient-to-r from-wbb-900 via-wbb-700 to-teal-700 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-wbb-900/20 transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-wbb-700">
+                    class="inline-flex shrink-0 self-start items-center gap-2 rounded-full bg-gradient-to-r from-wbb-900 via-wbb-700 to-teal-700 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-wbb-900/20 transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-wbb-700 lg:self-auto">
                     <span>{{ __('site.media_detail.launch') }}</span>
                     <i data-lucide="external-link" class="h-4 w-4 text-amber-300" aria-hidden="true"></i>
                 </a>
@@ -503,10 +503,10 @@
                                     </span>
                                 @endif
                             </div>
-                            <h4 class="relative mt-4 text-base font-extrabold leading-snug sm:text-lg">{{ $scheme['name'] }}</h4>
+                            <h4 class="relative mt-4 text-[15px] font-bold leading-snug">{{ $scheme['name'] }}</h4>
                         </div>
                         <div class="flex flex-1 flex-col {{ $theme['body'] }} px-6 py-5">
-                            <p class="flex-1 text-sm leading-relaxed {{ $theme['copy'] }}">{{ $scheme['description'] }}</p>
+                            <p class="flex-1 text-[13px] leading-relaxed {{ $theme['copy'] }}">{{ $scheme['description'] }}</p>
                             <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-black/10 pt-3 text-[11px] font-semibold {{ $theme['meta'] }}">
                                 <span class="inline-flex items-center gap-1">
                                     <i data-lucide="clock-3" class="h-3.5 w-3.5" aria-hidden="true"></i>
@@ -648,14 +648,14 @@
             <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
                 @foreach($frameworkDimensions as $dimension)
                     <div class="home-section-card group relative overflow-hidden rounded-2xl border border-white/15 bg-white/[0.08] p-6 shadow-xl backdrop-blur-md hover:border-amber-300/45 hover:bg-white/[0.12]">
-                        <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r {{ $dimension['color'] }}" aria-hidden="true"></div>
+                        <div class="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r {{ $dimension['color'] }}" aria-hidden="true"></div>
                         <div class="flex items-start gap-4">
                             <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br {{ $dimension['color'] }} text-white shadow-lg">
                                 <i data-lucide="{{ $dimension['icon'] }}" class="h-5 w-5" aria-hidden="true"></i>
                             </span>
                             <div class="min-w-0">
                                 <h4 class="text-sm font-bold text-white sm:text-base">{{ $dimension['title'] }}</h4>
-                                <p class="mt-1.5 text-xs leading-relaxed text-sky-100/80 sm:text-sm">{{ $dimension['text'] }}</p>
+                                <p class="mt-1.5 text-sm leading-relaxed text-sky-100/85 sm:text-base">{{ $dimension['text'] }}</p>
                             </div>
                         </div>
                     </div>
@@ -716,7 +716,7 @@
                                 @endif
                             </div>
                             <h4 class="truncate text-sm font-extrabold text-slate-900 sm:text-base">{{ $pub->title }}</h4>
-                            <p class="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-600">{{ $pub->description }}</p>
+                            <p class="mt-1 line-clamp-2 text-sm leading-relaxed text-slate-600">{{ $pub->description }}</p>
                         </div>
                         <div class="inline-flex shrink-0 items-center gap-1.5">
                             <a href="{{ $viewUrl }}" target="_blank" rel="noopener"
@@ -883,7 +883,7 @@
                             </h4>
 
                             @if($procurement->localizedDescription())
-                                <p class="mb-4 line-clamp-2 text-xs leading-relaxed text-slate-600 sm:text-sm">
+                                <p class="mb-4 line-clamp-2 text-sm leading-relaxed text-slate-600 sm:text-base">
                                     {{ $procurement->localizedDescription() }}
                                 </p>
                             @endif

@@ -63,6 +63,7 @@ class CmsSessionTimeoutTest extends TestCase
             ->first(fn (Cookie $cookie): bool => $cookie->getName() === config('session.cookie'));
 
         $this->assertNotNull($sessionCookie);
+        $this->assertTrue($sessionCookie->isHttpOnly());
         $this->assertSame(0, $sessionCookie->getExpiresTime());
     }
 }

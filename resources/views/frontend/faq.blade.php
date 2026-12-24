@@ -48,7 +48,7 @@
                     <i data-lucide="circle-question-mark" class="h-7 w-7"></i>
                 </span>
                 <h2 class="text-lg font-extrabold text-slate-900">{{ __('site.faq.empty') }}</h2>
-                <p class="mx-auto mt-1 max-w-md text-xs text-slate-500">{{ __('site.faq.empty_text') }}</p>
+                <p class="mx-auto mt-1 max-w-md text-sm text-slate-600">{{ __('site.faq.empty_text') }}</p>
                 <a href="tel:1924" class="mt-6 inline-flex items-center gap-2 rounded-full bg-amber-400 px-6 py-3 text-sm font-extrabold text-wbb-950 shadow-md transition hover:bg-amber-300">
                     <i data-lucide="phone" class="h-4 w-4"></i>
                     <span>{{ __('site.hotline') }}</span>

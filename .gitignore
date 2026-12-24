@@ -17,3 +17,4 @@ database.sqlite
 .composer.json.cache
 /public/build
 .hackerai
+certs/

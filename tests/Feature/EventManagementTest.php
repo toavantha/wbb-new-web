@@ -286,6 +286,25 @@ class EventManagementTest extends TestCase
             ->assertSee('English only clinic');
     }
 
+    public function test_event_can_be_created_without_an_image_using_the_wbb_default(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'editor']));
+        $this->get(route('admin.events.create'))
+            ->assertOk()
+            ->assertSee('Image (optional)')
+            ->assertSee('If you do not upload an image, the WBB default event image will be used.')
+            ->assertDontSee('id="image" accept="image/jpeg,image/png,image/webp" required', false);
+
+        $this->post(route('admin.events.store'), $this->eventPayload([
+            'event_date' => today()->addDay()->toDateString(),
+        ]))->assertRedirect(route('admin.events.index'));
+
+        $event = Event::query()->where('name', 'Citizen Clinic')->firstOrFail();
+        $this->assertSame('images/wbb-default-event.jpg', $event->image_path);
+        $this->assertSame(asset('images/wbb-default-event.jpg'), $event->imageUrl());
+        $this->assertFileExists(public_path('images/wbb-default-event.jpg'));
+    }
+
     /**
      * @param  array<string, string>  $overrides
      * @return array<string, string>

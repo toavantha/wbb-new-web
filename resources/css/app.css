@@ -100,21 +100,6 @@
     background: linear-gradient(90deg, #0a1931 0%, #0f2c59 60%, #0b4f5c 100%);
 }
 
-.hero-slideshow::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    pointer-events: none;
-    background: linear-gradient(
-        to bottom,
-        rgba(6, 21, 45, 0.18) 0%,
-        rgba(6, 21, 45, 0) 24%,
-        rgba(6, 21, 45, 0) 70%,
-        rgba(6, 21, 45, 0.42) 100%
-    );
-}
-
 .home-section-card {
     transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease;
 }
@@ -178,7 +163,7 @@
 .hero-slideshow {
     position: relative;
     aspect-ratio: 16 / 9;
-    min-height: 220px;
+    min-height: 360px;
     overflow: hidden;
     background-color: var(--color-wbb-900);
 }
@@ -290,7 +275,7 @@
 .hero-slideshow__controls {
     position: absolute;
     inset: 0;
-    z-index: 3;
+    z-index: 5;
     pointer-events: none;
 }
 
@@ -517,6 +502,16 @@ html.a11y-links a {
     text-underline-offset: 0.15em;
 }
 
+main :not(.footnote):is(
+    .text-xs,
+    [class~="text-[10px]"],
+    [class~="text-[11px]"],
+    [class~="text-[12px]"]
+) {
+    font-size: 0.8125rem;
+    line-height: 1.5;
+}
+
 html.a11y-readable body {
     letter-spacing: 0.03em;
     word-spacing: 0.08em;
@@ -541,4 +536,17 @@ html.a11y-readable body * {
 #accessibility-tools [aria-pressed="true"] {
     background-color: #fbbf24;
     color: #06152d;
+}
+
+@media (max-width: 767px) {
+    #scroll-to-top {
+        left: 50vw !important;
+        right: auto !important;
+        transform: translateX(-50%) !important;
+    }
+
+    .chatbot__icon {
+        right: calc(2rem + env(safe-area-inset-right, 0px)) !important;
+        bottom: calc(2rem + env(safe-area-inset-bottom, 0px)) !important;
+    }
 }

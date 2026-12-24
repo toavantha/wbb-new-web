@@ -32,9 +32,11 @@ class EventController extends Controller
 
     public function store(Request $request, CmsActivityLogger $activityLogger): RedirectResponse
     {
-        $validated = $this->validatedInput($request, requireImage: true);
+        $validated = $this->validatedInput($request);
         $uploadedImages = $this->uploadedImages($request);
-        $validated['image_path'] = $this->storeUploadedImage($uploadedImages['en']);
+        $validated['image_path'] = $uploadedImages['en'] instanceof UploadedFile
+            ? $this->storeUploadedImage($uploadedImages['en'])
+            : 'images/wbb-default-event.jpg';
 
         foreach (['si', 'ta'] as $locale) {
             if ($uploadedImages[$locale] instanceof UploadedFile) {
@@ -73,7 +75,7 @@ class EventController extends Controller
         Event $event,
         CmsActivityLogger $activityLogger,
     ): RedirectResponse {
-        $validated = $this->validatedInput($request, requireImage: false);
+        $validated = $this->validatedInput($request);
         $event->update($validated);
         $activityLogger->record($request, 'updated', 'event', $event->id, $event->name);
         $this->storeImages($request, $event, $activityLogger, replacing: true);
@@ -118,7 +120,7 @@ class EventController extends Controller
     /**
      * @return array<string, mixed>
      */
-    private function validatedInput(Request $request, bool $requireImage): array
+    private function validatedInput(Request $request): array
     {
         $validated = $request->validate([
             'event_date' => ['required', 'date'],
@@ -131,7 +133,7 @@ class EventController extends Controller
             'description' => ['required', 'string'],
             'description_si' => ['nullable', 'string'],
             'description_ta' => ['nullable', 'string'],
-            'image' => [$requireImage ? 'required' : 'nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
             'image_si' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
             'image_ta' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
         ]);

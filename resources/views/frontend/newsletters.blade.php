@@ -60,7 +60,7 @@
                     <i data-lucide="newspaper" class="h-7 w-7"></i>
                 </span>
                 <h2 class="text-lg font-extrabold text-slate-900">{{ __('site.newsletters.empty') }}</h2>
-                <p class="mx-auto mt-1 max-w-md text-xs text-slate-500">{{ __('site.newsletters.empty_text') }}</p>
+                <p class="mx-auto mt-1 max-w-md text-sm text-slate-600">{{ __('site.newsletters.empty_text') }}</p>
             </div>
         @endif
     </div>

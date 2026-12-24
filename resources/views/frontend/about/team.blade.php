@@ -121,7 +121,7 @@
                                 <div class="min-w-0">
                                     <h3 class="text-lg font-extrabold text-slate-900">{{ $employee->localizedName() }}</h3>
                                     <p class="mt-1 inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold {{ $catTheme['badge'] }}">{{ $employee->localizedDesignation() }}</p>
-                                    <div class="mt-3 space-y-1.5 text-xs text-slate-600">
+                                    <div class="mt-3 space-y-1.5 text-sm text-slate-600">
                                         @if($employee->mobile)
                                             <a href="tel:{{ $employee->mobile }}" class="flex items-center gap-2 font-medium hover:text-wbb-700">
                                                 <i data-lucide="phone" class="h-3.5 w-3.5 shrink-0 text-teal-600"></i>

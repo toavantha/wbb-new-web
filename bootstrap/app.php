@@ -16,11 +16,18 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // Restrict incoming HTTP Host headers to the official WBB domain.
+        // Restrict incoming HTTP Host headers to the official WBB domain (plus localhost in local dev).
+        $trustedHosts = ['^www\.wbb\.gov\.lk$'];
+        if (env('APP_ENV') === 'local') {
+            $trustedHosts[] = '^localhost$';
+            $trustedHosts[] = '^127\.0\.0\.1$';
+        }
+
         $middleware->trustHosts(
-            at: ['^www\.wbb\.gov\.lk$'],
+            at: $trustedHosts,
             subdomains: false
         );
+
         // TRUSTED_PROXIES lists proxy source IPs/CIDRs; an empty list trusts none.
         $middleware->trustProxies(
             headers: Request::HEADER_X_FORWARDED_FOR |
@@ -29,6 +36,7 @@ return Application::configure(basePath: dirname(__DIR__))
                      Request::HEADER_X_FORWARDED_PROTO
         );
 
+        $middleware->validateCsrfTokens(except: ['csp-reports']);
         $middleware->append(EnforceHttpsAndSecurityHeaders::class);
         $middleware->append(RedirectLegacyPublicUrls::class);
         $middleware->appendToGroup('web', SetLocale::class);

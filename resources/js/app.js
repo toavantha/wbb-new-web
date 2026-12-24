@@ -475,17 +475,45 @@ const readCookieConsent = () => {
         .split('; ')
         .find((part) => part.startsWith(prefix));
 
-    if (!stored) {
-        return null;
+    if (stored) {
+        const value = decodeURIComponent(stored.slice(prefix.length));
+
+        if (value === 'all' || value === 'essential') {
+            return value;
+        }
     }
 
-    const value = decodeURIComponent(stored.slice(prefix.length));
+    try {
+        if (window.sessionStorage.getItem(cookieConsentName) === 'none') {
+            return 'none';
+        }
+    } catch {
+        // Ignore storage errors when cookies/storage are restricted.
+    }
 
-    return value === 'all' || value === 'essential' ? value : null;
+    return null;
 };
 
 const writeCookieConsent = (value) => {
     const secure = window.location.protocol === 'https:' ? '; Secure' : '';
+
+    if (value === 'none') {
+        document.cookie = `${cookieConsentName}=; Max-Age=0; Path=/; SameSite=Lax${secure}`;
+
+        try {
+            window.sessionStorage.setItem(cookieConsentName, 'none');
+        } catch {
+            // Ignore storage errors when cookies/storage are restricted.
+        }
+
+        return;
+    }
+
+    try {
+        window.sessionStorage.removeItem(cookieConsentName);
+    } catch {
+        // Ignore storage errors when cookies/storage are restricted.
+    }
 
     document.cookie = `${cookieConsentName}=${encodeURIComponent(value)}; Max-Age=${cookieConsentLifetimeSeconds}; Path=/; SameSite=Lax${secure}`;
 };
@@ -520,7 +548,7 @@ const applyCookieConsent = (value) => {
 
     writeCookieConsent(value);
 
-    if (previous === 'all' && value === 'essential') {
+    if (previous === 'all' && value !== 'all') {
         window.location.reload();
 
         return;
@@ -542,7 +570,7 @@ if (cookieBanner instanceof HTMLElement) {
         button.addEventListener('click', () => {
             const choice = button.getAttribute('data-cookie-choice');
 
-            if (choice === 'all' || choice === 'essential') {
+            if (choice === 'all' || choice === 'essential' || choice === 'none') {
                 applyCookieConsent(choice);
             }
         });

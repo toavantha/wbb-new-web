@@ -8,14 +8,46 @@ use Symfony\Component\HttpFoundation\Response;
 
 class EnforceHttpsAndSecurityHeaders
 {
-    public const CONTENT_SECURITY_POLICY = "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; script-src 'self' https://challenges.cloudflare.com https://maps.googleapis.com; style-src 'self' https://fonts.googleapis.com https://maps.googleapis.com; style-src-elem 'self' 'unsafe-inline' https://fonts.googleapis.com https://maps.googleapis.com; style-src-attr 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://wbb.gov.lk https://www.wbb.gov.lk https://maps.googleapis.com https://maps.google.com https://www.google.com https://maps.gstatic.com https://challenges.cloudflare.com https://api-v2.conferbot.com https://www.conferbot.com https://prd.media.cdn.conferbot.com https://i.ytimg.com; connect-src 'self' https://challenges.cloudflare.com https://maps.googleapis.com https://maps.gstatic.com https://wdt.conferbot.com https://prd.media.cdn.conferbot.com wss://wdt.conferbot.com; frame-src 'self' https://challenges.cloudflare.com https://www.google.com https://www.openstreetmap.org https://www.conferbot.com https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://www.dailymotion.com https://geo.dailymotion.com; media-src 'self' blob: https:; worker-src 'self' blob:; upgrade-insecure-requests";
+    public const CONTENT_SECURITY_POLICY =
+        "default-src 'self'; ".
+        "base-uri 'self'; ".
+        "object-src 'none'; ".
+        "frame-ancestors 'self'; ".
+        "form-action 'self'; ".
+        "script-src 'self' https://challenges.cloudflare.com https://maps.googleapis.com; ".
+        "style-src 'self' https://fonts.googleapis.com https://maps.googleapis.com; ".
+        "style-src-elem 'self' 'unsafe-inline' https://fonts.googleapis.com https://maps.googleapis.com; ".
+        "style-src-attr 'unsafe-inline'; ".
+        "font-src 'self' https://fonts.gstatic.com data:; ".
+        "img-src 'self' data: blob: https://wbb.gov.lk https://www.wbb.gov.lk https://maps.googleapis.com https://maps.google.com https://www.google.com https://maps.gstatic.com https://challenges.cloudflare.com https://api-v2.conferbot.com https://www.conferbot.com https://prd.media.cdn.conferbot.com https://i.ytimg.com; ".
+        "connect-src 'self' https://challenges.cloudflare.com https://maps.googleapis.com https://maps.gstatic.com https://wdt.conferbot.com https://api-v2.conferbot.com https://prd.media.cdn.conferbot.com wss://wdt.conferbot.com; ".
+        "frame-src 'self' https://challenges.cloudflare.com https://www.google.com https://www.openstreetmap.org https://www.conferbot.com https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://www.dailymotion.com https://geo.dailymotion.com; ".
+        "media-src 'self' blob: https:; ".
+        "worker-src 'self' blob:; ".
+        'upgrade-insecure-requests';
 
-    public const ADMIN_CONTENT_SECURITY_POLICY = "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; style-src-elem 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://wbb.gov.lk https://www.wbb.gov.lk; connect-src 'self'; frame-src 'none'; worker-src 'self' blob:; upgrade-insecure-requests";
+    public const ADMIN_CONTENT_SECURITY_POLICY =
+        "default-src 'self'; ".
+        "base-uri 'self'; ".
+        "object-src 'none'; ".
+        "frame-ancestors 'none'; ".
+        "form-action 'self'; ".
+        "script-src 'self'; ".
+        "style-src 'self' 'unsafe-inline'; ".
+        "style-src-elem 'self' 'unsafe-inline'; ".
+        "font-src 'self' data:; ".
+        "img-src 'self' data: blob: https://wbb.gov.lk https://www.wbb.gov.lk; ".
+        "connect-src 'self'; ".
+        "frame-src 'none'; ".
+        "worker-src 'self' blob:; ".
+        'upgrade-insecure-requests';
 
     private const CSP_STYLE_REPORT_ONLY =
         "style-src 'self' https://fonts.googleapis.com https://maps.googleapis.com; ".
         "style-src-elem 'self' 'unsafe-inline' https://fonts.googleapis.com https://maps.googleapis.com; ".
         "style-src-attr 'unsafe-inline'";
+
+    private const CSP_TRUSTED_TYPES_REPORT_ONLY = "require-trusted-types-for 'script'";
 
     /**
      * Handle an incoming request.
@@ -63,18 +95,34 @@ class EnforceHttpsAndSecurityHeaders
         $shouldApplyCsp = ! app()->isLocal() || (bool) config('cms.enable_csp_in_local', false);
 
         if ($shouldApplyCsp) {
+            $reportEndpoint = route('csp-reports');
+            $response->headers->set('Reporting-Endpoints', 'csp="'.$reportEndpoint.'"');
+
             if ($isAdminRequest) {
-                $response->headers->set('Content-Security-Policy', $this->contentSecurityPolicy(isAdminRequest: true));
+                $response->headers->set(
+                    'Content-Security-Policy',
+                    $this->withCspReporting($this->contentSecurityPolicy(isAdminRequest: true), $reportEndpoint)
+                );
+                $response->headers->set(
+                    'Content-Security-Policy-Report-Only',
+                    $this->withCspReporting(self::CSP_TRUSTED_TYPES_REPORT_ONLY, $reportEndpoint)
+                );
             } else {
-                $response->headers->set('Content-Security-Policy', $this->contentSecurityPolicy(isAdminRequest: false));
+                $response->headers->set(
+                    'Content-Security-Policy',
+                    $this->withCspReporting($this->contentSecurityPolicy(isAdminRequest: false), $reportEndpoint)
+                );
+                $reportOnlyPolicy = self::CSP_TRUSTED_TYPES_REPORT_ONLY;
 
                 if (! app()->isLocal()) {
                     // Temporary diagnostic policy for public frontend; does not block styles.
-                    $response->headers->set(
-                        'Content-Security-Policy-Report-Only',
-                        self::CSP_STYLE_REPORT_ONLY
-                    );
+                    $reportOnlyPolicy = self::CSP_STYLE_REPORT_ONLY.'; '.self::CSP_TRUSTED_TYPES_REPORT_ONLY;
                 }
+
+                $response->headers->set(
+                    'Content-Security-Policy-Report-Only',
+                    $this->withCspReporting($reportOnlyPolicy, $reportEndpoint)
+                );
             }
         }
 
@@ -122,11 +170,16 @@ class EnforceHttpsAndSecurityHeaders
         return $this->withLocalDevelopmentSources($policy);
     }
 
+    private function withCspReporting(string $policy, string $reportEndpoint): string
+    {
+        return $policy.'; report-to csp; report-uri '.$reportEndpoint;
+    }
+
     private function withLocalDevelopmentSources(string $policy): string
     {
         $policy = str_replace(' upgrade-insecure-requests', '', $policy);
-        $httpOrigins = 'http://127.0.0.1:5173';
-        $webSocketOrigins = 'ws://127.0.0.1:5173';
+        $httpOrigins = 'http://127.0.0.1:5173 https://127.0.0.1:5173';
+        $webSocketOrigins = 'ws://127.0.0.1:5173 wss://127.0.0.1:5173';
 
         foreach ([
             'script-src' => $httpOrigins,

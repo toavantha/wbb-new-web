@@ -30,7 +30,7 @@
                     <div class="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-wbb-900 via-teal-500 to-amber-400" aria-hidden="true"></div>
                     <h2 class="border-b border-slate-100 pb-3 text-lg font-extrabold text-slate-900">{{ __('site.contact.headquarters') }}</h2>
 
-                    <div class="space-y-4 text-xs text-slate-700">
+                    <div class="space-y-4 text-sm text-slate-700">
                         <!-- Location -->
                         <div class="flex items-start gap-3.5 rounded-2xl border border-blue-100 bg-blue-50/45 p-3.5">
                             <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-wbb-800 to-blue-600 text-white shadow-sm">
