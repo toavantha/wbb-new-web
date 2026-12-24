@@ -84,14 +84,10 @@
         $isSinhalaNav = app()->getLocale() === 'si';
         $schemeNavChildren = $navigationSchemeLinks ?? [];
         $schemesNavLink = [
-            'href' => route('schemes'),
-            'active' => request()->routeIs('schemes', 'schemes.show'),
+            'active' => false,
             'label' => __('site.nav.schemes'),
+            'children' => $schemeNavChildren,
         ];
-
-        if ($schemeNavChildren !== []) {
-            $schemesNavLink['children'] = $schemeNavChildren;
-        }
 
         $desktopNavLinks = [
             ['href' => route('home'), 'active' => request()->routeIs('home'), 'label' => __('site.nav.home')],
@@ -262,8 +258,7 @@
                 class="block px-3 py-2 pl-6 rounded-md text-sm font-medium text-slate-700 hover:bg-blue-50 hover:text-wbb-700">{{ __('site.nav.history') }}</a>
             <a href="{{ route('about.team') }}"
                 class="block px-3 py-2 pl-6 rounded-md text-sm font-medium text-slate-700 hover:bg-blue-50 hover:text-wbb-700">{{ __('site.nav.team') }}</a>
-            <a href="{{ route('schemes') }}"
-                class="block px-3 py-2 rounded-md font-bold text-slate-700 hover:bg-blue-50 hover:text-wbb-700">{{ __('site.nav.schemes') }}</a>
+            <div class="px-3 py-2 font-bold text-slate-700">{{ __('site.nav.schemes') }}</div>
             @foreach($navigationSchemeLinks ?? [] as $navigationSchemeLink)
                 <a href="{{ $navigationSchemeLink['href'] }}"
                     class="block px-3 py-2 pl-6 rounded-md text-sm font-medium text-slate-700 hover:bg-blue-50 hover:text-wbb-700">{{ $navigationSchemeLink['label'] }}</a>
@@ -466,10 +461,6 @@
                                 class="hover:text-amber-400 transition flex items-center gap-1.5"><i
                                     data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
                                 {{ __('site.nav.team') }}</a></li>
-                        <li><a href="{{ route('schemes') }}"
-                                class="hover:text-amber-400 transition flex items-center gap-1.5"><i
-                                    data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
-                                {{ __('site.footer.welfare_tiers') }}</a></li>
                         <li><a href="{{ route('publications') }}"
                                 class="hover:text-amber-400 transition flex items-center gap-1.5"><i
                                     data-lucide="chevron-right" class="w-3.5 h-3.5"></i>

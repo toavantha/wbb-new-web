@@ -49,9 +49,20 @@ class CmsActivityLogTest extends TestCase
             ->assertSee('Download log (.txt)');
     }
 
+    public function test_cms_editor_cannot_view_or_see_activity_history(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'editor']));
+
+        $this->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertDontSee('CMS Activity')
+            ->assertDontSee('href="'.route('admin.activity.index').'"', false);
+        $this->get(route('admin.activity.index'))->assertForbidden();
+    }
+
     public function test_activity_history_filters_logs_inclusive_of_the_selected_date_range(): void
     {
-        $user = User::factory()->create(['role' => 'editor']);
+        $user = User::factory()->create(['role' => 'admin']);
         $this->actingAs($user);
         foreach ([
             ['subject_name' => 'Before range', 'created_at' => '2026-10-19 18:29:59'],
@@ -76,7 +87,7 @@ class CmsActivityLogTest extends TestCase
             'end_date' => '2026-10-21',
         ]))
             ->assertOk()
-            ->assertDontSee('Download log (.txt)')
+            ->assertSee('Download log (.txt)')
             ->assertSee('Start date')
             ->assertSee('End date')
             ->assertSee('20/10/2026 00:00')
@@ -86,7 +97,7 @@ class CmsActivityLogTest extends TestCase
 
     public function test_activity_history_rejects_an_end_date_before_the_start_date(): void
     {
-        $this->actingAs(User::factory()->create(['role' => 'editor']));
+        $this->actingAs(User::factory()->create(['role' => 'admin']));
 
         $this->get(route('admin.activity.index', [
             'start_date' => '2026-10-22',

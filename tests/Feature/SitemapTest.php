@@ -51,6 +51,7 @@ class SitemapTest extends TestCase
         $response->assertSee('hreflang="si"', false);
         $response->assertSee('hreflang="x-default"', false);
         $response->assertSee(route('schemes.show', ['language' => 'en', 'welfareScheme' => $scheme]), false);
+        $response->assertDontSee('/en/schemes</loc>', false);
         $response->assertSee(route('media.detail', ['language' => 'ta', 'slug' => 'published-sitemap-story']), false);
         $response->assertDontSee('inactive-sitemap-scheme', false);
         $response->assertDontSee('hidden-sitemap-tier', false);

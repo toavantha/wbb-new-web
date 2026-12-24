@@ -665,11 +665,17 @@ class GlobalSearch
                     continue;
                 }
 
+                $pageKey = $this->staticPageKey($key);
+
+                if ($pageKey === 'schemes') {
+                    continue;
+                }
+
                 $results[] = $this->result(
                     'page',
-                    $this->staticPageTitle($this->staticPageKey($key), $locale),
+                    $this->staticPageTitle($pageKey, $locale),
                     Str::limit($text, 240),
-                    $this->staticPageUrl($this->staticPageKey($key)),
+                    $this->staticPageUrl($pageKey),
                     $locale
                 );
                 $localeResults++;
@@ -690,7 +696,6 @@ class GlobalSearch
             'about', 'about.vision', 'vision' => 'vision',
             'about.history', 'history' => 'history',
             'about.team', 'employees', 'team' => 'team',
-            'schemes' => 'schemes',
             'publications' => 'publications',
             'downloads' => 'downloads',
             'faq' => 'faq',
@@ -726,7 +731,6 @@ class GlobalSearch
             'about.history', 'history' => route('about.history'),
             'about.team', 'employees', 'team' => route('about.team'),
             'search' => route('search'),
-            'schemes' => route('schemes'),
             'publications' => route('publications'),
             'downloads' => route('publications', ['category' => 'forms-handbooks']),
             'faq' => route('faq'),
@@ -811,7 +815,6 @@ class GlobalSearch
         if ($section === 'footer') {
             return match ($segments[1] ?? '') {
                 'about_board', 'organization', 'established' => 'about.vision',
-                'welfare_tiers' => 'schemes',
                 'acts_gazettes' => 'publications',
                 'application_downloads' => 'publications',
                 'need_assistance', 'hotline_hours', 'dial', 'send_message',

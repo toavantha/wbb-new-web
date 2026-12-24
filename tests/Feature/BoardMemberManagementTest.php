@@ -87,8 +87,9 @@ class BoardMemberManagementTest extends TestCase
         ]);
         $this->actingAs($editor);
 
-        $this->get(route('admin.activity.index'))
+        $this->get(route('admin.dashboard'))
             ->assertOk()
+            ->assertDontSee('CMS Activity')
             ->assertDontSee('Board of Directors');
         $this->get(route('admin.board-members.index'))->assertForbidden();
         $this->post(route('admin.board-members.store'), [

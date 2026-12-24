@@ -6,10 +6,6 @@
 <div class="wbb-page-hero relative overflow-hidden py-14 text-white lg:py-16">
     @include('frontend.partials.page-hero-bg')
     <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <a href="{{ route('schemes') }}" class="mb-4 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-bold text-amber-200 transition hover:bg-white/20">
-            <i data-lucide="arrow-left" class="h-3.5 w-3.5"></i>
-            <span>{{ __('site.schemes.back') }}</span>
-        </a>
         <div class="max-w-3xl">
             <span class="inline-flex items-center rounded-full bg-amber-400 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-wbb-950 shadow-sm">
                 {{ $scheme['badge'] }}

@@ -21,7 +21,7 @@
     <div class="w-full max-w-md">
         <!-- Logo & Title -->
         <div class="text-center mb-8">
-            <img src="https://wbb.gov.lk/assets/img/gov.png" alt="Emblem" class="h-16 w-auto mx-auto mb-3">
+            <img src="{{ asset('images/wbb-mark.png') }}" alt="Welfare Benefits Board logo" class="h-16 w-16 object-contain mx-auto mb-3">
             <h1 class="text-xl font-extrabold text-white">WELFARE BENEFITS BOARD</h1>
             <p class="text-xs text-amber-400 font-medium tracking-wider uppercase mt-1">Website Content Management System</p>
         </div>

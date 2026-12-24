@@ -352,11 +352,6 @@
                     </span>
                     <h3 class="mt-3 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">{{ __('site.home.national_schemes') }}</h3>
                 </div>
-                <a href="{{ route('schemes') }}"
-                    class="inline-flex w-fit items-center gap-1.5 rounded-full border border-wbb-700/20 bg-white px-4 py-2 text-xs font-bold text-wbb-800 shadow-xs transition hover:border-wbb-700 hover:bg-wbb-900 hover:text-white">
-                    <span>{{ __('site.home.view_scheme_details') }}</span>
-                    <i data-lucide="arrow-right" class="h-4 w-4"></i>
-                </a>
             </div>
 
             <div class="mb-8 flex items-center gap-4 overflow-hidden rounded-2xl border border-amber-300/80 bg-gradient-to-r from-amber-50 via-white to-amber-50 p-4 pl-0 text-sm font-semibold text-slate-900 shadow-sm" role="note">

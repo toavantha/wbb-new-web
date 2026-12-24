@@ -16,7 +16,6 @@ class UserRegistrationController extends Controller
     {
         $pendingUsers = User::query()
             ->where('is_approved', false)
-            ->whereNotNull('email_verified_at')
             ->latest()
             ->paginate(10);
 
@@ -32,13 +31,17 @@ class UserRegistrationController extends Controller
         return view('admin.users.current', compact('currentUsers'));
     }
 
-    public function edit(User $user): View
+    public function edit(Request $request, User $user): View
     {
+        abort_if($request->user()->is($user), 403);
+
         return view('admin.users.edit', compact('user'));
     }
 
     public function update(Request $request, User $user): RedirectResponse
     {
+        abort_if($request->user()->is($user), 403);
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:191'],
             'email' => ['required', 'string', 'email', 'max:191', Rule::unique('users')->ignore($user)],
@@ -47,8 +50,6 @@ class UserRegistrationController extends Controller
         ]);
 
         $isApproved = (bool) $validated['is_approved'];
-        $isChangingOwnAccess = $request->user()->is($user)
-            && ($validated['role'] !== $user->role || ! $isApproved);
         $isApprovingUnverifiedUser = ! $user->is_approved
             && $isApproved
             && ! $user->hasVerifiedEmail();
@@ -57,7 +58,7 @@ class UserRegistrationController extends Controller
             && ($validated['role'] !== 'admin' || ! $isApproved)
             && User::query()->where('role', 'admin')->where('is_approved', true)->count() === 1;
 
-        abort_if($isChangingOwnAccess || $isApprovingUnverifiedUser || $isRemovingLastApprovedAdmin, 403);
+        abort_if($isApprovingUnverifiedUser || $isRemovingLastApprovedAdmin, 403);
 
         $emailChanged = strcasecmp($user->email, $validated['email']) !== 0;
         $attributes = [
@@ -87,6 +88,8 @@ class UserRegistrationController extends Controller
 
     public function setTemporaryPassword(Request $request, User $user): RedirectResponse
     {
+        abort_if($request->user()->is($user), 403);
+
         $validated = $request->validate([
             'temporary_password' => ['required', 'confirmed', CmsPasswordPolicy::rule()],
         ]);
@@ -115,11 +118,18 @@ class UserRegistrationController extends Controller
         return redirect()->route('admin.users.current')->with('success', 'CMS user deleted.');
     }
 
-    public function approve(User $user): RedirectResponse
+    public function approve(Request $request, User $user): RedirectResponse
     {
         abort_unless(! $user->is_approved && $user->hasVerifiedEmail(), 404);
 
-        $user->forceFill(['is_approved' => true])->save();
+        $validated = $request->validate([
+            'role' => ['required', Rule::in(['admin', 'editor'])],
+        ]);
+
+        $user->forceFill([
+            'role' => $validated['role'],
+            'is_approved' => true,
+        ])->save();
 
         return redirect()->route('admin.users.index')->with('success', 'User registration approved.');
     }

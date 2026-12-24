@@ -54,8 +54,9 @@ class ContactInformationManagementTest extends TestCase
         ]);
         $this->actingAs($editor);
 
-        $this->get(route('admin.activity.index'))
+        $this->get(route('admin.dashboard'))
             ->assertOk()
+            ->assertDontSee('CMS Activity')
             ->assertDontSee('Contact Information');
         $this->get(route('admin.contact-information.edit'))->assertForbidden();
         $this->put(route('admin.contact-information.update'), $this->validContactInformation([

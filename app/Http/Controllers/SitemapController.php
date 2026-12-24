@@ -22,7 +22,6 @@ class SitemapController extends Controller
         'about.vision',
         'about.history',
         'about.team',
-        'schemes',
         'publications',
         'faq',
         'social-registry',

@@ -182,7 +182,6 @@ class WbbPortalTest extends TestCase
             route('about.vision'),
             route('about.history'),
             route('about.team'),
-            route('schemes'),
             route('publications'),
             route('social-registry'),
             route('media'),
@@ -224,13 +223,6 @@ class WbbPortalTest extends TestCase
 
         $this->get('/about')->assertRedirect('/en/about/vision');
         $this->get('/employees')->assertRedirect('/en/about/team');
-    }
-
-    public function test_schemes_page_loads_successfully(): void
-    {
-        $response = $this->get('/schemes');
-        $response->assertStatus(200);
-        $response->assertSee('Aswesuma & Special Welfare Benefit Schemes');
     }
 
     public function test_publications_page_loads_successfully(): void

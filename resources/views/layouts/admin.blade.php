@@ -26,7 +26,7 @@
     <aside id="admin-sidebar" class="w-64 bg-wbb-900 text-slate-300 flex flex-col shrink-0 transition-all duration-300 z-40 fixed inset-y-0 left-0 lg:static lg:translate-x-0 -translate-x-full">
         <!-- Brand Header -->
         <div class="h-20 flex items-center gap-3 px-6 border-b border-slate-800 bg-wbb-900/90">
-            <img src="https://wbb.gov.lk/assets/img/gov.png" alt="Emblem" class="h-9 w-auto">
+            <img src="{{ asset('images/wbb-mark.png') }}" alt="Welfare Benefits Board logo" class="h-9 w-9 shrink-0 object-contain">
             <div>
                 <div class="font-bold text-white text-base leading-tight">WBB CMS</div>
                 <div class="text-[10px] text-amber-400 font-semibold tracking-wider uppercase">Website Admin Panel</div>
@@ -42,10 +42,12 @@
                 <span>Dashboard Overview</span>
             </a>
 
-            <a href="{{ route('admin.activity.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ request()->routeIs('admin.activity.*') ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'hover:bg-slate-800 hover:text-white' }}">
-                <i data-lucide="history" class="w-4 h-4"></i>
-                <span>CMS Activity</span>
-            </a>
+            @can('manage-cms-users')
+                <a href="{{ route('admin.activity.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ request()->routeIs('admin.activity.*') ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'hover:bg-slate-800 hover:text-white' }}">
+                    <i data-lucide="history" class="w-4 h-4"></i>
+                    <span>CMS Activity</span>
+                </a>
+            @endcan
 
             <div class="pt-4 text-[10px] font-bold text-slate-400 px-3 py-1 uppercase tracking-wider">Content Modules</div>
 

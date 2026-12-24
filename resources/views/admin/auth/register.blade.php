@@ -14,7 +14,7 @@
 <body class="flex min-h-screen items-center justify-center bg-slate-900 p-4 font-sans text-slate-800 antialiased">
     <main class="w-full max-w-md">
         <div class="mb-8 text-center">
-            <img src="{{ asset('images/wbb-logo.png') }}" alt="Welfare Benefits Board" class="mx-auto mb-3 h-16 w-auto">
+            <img src="{{ asset('images/wbb-mark.png') }}" alt="Welfare Benefits Board logo" class="mx-auto mb-3 h-16 w-16 object-contain">
             <h1 class="text-xl font-extrabold text-white">WELFARE BENEFITS BOARD</h1>
             <p class="mt-1 text-xs font-medium uppercase tracking-wider text-amber-400">Website Content Management System</p>
         </div>

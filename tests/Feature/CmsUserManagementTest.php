@@ -126,6 +126,34 @@ class CmsUserManagementTest extends TestCase
         $this->assertAuthenticatedAs($user);
     }
 
+    public function test_admin_cannot_approve_an_unverified_user_from_the_edit_form(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'is_approved' => true]);
+        $user = User::factory()->unverified()->create([
+            'role' => 'editor',
+            'is_approved' => false,
+        ]);
+        $this->actingAs($admin);
+
+        $this->get(route('admin.users.edit', $user))
+            ->assertOk()
+            ->assertSee('value="1" disabled', false)
+            ->assertSee('Approved (email verification required)');
+
+        $this->put(route('admin.users.update', $user), [
+            'name' => $user->name,
+            'email' => $user->email,
+            'role' => $user->role,
+            'is_approved' => '1',
+        ])->assertForbidden();
+
+        $this->assertDatabaseHas('users', [
+            'id' => $user->id,
+            'is_approved' => false,
+            'email_verified_at' => null,
+        ]);
+    }
+
     public function test_saving_the_same_cms_email_keeps_the_account_verified(): void
     {
         Notification::fake();
@@ -206,6 +234,40 @@ class CmsUserManagementTest extends TestCase
         $this->delete(route('admin.users.destroy', $admin))->assertForbidden();
 
         $this->assertModelExists($admin);
+    }
+
+    public function test_admin_cannot_edit_or_change_their_own_account(): void
+    {
+        $admin = User::factory()->create([
+            'name' => 'CMS Administrator',
+            'email' => 'admin@example.com',
+            'password' => 'existing-password-123',
+            'role' => 'admin',
+            'is_approved' => true,
+        ]);
+        $this->actingAs($admin);
+
+        $this->get(route('admin.users.current'))
+            ->assertOk()
+            ->assertSee('Current account')
+            ->assertDontSee('href="'.route('admin.users.edit', $admin).'"', false);
+        $this->get(route('admin.users.edit', $admin))->assertForbidden();
+        $this->put(route('admin.users.update', $admin), [
+            'name' => 'Changed Administrator',
+            'email' => 'changed@example.com',
+            'role' => 'editor',
+            'is_approved' => '0',
+        ])->assertForbidden();
+        $this->post(route('admin.users.temporary-password', $admin))->assertForbidden();
+
+        $this->assertDatabaseHas('users', [
+            'id' => $admin->id,
+            'name' => 'CMS Administrator',
+            'email' => 'admin@example.com',
+            'role' => 'admin',
+            'is_approved' => true,
+        ]);
+        $this->assertTrue(Hash::check('existing-password-123', $admin->fresh()->password));
     }
 
     public function test_admin_cannot_remove_the_last_approved_administrators_access(): void

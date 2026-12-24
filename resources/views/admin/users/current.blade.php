@@ -52,8 +52,10 @@
                             </td>
                             <td class="px-6 py-4">
                                 <div class="flex items-center justify-end gap-2">
-                                    <a href="{{ route('admin.users.edit', $user) }}" class="rounded-lg border border-slate-300 px-3 py-2 font-bold text-slate-700 transition hover:bg-slate-50">Edit</a>
-                                    @if(auth()->id() !== $user->id)
+                                    @if(auth()->id() === $user->id)
+                                        <span class="rounded-lg bg-slate-100 px-3 py-2 font-bold text-slate-500">Current account</span>
+                                    @else
+                                        <a href="{{ route('admin.users.edit', $user) }}" class="rounded-lg border border-slate-300 px-3 py-2 font-bold text-slate-700 transition hover:bg-slate-50">Edit</a>
                                         <form action="{{ route('admin.users.destroy', $user) }}" method="POST" data-confirm="Delete this CMS user account? This cannot be undone.">
                                             @csrf
                                             @method('DELETE')

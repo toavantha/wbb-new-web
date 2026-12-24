@@ -39,7 +39,7 @@
                 <div>
                     <label for="is_approved" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">CMS Access</label>
                     <select name="is_approved" id="is_approved" required class="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm focus:border-wbb-600 focus:ring-2 focus:ring-wbb-600">
-                        <option value="1" @selected((string) old('is_approved', (int) $user->is_approved) === '1')>Approved</option>
+                        <option value="1" @disabled(! $user->hasVerifiedEmail()) @selected((string) old('is_approved', (int) $user->is_approved) === '1')>Approved{{ $user->hasVerifiedEmail() ? '' : ' (email verification required)' }}</option>
                         <option value="0" @selected((string) old('is_approved', (int) $user->is_approved) === '0')>Not approved</option>
                     </select>
                     @error('is_approved')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror

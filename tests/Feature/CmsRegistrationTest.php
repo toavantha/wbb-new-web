@@ -27,6 +27,7 @@ class CmsRegistrationTest extends TestCase
 
         $this->get(route('admin.register'))
             ->assertOk()
+            ->assertSee('src="'.asset('images/wbb-mark.png').'"', false)
             ->assertSee('Verify your email address first.');
     }
 
@@ -47,6 +48,7 @@ class CmsRegistrationTest extends TestCase
         $response->assertRedirect(route('admin.login'));
         $response->assertSessionHas('success');
         $this->assertGuest();
+        $registeredUser = User::query()->where('email', 'new.editor@example.com')->firstOrFail();
         $this->assertDatabaseHas('users', [
             'name' => 'New CMS User',
             'email' => 'new.editor@example.com',
@@ -54,14 +56,15 @@ class CmsRegistrationTest extends TestCase
             'is_approved' => false,
             'email_verified_at' => null,
         ]);
-        /*Notification::assertSentTo(
-            User::query()->where('email', 'new.editor@example.com')->firstOrFail(),
-            VerifyEmail::class,
-        );*/
-        Notification::assertSentTo(
-            User::query()->where('email', 'new.editor@example.com')->firstOrFail(),
-            WbbVerifyEmail::class,
-        );
+        Notification::assertSentTo($registeredUser, WbbVerifyEmail::class);
+
+        $this->actingAs(User::factory()->create(['role' => 'admin', 'is_approved' => true]))
+            ->get(route('admin.users.index'))
+            ->assertOk()
+            ->assertSee('New CMS User')
+            ->assertSee('new.editor@example.com')
+            ->assertSee('Awaiting email verification')
+            ->assertDontSee('action="'.route('admin.users.approve', $registeredUser).'"', false);
     }
 
     public function test_registration_rejects_a_password_found_in_the_breach_database(): void
@@ -138,7 +141,10 @@ class CmsRegistrationTest extends TestCase
         $this->actingAs($admin)
             ->get(route('admin.users.index'))
             ->assertOk()
-            ->assertDontSee($user->email);
+            ->assertSee($user->email)
+            ->assertSee('Awaiting email verification')
+            ->assertSee('disabled title="Email verification is required before approval."', false)
+            ->assertDontSee('action="'.route('admin.users.approve', $user).'"', false);
         $this->put(route('admin.users.approve', $user))->assertNotFound();
         $this->get($verificationUrl)
             ->assertRedirect(route('admin.login'))
@@ -147,7 +153,8 @@ class CmsRegistrationTest extends TestCase
         $this->assertNotNull($user->fresh()->email_verified_at);
         $this->get(route('admin.users.index'))
             ->assertOk()
-            ->assertSee($user->email);
+            ->assertSee($user->email)
+            ->assertSee('action="'.route('admin.users.approve', $user).'"', false);
         $this->get($verificationUrl)
             ->assertRedirect(route('admin.login'));
         Notification::assertSentTo(
@@ -241,13 +248,19 @@ class CmsRegistrationTest extends TestCase
 
         $this->get(route('admin.users.index'))
             ->assertOk()
-            ->assertSee('approved.editor@example.com');
+            ->assertSee('approved.editor@example.com')
+            ->assertSee('name="role"', false)
+            ->assertSee('value="admin"', false)
+            ->assertSee('Administrator');
 
-        $approvalResponse = $this->put(route('admin.users.approve', $user));
+        $approvalResponse = $this->put(route('admin.users.approve', $user), [
+            'role' => 'editor',
+        ]);
 
         $approvalResponse->assertRedirect(route('admin.users.index'));
         $this->assertDatabaseHas('users', [
             'id' => $user->id,
+            'role' => 'editor',
             'is_approved' => true,
         ]);
 
@@ -260,6 +273,49 @@ class CmsRegistrationTest extends TestCase
         $loginResponse->assertRedirect(route('admin.dashboard'));
         $this->assertAuthenticatedAs($user);
         $this->assertNotNull($user->fresh()->last_login_at);
+    }
+
+    public function test_admin_can_assign_the_admin_role_while_approving_a_registration(): void
+    {
+        $user = User::factory()->unverified()->create([
+            'role' => 'editor',
+            'is_approved' => false,
+        ]);
+        $user->markEmailAsVerified();
+
+        $this->actingAs(User::factory()->create(['role' => 'admin', 'is_approved' => true]))
+            ->put(route('admin.users.approve', $user), [
+                'role' => 'admin',
+            ])
+            ->assertRedirect(route('admin.users.index'));
+
+        $this->assertDatabaseHas('users', [
+            'id' => $user->id,
+            'role' => 'admin',
+            'is_approved' => true,
+        ]);
+    }
+
+    public function test_admin_cannot_assign_an_invalid_role_while_approving_a_registration(): void
+    {
+        $user = User::factory()->create([
+            'role' => 'editor',
+            'is_approved' => false,
+        ]);
+        $this->actingAs(User::factory()->create(['role' => 'admin', 'is_approved' => true]));
+
+        $this->from(route('admin.users.index'))
+            ->put(route('admin.users.approve', $user), [
+                'role' => 'superadmin',
+            ])
+            ->assertRedirect(route('admin.users.index'))
+            ->assertSessionHasErrors('role');
+
+        $this->assertDatabaseHas('users', [
+            'id' => $user->id,
+            'role' => 'editor',
+            'is_approved' => false,
+        ]);
     }
 
     public function test_admin_can_view_current_users_and_their_account_details(): void

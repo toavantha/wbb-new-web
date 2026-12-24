@@ -17,12 +17,23 @@ class CmsPasswordResetTest extends TestCase
     {
         $this->get(route('admin.login'))
             ->assertOk()
+            ->assertSee('src="'.asset('images/wbb-mark.png').'"', false)
+            ->assertDontSee('https://wbb.gov.lk/assets/img/gov.png')
             ->assertSee(route('admin.password.request'), false);
 
         $this->get(route('admin.password.request'))
             ->assertOk()
             ->assertSee('Send password reset link')
             ->assertSee(route('admin.password.email'), false);
+    }
+
+    public function test_cms_sidebar_uses_the_wbb_mark(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('src="'.asset('images/wbb-mark.png').'"', false)
+            ->assertDontSee('https://wbb.gov.lk/assets/img/gov.png');
     }
 
     public function test_registered_email_receives_a_reset_link_and_unknown_email_gets_the_same_response(): void

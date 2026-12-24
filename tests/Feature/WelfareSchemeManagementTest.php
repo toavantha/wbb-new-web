@@ -12,71 +12,18 @@ class WelfareSchemeManagementTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_public_schemes_page_displays_active_schemes_in_display_order_and_selected_language(): void
+    public function test_schemes_overview_route_is_not_available(): void
     {
-        $firstScheme = WelfareScheme::factory()->create([
-            'content' => $this->schemeContent([
-                'en' => ['name' => 'First Scheme'],
-                'si' => ['name' => 'පළමු යෝජනා ක්‍රමය'],
-                'ta' => ['name' => 'முதல் திட்டம்'],
-            ]),
-            'sort_order' => 10,
-        ]);
-        WelfareScheme::factory()->create([
-            'content' => $this->schemeContent([
-                'en' => ['name' => 'Hidden Scheme'],
-                'si' => ['name' => 'සඟවා ඇති යෝජනා ක්‍රමය'],
-                'ta' => ['name' => 'மறைக்கப்பட்ட திட்டம்'],
-            ]),
-            'sort_order' => 11,
-            'is_active' => false,
-        ]);
-        $secondScheme = WelfareScheme::factory()->create([
-            'content' => $this->schemeContent([
-                'en' => ['name' => 'Second Scheme'],
-                'si' => ['name' => 'දෙවන යෝජනා ක්‍රමය'],
-                'ta' => ['name' => 'இரண்டாவது திட்டம்'],
-            ]),
-            'sort_order' => 12,
-            'monthly_allowance' => 2500,
-        ]);
-
-        $this->withSession(['locale' => 'si']);
-        $response = $this->get(route('schemes'));
-
-        $response->assertOk()
-            ->assertSee($firstScheme->content['si']['name'])
-            ->assertSee($secondScheme->content['si']['name'])
-            ->assertSee('Rs. 2,500 / month')
-            ->assertDontSee('සඟවා ඇති යෝජනා ක්‍රමය');
-        $this->assertLessThan(
-            strpos($response->getContent(), $secondScheme->content['si']['name']),
-            strpos($response->getContent(), $firstScheme->content['si']['name']),
-        );
+        foreach (['/schemes', '/en/schemes', '/si/schemes', '/ta/schemes'] as $path) {
+            $this->get($path)->assertNotFound();
+        }
     }
 
-    public function test_public_schemes_page_keeps_the_five_existing_scheme_cards_and_allowances(): void
+    public function test_global_search_does_not_link_to_the_removed_schemes_overview(): void
     {
-        $response = $this->get(route('schemes'));
+        $results = app(GlobalSearch::class)->search('National Safety Nets');
 
-        $response->assertOk()
-            ->assertSee('Aswesuma - Severely Poor')
-            ->assertSee('Aswesuma - Poor')
-            ->assertSee('Elderly Allowance (Senior Citizens 70+)')
-            ->assertSee('Persons with Disabilities Allowance')
-            ->assertSee('CKDu (Kidney Disease) Patient Allowance')
-            ->assertSee('Rs. 15,000 / month')
-            ->assertSee('Rs. 8,500 / month')
-            ->assertSee('Rs. 5,000 / month')
-            ->assertSee('Rs. 7,500 / month')
-            ->assertSee('View scheme')
-            ->assertSee('/schemes/aswesuma', false)
-            ->assertDontSee('/schemes/aswesuma-severely-poor', false)
-            ->assertDontSee('/schemes/aswesuma-poor', false)
-            ->assertSee('/schemes/elderly-allowance-senior-citizens-70', false)
-            ->assertSee('/schemes/persons-with-disabilities-allowance', false)
-            ->assertSee('/schemes/ckdu-kidney-disease-patient-allowance', false);
-        $this->assertDatabaseCount('welfare_schemes', 6);
+        $this->assertNull(collect($results)->firstWhere('url', '/en/schemes'));
     }
 
     public function test_scheme_page_displays_localized_cms_details(): void
@@ -145,6 +92,7 @@ class WelfareSchemeManagementTest extends TestCase
             ->assertOk()
             ->assertSee('නාවික යෝජනා ක්‍රමය')
             ->assertSee(route('schemes.show', ['welfareScheme' => $visibleScheme->slug]), false)
+            ->assertDontSee('href="/en/schemes"', false)
             ->assertSee('/schemes/aswesuma"', false)
             ->assertSee('අස්වැසුම')
             ->assertDontSee('/schemes/aswesuma-severely-poor', false)

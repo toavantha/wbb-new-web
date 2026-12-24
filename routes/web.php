@@ -67,7 +67,6 @@ Route::prefix('{language}')
         Route::get('/about/history', [AboutController::class, 'history'])->name('about.history');
         Route::get('/about/team', [AboutController::class, 'team'])->name('about.team');
         Route::get('/employees', fn () => redirect()->route('about.team'))->name('employees');
-        Route::get('/schemes', [SchemeController::class, 'index'])->name('schemes');
         Route::get('/schemes/{welfareScheme:slug}', [SchemeController::class, 'show'])->name('schemes.show');
         Route::get('/publications', [PublicationController::class, 'index'])->name('publications');
         Route::get('/publications/{publication}/download', [PublicationController::class, 'download'])->name('publications.download');
@@ -155,7 +154,9 @@ Route::prefix('admin')->group(function () {
     Route::middleware(['auth', EnsureCmsSessionIsActive::class])->group(function () {
         Route::get('/', [AdminDashboardController::class, 'index']);
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('admin.dashboard');
-        Route::get('/activity', [CmsActivityController::class, 'index'])->name('admin.activity.index');
+        Route::get('/activity', [CmsActivityController::class, 'index'])
+            ->middleware('can:manage-cms-users')
+            ->name('admin.activity.index');
         Route::get('/activity/export', [CmsActivityController::class, 'export'])
             ->middleware('can:manage-cms-users')
             ->name('admin.activity.export');

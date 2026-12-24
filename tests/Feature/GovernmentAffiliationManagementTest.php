@@ -82,8 +82,9 @@ class GovernmentAffiliationManagementTest extends TestCase
         ]);
         $this->actingAs($editor);
 
-        $this->get(route('admin.activity.index'))
+        $this->get(route('admin.dashboard'))
             ->assertOk()
+            ->assertDontSee('CMS Activity')
             ->assertDontSee('Government Affiliation');
         $this->get(route('admin.government-affiliations.index'))->assertForbidden();
         $this->post(route('admin.government-affiliations.store'), $this->validAffiliationInput([
