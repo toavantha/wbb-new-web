@@ -25,7 +25,12 @@ class GovernmentAffiliationManagementTest extends TestCase
             ->assertSee('https://wbb.gov.lk/backend/assets/publications/web/DepMin2.jpg', false)
             ->assertSee('https://wbb.gov.lk/backend/assets/publications/web/DepMin1.jpg', false)
             ->assertDontSee('http://wbb.gov.lk/backend/assets/publications/web/DepMin', false)
+            ->assertSee('rounded-3xl bg-[#EFB509] p-[2px] shadow-xl', false)
+            ->assertSee('home-affiliation-title')
             ->assertSee('Ministry of Finance, Planning and Economic Development');
+
+        $this->assertSame(3, substr_count($response->getContent(), 'rounded-3xl bg-[#EFB509] p-[2px] shadow-xl'));
+        $this->assertSame(3, substr_count($response->getContent(), 'home-affiliation-title'));
         $this->assertDatabaseCount('government_affiliations', 3);
     }
 

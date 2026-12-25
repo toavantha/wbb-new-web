@@ -17,7 +17,7 @@ class WbbPortalTest extends TestCase
     {
         $response = $this->get('/');
         $response->assertStatus(200);
-        $response->assertSee('Welfare Benefits Board');
+        $response->assertSee('WELFARE BENEFITS BOARD');
         $response->assertSee('Aswesuma');
         $response->assertSee('data-hero-slideshow', false);
         $response->assertSee('images/hero-bg.jpg', false);
@@ -33,12 +33,26 @@ class WbbPortalTest extends TestCase
 
         $response->assertOk()
             ->assertSee('id="side-language-switcher"', false)
-            ->assertSee('English')
-            ->assertSee('සිංහල')
-            ->assertSee('தமிழ்')
+            ->assertSee('>En</a>', false)
+            ->assertSee('>Si</a>', false)
+            ->assertSee('>Ta</a>', false)
+            ->assertSee('aria-label="English"', false)
+            ->assertSee('aria-label="සිංහල"', false)
+            ->assertSee('aria-label="தமிழ்"', false)
             ->assertSee('lang="en"', false)
             ->assertSee('lang="si"', false)
             ->assertSee('lang="ta"', false)
+            ->assertSee('right-0', false)
+            ->assertSee('id="top-government-bar"', false)
+            ->assertSee('aria-hidden="true"', false)
+            ->assertSee('inert', false)
+            ->assertSee('side-language-switcher', false)
+            ->assertSeeInOrder([
+                'id="top-government-bar"',
+                '<header class="relative z-50 sticky top-0">',
+                'id="side-language-switcher"',
+            ], false)
+            ->assertDontSee('fixed left-0 top-1/2', false)
             ->assertDontSee('aria-label="Sinhala"', false)
             ->assertDontSee('aria-label="Tamil"', false)
             ->assertSee('aria-current="true"', false);
@@ -50,20 +64,22 @@ class WbbPortalTest extends TestCase
 
         $this->get('/en')
             ->assertOk()
-            ->assertSee('Welfare Benefits Board')
-            ->assertSee('Relief Where It Is Needed')
+            ->assertSee('WELFARE BENEFITS BOARD')
+            ->assertSee('Empowering Sri Lankan Families Through Transparent Social Welfare')
+            ->assertSee('hero-slideshow__overlay', false)
+            ->assertSee('hero-slideshow__content', false)
             ->assertDontSee('hero-slideshow__actions', false);
 
         $this->get('/si')
             ->assertOk()
             ->assertSee('සුභසාධක ප්‍රතිලාභ මණ්ඩලය')
-            ->assertSee('අවැසි තැන අස්වැසුම')
+            ->assertSee('විනිවිදභාවයෙන් යුතු සමාජ සුබසාධනය තුළින් ශ්‍රී ලාංකික පවුල් සවිබල ගැන්වීම')
             ->assertDontSee('hero-slideshow__actions', false);
 
         $this->get('/ta')
             ->assertOk()
             ->assertSee('நலன்புரி நன்மைகள் சபை')
-            ->assertSee('தேவைப்படும் இடத்தில் நிவாரணம்')
+            ->assertSee('வெளிப்படையான சமூக நலத்திட்டங்கள் மூலம் இலங்கை குடும்பங்களை வலுப்படுத்துதல்')
             ->assertDontSee('hero-slideshow__actions', false);
     }
 
@@ -81,6 +97,8 @@ class WbbPortalTest extends TestCase
         ] as $logoPath) {
             $response->assertSee($logoPath, false);
         }
+
+        $this->assertSame(4, substr_count($response->getContent(), 'home-bank-card__accent'));
     }
 
     public function test_social_media_links_appear_in_the_top_bar_and_footer(): void
@@ -139,6 +157,7 @@ class WbbPortalTest extends TestCase
 
         $response->assertOk();
         $response->assertSee(__('site.nav.citizen_services'));
+        $response->assertSee(__('site.nav.go_to_social_registry'));
         $response->assertSee(__('site.nav.social_registry'));
         $response->assertSee(__('site.nav.faq'));
         $response->assertSee(__('site.nav.complaints'));
@@ -149,10 +168,41 @@ class WbbPortalTest extends TestCase
         $response->assertSee(__('site.nav.what_is_social_registry'));
         $response->assertSee(__('site.nav.scope_and_coverage'));
         $response->assertSee(__('site.nav.inclusion_criteria'));
+        $desktopLinkPosition = strpos($response->getContent(), 'href="https://eservices.wbb.gov.lk/aswesuma/2025"');
+        $desktopAppealsPosition = strpos($response->getContent(), 'href="https://eservices.wbb.gov.lk/"');
+        $this->assertNotFalse($desktopLinkPosition);
+        $this->assertNotFalse($desktopAppealsPosition);
+        $this->assertLessThan($desktopAppealsPosition, $desktopLinkPosition);
+
+        $pageContent = $response->getContent();
+        $mainStart = strpos($pageContent, '<main');
+        $mainEnd = strpos($pageContent, '</main>', $mainStart);
+        $this->assertNotFalse($mainStart);
+        $this->assertNotFalse($mainEnd);
+        $mainContent = substr($pageContent, $mainStart, $mainEnd - $mainStart);
+        $tileHrefPosition = strpos($mainContent, 'href="https://eservices.wbb.gov.lk/aswesuma/2025"');
+        $this->assertNotFalse($tileHrefPosition);
+        $tileStart = strrpos(substr($mainContent, 0, $tileHrefPosition), '<a ');
+        $this->assertNotFalse($tileStart);
+        $tileEnd = strpos($mainContent, '</a>', $tileHrefPosition);
+        $this->assertNotFalse($tileEnd);
+        $tileMarkup = substr($mainContent, $tileStart, $tileEnd - $tileStart);
+        $this->assertStringContainsString('target="_blank"', $tileMarkup);
+        $this->assertStringContainsString('rel="noopener noreferrer"', $tileMarkup);
+        $this->assertStringContainsString(__('site.nav.social_registry'), $tileMarkup);
+        $this->assertStringContainsString('data-lucide="eye"', $tileMarkup);
+        $this->assertStringContainsString('data-lucide="external-link"', $tileMarkup);
+
         $inclusionCriteriaLink = route('social-registry').'#inclusion-criteria';
         $mobileMenuStart = strpos($response->getContent(), 'id="mobile-menu"');
         $this->assertNotFalse($mobileMenuStart);
         $mobileMenu = substr($response->getContent(), $mobileMenuStart);
+        $mobileLinkPosition = strpos($mobileMenu, 'href="https://eservices.wbb.gov.lk/aswesuma/2025"');
+        $mobileAppealsPosition = strpos($mobileMenu, 'href="https://eservices.wbb.gov.lk/"');
+        $this->assertNotFalse($mobileLinkPosition);
+        $this->assertNotFalse($mobileAppealsPosition);
+        $this->assertLessThan($mobileAppealsPosition, $mobileLinkPosition);
+
         $inclusionCriteriaPosition = strpos($mobileMenu, 'href="'.$inclusionCriteriaLink.'"');
         $this->assertNotFalse($inclusionCriteriaPosition);
         $inclusionCriteriaTagEnd = strpos($mobileMenu, '>', $inclusionCriteriaPosition);

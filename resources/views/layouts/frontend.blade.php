@@ -36,9 +36,8 @@
 
     @include('frontend.partials.cookie-banner')
 
-    <header class="relative z-50 sticky top-0">
     <!-- Top Government Utility Bar -->
-    <div class="relative z-30 bg-wbb-900 text-slate-200 text-xs border-b border-wbb-800">
+    <div id="top-government-bar" class="relative z-30 bg-wbb-900 text-slate-200 text-xs border-b border-wbb-800">
         <div
             class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-col sm:flex-row sm:justify-end items-center gap-2">
             <!-- Utility Controls & Hotline -->
@@ -79,6 +78,7 @@
         </div>
     </div>
 
+    <header class="relative z-50 sticky top-0">
     <!-- Main Navigation Header -->
     @php
         $isTamilNav = app()->getLocale() === 'ta';
@@ -139,6 +139,12 @@
                     ],
                     ['href' => route('faq'), 'active' => request()->routeIs('faq'), 'label' => __('site.nav.faq')],
                     ['href' => route('contact.index'), 'active' => false, 'label' => __('site.nav.complaints')],
+                    [
+                        'href' => 'https://eservices.wbb.gov.lk/aswesuma/2025',
+                        'external' => true,
+                        'active' => false,
+                        'label' => __('site.nav.go_to_social_registry'),
+                    ],
                     ['href' => 'https://eservices.wbb.gov.lk/', 'external' => true, 'active' => false, 'label' => __('site.nav.appeals_objections')],
                     ['href' => 'https://iwms.wbb.gov.lk/household/search', 'external' => true, 'active' => false, 'label' => __('site.nav.beneficiary_data')],
                 ],
@@ -293,6 +299,8 @@
                 class="block px-3 py-2 pl-6 rounded-md text-sm font-medium text-slate-700 hover:bg-blue-50 hover:text-wbb-700">{{ __('site.nav.faq') }}</a>
             <a href="{{ route('contact.index') }}"
                 class="block px-3 py-2 pl-6 rounded-md text-sm font-medium text-slate-700 hover:bg-blue-50 hover:text-wbb-700">{{ __('site.nav.complaints') }}</a>
+            <a href="https://eservices.wbb.gov.lk/aswesuma/2025" target="_blank" rel="noopener noreferrer"
+                class="block px-3 py-2 pl-6 rounded-md text-sm font-medium text-slate-700 hover:bg-blue-50 hover:text-wbb-700">{{ __('site.nav.go_to_social_registry') }}</a>
             <a href="https://eservices.wbb.gov.lk/" target="_blank" rel="noopener noreferrer"
                 class="block px-3 py-2 pl-6 rounded-md text-sm font-medium text-slate-700 hover:bg-blue-50 hover:text-wbb-700">{{ __('site.nav.appeals_objections') }}</a>
             <a href="https://iwms.wbb.gov.lk/household/search" target="_blank" rel="noopener noreferrer"
@@ -379,7 +387,7 @@
     <section class="relative z-20 bg-slate-100 py-8 border-t border-slate-200" aria-labelledby="footer-assistance-heading">
         <div
             class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
-            <div class="flex items-center gap-4 text-center md:text-left">
+            <div class="flex flex-col items-center gap-4 text-center md:flex-row md:text-left">
                 <div
                     class="w-14 h-14 rounded-full bg-amber-100 border border-amber-400 flex items-center justify-center shrink-0 mx-auto md:mx-0">
                     <i data-lucide="headphones" class="w-7 h-7 text-amber-700"></i>
@@ -391,8 +399,8 @@
             </div>
             <div class="flex flex-wrap items-center gap-3">
                 <a href="tel:1924"
-                    class="inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-slate-950 px-6 py-3 rounded-xl font-extrabold text-lg shadow-lg hover:shadow-xl transition">
-                    <i data-lucide="phone-call" class="w-5 h-5"></i>
+                   class="inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-slate-950 px-5 py-3 rounded-xl font-semibold text-sm shadow-lg hover:shadow-xl transition">
+                    <i data-lucide="phone-call" class="w-4 h-4"></i>
                     <span>{{ __('site.footer.dial') }}</span>
                 </a>
                 <a href="{{ route('contact.index') }}"
@@ -561,23 +569,26 @@
 
     @include('frontend.partials.accessibility-tools')
 
-    <!-- Fixed Left-Edge Language Switcher -->
+    <!-- Fixed Right-Edge Language Switcher -->
     <nav
         id="side-language-switcher"
         aria-label="{{ __('site.language') }}"
-        class="fixed left-0 top-1/2 z-40 hidden -translate-y-1/2 flex-col overflow-hidden rounded-r-xl border border-l-0 border-white/15 bg-wbb-900/95 shadow-xl shadow-wbb-950/30 backdrop-blur-sm md:flex"
+        aria-hidden="true"
+        inert
+        class="side-language-switcher fixed right-0 top-1/2 z-40 hidden -translate-y-1/2 flex-col overflow-hidden rounded-l-xl border border-r-0 border-white/15 bg-wbb-900/95 shadow-xl shadow-wbb-950/30 backdrop-blur-sm md:flex"
     >
         @foreach ([
-            'en' => 'English',
-            'si' => 'සිංහල',
-            'ta' => 'தமிழ்',
+            'en' => ['label' => 'En', 'name' => 'English'],
+            'si' => ['label' => 'Si', 'name' => 'සිංහල'],
+            'ta' => ['label' => 'Ta', 'name' => 'தமிழ்'],
         ] as $code => $label)
             <a
                 href="{{ \App\Support\LocalizedUrl::current($code, true) }}"
                 lang="{{ $code }}"
                 @if (app()->getLocale() === $code) aria-current="true" @endif
+                aria-label="{{ $label['name'] }}"
                 class="px-2.5 py-2 text-center text-[11px] leading-tight transition focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-amber-400 sm:px-3 sm:py-2.5 sm:text-xs {{ $loop->first ? '' : 'border-t border-white/10' }} {{ app()->getLocale() === $code ? 'bg-amber-500 font-bold text-slate-950' : 'font-medium text-slate-100 hover:bg-wbb-800 hover:text-amber-300' }}"
-            >{{ $label }}</a>
+            >{{ $label['label'] }}</a>
         @endforeach
     </nav>
 

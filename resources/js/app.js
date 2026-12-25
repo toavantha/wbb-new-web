@@ -11,6 +11,25 @@ document.getElementById('mobile-menu-btn')?.addEventListener('click', () => {
     document.getElementById('mobile-menu')?.classList.toggle('hidden');
 });
 
+const topGovernmentBar = document.getElementById('top-government-bar');
+const sideLanguageSwitcher = document.getElementById('side-language-switcher');
+
+if (topGovernmentBar instanceof HTMLElement && sideLanguageSwitcher instanceof HTMLElement) {
+    const updateSideLanguageSwitcher = (isTopBarVisible) => {
+        const shouldShow = !isTopBarVisible && topGovernmentBar.getBoundingClientRect().bottom <= 0;
+
+        sideLanguageSwitcher.classList.toggle('is-visible', shouldShow);
+        sideLanguageSwitcher.setAttribute('aria-hidden', String(!shouldShow));
+        sideLanguageSwitcher.inert = !shouldShow;
+    };
+
+    const topBarObserver = new IntersectionObserver(([entry]) => {
+        updateSideLanguageSwitcher(entry.isIntersecting);
+    });
+
+    topBarObserver.observe(topGovernmentBar);
+}
+
 document.getElementById('sidebar-toggle')?.addEventListener('click', () => {
     document.getElementById('admin-sidebar')?.classList.toggle('-translate-x-full');
 });

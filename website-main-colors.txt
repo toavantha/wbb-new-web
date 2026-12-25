@@ -1,0 +1,4 @@
+#16253D Midnight Blue
+#002C54 Dusk
+#EFB509 Golden
+#CD7213 Bronze

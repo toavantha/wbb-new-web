@@ -1,6 +1,6 @@
 <div
     id="accessibility-tools"
-    class="fixed bottom-6 left-4 flex flex-col items-start"
+    class="fixed bottom-6 left-[6px] flex flex-col items-start md:left-4"
     data-text-size-template="{{ __('site.accessibility.text_size') }}"
     data-reading-label="{{ __('site.accessibility.reading') }}"
     data-speech-unavailable="{{ __('site.accessibility.speech_unavailable') }}"

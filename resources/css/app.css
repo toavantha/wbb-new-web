@@ -100,6 +100,19 @@
     background: linear-gradient(90deg, #0a1931 0%, #0f2c59 60%, #0b4f5c 100%);
 }
 
+.side-language-switcher {
+    transform: translateX(100%);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 240ms ease, opacity 240ms ease;
+}
+
+.side-language-switcher.is-visible {
+    transform: translateX(0);
+    opacity: 1;
+    pointer-events: auto;
+}
+
 .home-section-card {
     transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease;
 }
@@ -162,6 +175,7 @@
 
 .hero-slideshow {
     position: relative;
+    width: 100%;
     aspect-ratio: 16 / 9;
     min-height: 360px;
     overflow: hidden;
@@ -195,6 +209,62 @@
     object-fit: cover;
     transform: scale(1) translate3d(0, 0, 0);
     will-change: transform;
+}
+
+.hero-slideshow__overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    background: linear-gradient(
+        105deg,
+        rgb(22 37 61 / 0.5) 0%,
+        rgb(0 44 84 / 0.32) 58%,
+        rgb(0 44 84 / 0.12) 100%
+    );
+    pointer-events: none;
+}
+
+@media (max-width: 1023px) {
+    .hero-slideshow__overlay {
+        background: linear-gradient(
+            105deg,
+            rgb(22 37 61 / 0.62) 0%,
+            rgb(0 44 84 / 0.44) 58%,
+            rgb(0 44 84 / 0.24) 100%
+        );
+    }
+}
+
+.hero-slideshow__content {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    padding: 2rem clamp(4.25rem, 9vw, 8rem);
+    color: #ffffff;
+    pointer-events: none;
+}
+
+.hero-slideshow__copy {
+    max-width: 54rem;
+    text-shadow: 0 2px 24px rgb(6 21 45 / 0.65);
+}
+
+.hero-slideshow__title {
+    max-width: 14ch;
+    font-size: clamp(2rem, 5.5vw, 5.25rem);
+    font-weight: 800;
+    letter-spacing: 0.035em;
+    line-height: 1.05;
+}
+
+.hero-slideshow__subtitle {
+    max-width: 44rem;
+    margin-top: 1rem;
+    font-size: clamp(1rem, 2vw, 1.5rem);
+    font-weight: 500;
+    line-height: 1.45;
 }
 
 .hero-slideshow__slide.is-active .hero-slideshow__image,
@@ -393,6 +463,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .side-language-switcher {
+        transition: none;
+    }
+
     #important-information [data-important-information-toggle] {
         display: none;
     }
@@ -512,6 +586,20 @@ main :not(.footnote):is(
     line-height: 1.5;
 }
 
+main .home-citizen-service-tile .home-citizen-service-tile__meta {
+    font-size: 0.6875rem;
+    line-height: 1.25;
+    letter-spacing: 0.02em;
+}
+
+@media (max-width: 639px) {
+    main .home-section-card .home-affiliation-title {
+        padding: 0.375rem 0.875rem;
+        font-size: 0.6875rem;
+        line-height: 1.4;
+    }
+}
+
 html.a11y-readable body {
     letter-spacing: 0.03em;
     word-spacing: 0.08em;
@@ -539,10 +627,16 @@ html.a11y-readable body * {
 }
 
 @media (max-width: 767px) {
+    .hero-slideshow__arrow {
+        display: none;
+    }
+
     #scroll-to-top {
-        left: 50vw !important;
-        right: auto !important;
-        transform: translateX(-50%) !important;
+        display: none !important;
+    }
+
+    #accessibility-tools {
+        bottom: calc(0.625rem + env(safe-area-inset-bottom, 0px));
     }
 
     .chatbot__icon {

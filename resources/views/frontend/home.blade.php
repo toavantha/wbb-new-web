@@ -13,6 +13,14 @@
                     </div>
                 @endforeach
 
+                <div class="hero-slideshow__overlay" aria-hidden="true"></div>
+                <div class="hero-slideshow__content">
+                    <div class="hero-slideshow__copy">
+                        <h1 class="hero-slideshow__title">{{ __('site.home.hero_heading') }}</h1>
+                        <p class="hero-slideshow__subtitle">{{ __('site.home.hero_subheading') }}</p>
+                    </div>
+                </div>
+
                 <div class="hero-slideshow__controls">
                     <button type="button" data-hero-prev class="hero-slideshow__arrow hero-slideshow__arrow--prev" aria-label="{{ __('site.home.previous_slide') }}">
                         <i data-lucide="chevron-left" class="h-5 w-5"></i>
@@ -115,28 +123,17 @@
                         <span>{{ __('site.about.government') }}</span>
                     </span>
                     <h2 id="government-affiliation-heading" class="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">{{ __('site.about.ministry') }}</h2>
-                    <div class="mx-auto mt-4 h-1 w-24 rounded-full bg-gradient-to-r from-teal-400 via-amber-400 to-amber-600" aria-hidden="true"></div>
+                    <div class="mx-auto mt-4 h-1 w-24 rounded-full bg-gradient-to-r from-[#EFB509] to-[#CD7213]" aria-hidden="true"></div>
                     <p class="mt-4 text-sm leading-relaxed text-sky-100/90 sm:text-base">{{ __('site.home.affiliation_summary') }}</p>
                 </div>
 
-                @php
-                    $affiliationAccents = [
-                        'from-amber-400 via-[#f3d56a] to-amber-600',
-                        'from-teal-400 via-cyan-300 to-sky-500',
-                        'from-blue-400 via-indigo-300 to-violet-500',
-                    ];
-                @endphp
-
                 <div class="grid grid-cols-1 gap-7 md:grid-cols-3">
                     @foreach($governmentAffiliations as $affiliation)
-                        @php
-                            $accentBar = $affiliationAccents[$loop->index % count($affiliationAccents)];
-                        @endphp
                         <article class="home-section-card group relative flex flex-col items-center overflow-hidden rounded-3xl border border-white/15 bg-white/[0.07] p-8 text-center shadow-2xl backdrop-blur-md hover:border-amber-300/40 hover:bg-white/[0.11]">
                             <div class="absolute inset-x-0 bottom-0 h-1.5 bg-gradient-to-r from-teal-400 via-cyan-300 to-sky-500" aria-hidden="true"></div>
                             <div class="pointer-events-none absolute -top-12 right-0 h-32 w-32 rounded-full bg-white/10 blur-2xl transition duration-300 group-hover:bg-amber-300/15" aria-hidden="true"></div>
 
-                            <div class="relative rounded-3xl bg-gradient-to-br {{ $accentBar }} p-1 shadow-xl">
+                            <div class="relative rounded-3xl bg-[#EFB509] p-[2px] shadow-xl">
                                 @if($affiliation->imageUrl())
                                     <img src="{{ $affiliation->imageUrl() }}" alt="{{ $affiliation->localizedName() }}" class="h-36 w-36 rounded-[20px] bg-wbb-900 object-cover">
                                 @else
@@ -146,7 +143,7 @@
                                 @endif
                             </div>
                             <h3 class="mt-6 text-xl font-bold text-white">{{ $affiliation->localizedName() }}</h3>
-                            <p class="mt-2 inline-flex items-center rounded-full border border-amber-300/25 bg-amber-400/10 px-3 py-1 text-xs font-semibold text-amber-200">{{ $affiliation->localizedTitle() }}</p>
+                            <p class="home-affiliation-title mt-2 inline-flex items-center rounded-full border border-amber-300/25 bg-amber-400/10 px-3 py-1 text-xs font-semibold text-amber-200">{{ $affiliation->localizedTitle() }}</p>
                             <p class="mt-3 text-sm leading-relaxed text-sky-100/80">{{ $affiliation->localizedMinistry() }}</p>
                         </article>
                     @endforeach
@@ -254,14 +251,14 @@
             @php
                 $citizenServiceTiles = [
                     [
-                        'href' => 'https://eservices.wbb.gov.lk/',
+                        'href' => 'https://eservices.wbb.gov.lk/aswesuma/2025',
                         'external' => true,
-                        'label' => __('site.nav.appeals_objections'),
-                        'meta' => __('site.footer.external_portal'),
-                        'icon' => 'file-check',
-                        'gradient' => 'from-wbb-800 via-blue-700 to-indigo-600',
-                        'surface' => 'from-blue-50/90 to-indigo-50/70 border-blue-200/80 hover:border-blue-400',
-                        'accent' => 'text-blue-700',
+                        'label' => __('site.nav.social_registry'),
+                        'meta' => __('site.schemes.transparency'),
+                        'icon' => 'eye',
+                        'gradient' => 'from-violet-700 via-purple-600 to-indigo-600',
+                        'surface' => 'from-violet-50/90 to-purple-50/70 border-violet-200/80 hover:border-violet-400',
+                        'accent' => 'text-violet-700',
                     ],
                     [
                         'href' => 'https://iwms.wbb.gov.lk/household/search',
@@ -274,14 +271,14 @@
                         'accent' => 'text-teal-700',
                     ],
                     [
-                        'href' => route('social-registry'),
-                        'external' => false,
-                        'label' => __('site.nav.social_registry'),
-                        'meta' => __('site.schemes.transparency'),
-                        'icon' => 'database',
-                        'gradient' => 'from-violet-700 via-purple-600 to-indigo-600',
-                        'surface' => 'from-violet-50/90 to-purple-50/70 border-violet-200/80 hover:border-violet-400',
-                        'accent' => 'text-violet-700',
+                        'href' => 'https://eservices.wbb.gov.lk/',
+                        'external' => true,
+                        'label' => __('site.nav.appeals_objections'),
+                        'meta' => __('site.footer.external_portal'),
+                        'icon' => 'file-check',
+                        'gradient' => 'from-wbb-800 via-blue-700 to-indigo-600',
+                        'surface' => 'from-blue-50/90 to-indigo-50/70 border-blue-200/80 hover:border-blue-400',
+                        'accent' => 'text-blue-700',
                     ],
                     [
                         'href' => route('faq'),
@@ -320,20 +317,20 @@
                 @foreach($citizenServiceTiles as $tile)
                     <a href="{{ $tile['href'] }}"
                         @if($tile['external']) target="_blank" rel="noopener noreferrer" @endif
-                        class="home-section-card group flex items-center gap-4 rounded-2xl border bg-gradient-to-br {{ $tile['surface'] }} p-5 shadow-xs hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-wbb-700">
-                        <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br {{ $tile['gradient'] }} text-white shadow-md transition duration-300 group-hover:scale-105">
-                            <i data-lucide="{{ $tile['icon'] }}" class="h-6 w-6" aria-hidden="true"></i>
+                        class="home-section-card home-citizen-service-tile group flex items-center gap-2 rounded-2xl border bg-gradient-to-br {{ $tile['surface'] }} p-2.5 shadow-xs hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-wbb-700 xl:gap-4 xl:p-5">
+                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br {{ $tile['gradient'] }} text-white shadow-md transition duration-300 group-hover:scale-105 xl:h-14 xl:w-14 xl:rounded-2xl">
+                            <i data-lucide="{{ $tile['icon'] }}" class="h-4 w-4 xl:h-6 xl:w-6" aria-hidden="true"></i>
                         </span>
                         <div class="min-w-0 flex-1">
-                            <div class="truncate text-[11px] font-bold uppercase tracking-wider {{ $tile['accent'] }}">
+                            <div class="home-citizen-service-tile__meta text-[11px] font-semibold uppercase tracking-wide leading-tight {{ $tile['accent'] }}">
                                 {{ $tile['meta'] }}
                             </div>
-                            <div class="mt-0.5 text-base font-extrabold leading-snug text-slate-900">
+                            <div class="mt-0.5 text-base font-extrabold leading-snug text-slate-900 xl:text-lg">
                                 {{ $tile['label'] }}
                             </div>
                         </div>
-                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/85 text-slate-700 shadow-xs ring-1 ring-black/5 transition group-hover:bg-wbb-900 group-hover:text-white">
-                            <i data-lucide="{{ $tile['external'] ? 'external-link' : 'arrow-right' }}" class="h-4 w-4" aria-hidden="true"></i>
+                        <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/85 text-slate-700 shadow-xs ring-1 ring-black/5 transition group-hover:bg-wbb-900 group-hover:text-white xl:h-9 xl:w-9">
+                            <i data-lucide="{{ $tile['external'] ? 'external-link' : 'arrow-right' }}" class="h-3 w-3 xl:h-4 xl:w-4" aria-hidden="true"></i>
                         </span>
                     </a>
                 @endforeach
@@ -354,8 +351,7 @@
                 </div>
             </div>
 
-            <div class="mb-8 flex items-center gap-4 overflow-hidden rounded-2xl border border-amber-300/80 bg-gradient-to-r from-amber-50 via-white to-amber-50 p-4 pl-0 text-sm font-semibold text-slate-900 shadow-sm" role="note">
-                <span class="h-14 w-1.5 shrink-0 self-stretch rounded-r-full bg-gradient-to-b from-amber-500 to-[#cd7213]" aria-hidden="true"></span>
+            <div class="mb-8 flex items-center gap-4 overflow-hidden rounded-2xl border border-amber-300/80 bg-gradient-to-r from-amber-50 via-white to-amber-50 p-4 text-sm font-semibold text-slate-900 shadow-sm" role="note">
                 <span class="flex h-12 w-14 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-[#cd7213] text-white shadow-md shadow-amber-500/25">
                     <i data-lucide="id-card" class="h-6 w-6"></i>
                 </span>
@@ -395,7 +391,6 @@
                     <div class="bg-pattern-light pointer-events-none absolute inset-0 opacity-30" aria-hidden="true"></div>
                     <div class="pointer-events-none absolute -top-24 right-1/4 h-72 w-72 rounded-full bg-amber-400/20 blur-3xl" aria-hidden="true"></div>
                     <div class="pointer-events-none absolute -bottom-24 -left-16 h-72 w-72 rounded-full bg-cyan-400/20 blur-3xl" aria-hidden="true"></div>
-                    <div class="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-teal-400 via-amber-400 to-[#cd7213]" aria-hidden="true"></div>
                     <i data-lucide="{{ $featuredTheme['icon'] }}" class="pointer-events-none absolute -right-10 -bottom-16 h-72 w-72 text-white/10" aria-hidden="true"></i>
 
                     <div class="relative grid lg:grid-cols-[21rem_minmax(0,1fr)]">
@@ -940,13 +935,13 @@
         <div class="pointer-events-none absolute -right-12 top-0 h-52 w-52 rounded-full bg-amber-400/20 blur-3xl" aria-hidden="true"></div>
         <div class="pointer-events-none absolute -left-12 bottom-0 h-52 w-52 rounded-full bg-emerald-400/20 blur-3xl" aria-hidden="true"></div>
 
-        <div class="relative mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
+        <div class="relative mx-auto max-w-7xl px-4 text-left sm:px-6 lg:px-8">
             <span class="inline-flex items-center gap-2 rounded-full border border-amber-300/35 bg-amber-400/15 px-3.5 py-1 text-xs font-bold uppercase tracking-widest text-amber-200">
                 <i data-lucide="landmark" class="h-3.5 w-3.5 text-amber-300" aria-hidden="true"></i>
                 <span>{{ __('site.home.bank_transfers') }}</span>
             </span>
             <h3 class="mt-3 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">{{ __('site.schemes.banking') }}</h3>
-            <p class="mx-auto mt-2 max-w-2xl text-sm leading-relaxed text-sky-100/85">{{ __('site.schemes.banking_text') }}</p>
+            <p class="mt-2 max-w-2xl text-sm leading-relaxed text-sky-100/85">{{ __('site.schemes.banking_text') }}</p>
 
             @php
                 $bankPartners = [
@@ -959,9 +954,10 @@
 
             <div class="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 @foreach($bankPartners as $bank)
-                    <div class="home-section-card flex min-h-36 flex-col items-center justify-center gap-3 rounded-2xl border border-white/15 bg-white/10 px-5 py-5 text-center text-sm font-bold text-white shadow-lg backdrop-blur-md hover:border-amber-300/40 hover:bg-white/15">
+                    <div class="home-section-card relative flex min-h-36 flex-col items-center justify-center gap-3 overflow-hidden rounded-2xl border border-white/15 bg-white/10 px-5 py-5 text-center text-sm font-bold text-white shadow-lg backdrop-blur-md hover:border-amber-300/40 hover:bg-white/15">
                         <img src="{{ asset('images/'.$bank['logo']) }}" alt="{{ $bank['name'] }} logo" width="80" height="80" loading="lazy" decoding="async" class="h-20 w-20 rounded-md border border-white/40 bg-white p-0.5 object-contain shadow-sm">
                         <span>{{ $bank['name'] }}</span>
+                        <div class="home-bank-card__accent absolute inset-x-0 bottom-0 h-1.5 bg-gradient-to-r from-[#EFB509] to-[#CD7213]" aria-hidden="true"></div>
                     </div>
                 @endforeach
             </div>
